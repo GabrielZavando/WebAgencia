@@ -3,9 +3,7 @@
 ## Purpose
 
 Definir la topología de despliegue del monorepo WebAstro: tres aplicaciones independientes (`web`, `admin`, `api`) con artefactos, modos de renderizado, variables de entorno y destinos de despliegue claramente separados.
-
 ## Requirements
-
 ### Requirement: Tres aplicaciones desplegables de forma independiente
 
 The system **SHALL** organizar el monorepo en tres aplicaciones desplegables de forma independiente: `apps/web` (sitio público), `apps/admin` (panel de administración) y `apps/api` (API NestJS).
@@ -176,3 +174,39 @@ The system **SHALL** mantener `docs/deployment.md` como referencia de los comand
 - **WHEN** un desarrollador consulta `docs/deployment.md` para desplegar
 - **THEN** encuentra los comandos exactos de build/run por aplicación y del compose raíz
 - **AND** las instrucciones de Coolify (tipo de recurso, comando de inicio, variables) coinciden con los Dockerfiles y compose definidos
+
+### Requirement: Runner images include curl for Coolify HTTP healthchecks
+
+The system **SHALL** include `curl` in the runner stage of the Docker images for `apps/admin` and `apps/web` so that Coolify can execute HTTP healthchecks inside the container.
+
+#### Scenario: Admin runner image contains curl
+
+- **WHEN** the `apps/admin` Docker image is built from the runner stage
+- **THEN** the `curl` binary is present in the final image
+- **AND** `curl` is installed via `apk add --no-cache curl`
+- **AND** `apk add` runs before `USER node` (root required)
+
+#### Scenario: Web runner image contains curl
+
+- **WHEN** the `apps/web` Docker image is built from the runner stage
+- **THEN** the `curl` binary is present in the final image
+- **AND** `curl` is installed via `apk add --no-cache curl`
+
+#### Scenario: Admin healthcheck returns HTTP 200 on /login
+
+- **WHEN** the `apps/admin` container is running and Coolify healthchecks `http://localhost:4321/login`
+- **THEN** the response status is 200
+- **AND** `curl` is used to perform the check inside the container
+
+#### Scenario: Web healthcheck returns HTTP 200 on /
+
+- **WHEN** the `apps/web` container is running and Coolify healthchecks `http://localhost:80/`
+- **THEN** the response status is 200
+- **AND** `curl` is used to perform the check inside the container
+
+#### Scenario: Builder stage is unaffected
+
+- **WHEN** the `apps/admin` or `apps/web` Docker image is built
+- **THEN** the builder stage does not contain `curl`
+- **AND** the `apps/api` Dockerfile is not modified
+
