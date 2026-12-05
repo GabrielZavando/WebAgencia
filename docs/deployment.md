@@ -160,3 +160,33 @@ con `skipped: true` y no falla. Si Coolify responde mal, la API devuelve
   comitean**; se configuran en `.env` (local, gitignored) o en Coolify.
 - El Dockerfile legacy de la API (Node 20 + npm + Prisma + postgres) fue
   eliminado; la referencia válida es `apps/api/Dockerfile` desde la raíz.
+
+## 8. Despliegues automáticos de staging vía GitHub Actions
+
+Cada push a la rama `main` dispara el workflow
+`.github/workflows/deploy-staging.yml`, que solicita a Coolify el redeploy de
+los tres recursos (`api`, `admin`, `web`) mediante `POST /api/v1/deploy`:
+
+- **Disparo:** push a `main` (en paralelo con `ci.yml`, sin esperar a que CI
+  pase) y `workflow_dispatch` para pruebas manuales.
+- **Autenticación:** `Authorization: Bearer` con el secreto del repositorio
+  `COOLIFY_API_TOKEN` (nunca se commitea).
+- **Recursos Coolify:** las UUID vienen de las variables del repositorio
+  `COOLIFY_BASE_URL`, `COOLIFY_UUID_API`, `COOLIFY_UUID_ADMIN` y
+  `COOLIFY_UUID_WEB`.
+- **Idempotencia:** las llamadas envían `force=false`, por lo que Coolify no
+  inicia un duplicado si ya hay un despliegue en curso para ese recurso.
+- **Estatus:** cada job del matrix escribe en su resumen y en sus outputs el
+  `deployment_uuid` devuelto por Coolify. El workflow es trigger-only: no
+  espera a que Coolify termine el build. Un run verde significa que Coolify
+  **aceptó** el despliegue, no que la imagen ya esté construida.
+- **Consulta del estado real:** con el `deployment_uuid` se puede consultar el
+  estado en el panel de Coolify o mediante `GET /api/v1/deployments/{deployment_uuid}`.
+- **Fallo aislado:** si el despliegue de una aplicación falla (respuesta
+  no-2xx), solo falla ese job; los otros dos continúan (`fail-fast: false`).
+- **Duplicados:** varios pushes rápidos a `main` no encolan despliegues
+  obsoletos gracias al grupo de concurrencia `staging-deploy` con
+  `cancel-in-progress: true`.
+
+El workflow existente `deploy.yml` (disparado por tags `v*`) se deja intacto
+para futuros despliegues de producción; no contiene pasos de despliegue hoy.

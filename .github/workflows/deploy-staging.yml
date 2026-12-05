@@ -1,0 +1,62 @@
+name: Deploy Staging
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: staging-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: api
+            uuid_var: COOLIFY_UUID_API
+          - app: admin
+            uuid_var: COOLIFY_UUID_ADMIN
+          - app: web
+            uuid_var: COOLIFY_UUID_WEB
+
+    steps:
+      - name: Trigger deploy (${{ matrix.app }})
+        id: deploy
+        env:
+          COOLIFY_BASE_URL: ${{ vars.COOLIFY_BASE_URL }}
+          COOLIFY_UUID: ${{ vars[matrix.uuid_var] }}
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+        run: |
+          HTTP_CODE=$(curl -fsS -w '%{http_code}' -o /tmp/deploy-response.json \
+            -X POST \
+            -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+            -H "Content-Type: application/json" \
+            "${COOLIFY_BASE_URL}/api/v1/deploy?uuid=${COOLIFY_UUID}&force=false")
+
+          echo "HTTP ${HTTP_CODE}"
+          cat /tmp/deploy-response.json
+
+          # Explicit guard: non-2xx must fail this step (curl -f alone exits non-zero
+          # but without set -e the shell would keep going).
+          case "${HTTP_CODE}" in
+            2*) ;;
+            *)
+              echo "::error::Coolify deploy for ${{ matrix.app }} returned non-2xx status ${HTTP_CODE}"
+              exit 1
+              ;;
+          esac
+
+          DEPLOYMENT_UUID=$(jq -r '.deployment_uuid // empty' /tmp/deploy-response.json)
+          if [ -z "$DEPLOYMENT_UUID" ]; then
+            echo "::error::Coolify did not return a deployment_uuid for ${{ matrix.app }} (HTTP ${HTTP_CODE})"
+            exit 1
+          fi
+
+          echo "deployment_uuid=${DEPLOYMENT_UUID}" >> "$GITHUB_OUTPUT"
+          echo "### Deploy ${{ matrix.app }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- deployment_uuid: ${DEPLOYMENT_UUID}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- HTTP status: ${HTTP_CODE}" >> "$GITHUB_STEP_SUMMARY"
