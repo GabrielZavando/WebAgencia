@@ -50,7 +50,7 @@ jobs:
               ;;
           esac
 
-          DEPLOYMENT_UUID=$(jq -r '.deployment_uuid // empty' /tmp/deploy-response.json)
+          DEPLOYMENT_UUID=$(jq -r '.deployments[0].deployment_uuid // empty' /tmp/deploy-response.json)
           if [ -z "$DEPLOYMENT_UUID" ]; then
             echo "::error::Coolify did not return a deployment_uuid for ${{ matrix.app }} (HTTP ${HTTP_CODE})"
             exit 1
