@@ -24,7 +24,7 @@ ASPIRACIONALES.
 #### Scenario: Project context lists real stack versions
 - **WHEN** a developer reads `openspec/project.md`
 - **THEN** it lists NestJS 12.x, React 19.x, Firebase client 13.x,
-  firebase-admin 14.x, Astro 7.4.13, Node >=26.13.1, OpenSpec 1.15.0, and
+  firebase-admin 14.x, Astro 7.4.13, Node >=26.13.1, OpenSpec 2.3.0, and
   pnpm 10 with exact versions matching the real package.json files
 
 #### Scenario: Project context omits stale framework majors
@@ -55,7 +55,7 @@ target match the real package.json files and the confirmed Coolify target.
 
 #### Scenario: README frontend version is correct
 - **WHEN** a developer reads the README stack table
-- **THEN** it states Astro 7.4.13 (not Astro 5) and OpenSpec 1.15.0
+- **THEN** it states Astro 7.4.13 (not Astro 5) and OpenSpec 2.3.0
   (not OpenSpec 1.4)
 
 #### Scenario: README Node version is correct
@@ -107,7 +107,7 @@ design), and align hosting target to Coolify.
 
 The system SHALL unify the OpenSpec version by removing the duplicate
 devDependency from `apps/api/package.json`, keeping root
-(`^1.15.0`) as the single source, conditioned on verifying no
+(`^2.3.0`) as the single source, conditioned on verifying no
 `apps/api` script invokes the local openspec binary.
 
 #### Scenario: Only one OpenSpec devDependency exists

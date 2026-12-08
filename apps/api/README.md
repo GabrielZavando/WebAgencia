@@ -143,7 +143,7 @@ docker compose -f docker/docker-compose.yml up -d
 │   ├── specs/                 # Capabilities base
 │   └── changes/               # Active + archived changes
 │
-├── .opencode/                 # 🔧 OpenSpec 1.14 skills & commands (no editar manualmente)
+├── .opencode/                 # 🔧 OpenSpec 2.3.0 skills & commands (no editar manualmente)
 │   ├── skills/                # opsx-propose, opsx-apply, opsx-archive, opsx-explore
 │   └── commands/              # Command templates for OpenCode
 │
@@ -161,7 +161,7 @@ docker compose -f docker/docker-compose.yml up -d
 
 ## Flujo de desarrollo con OpenSpec
 
-Este proyecto usa el flujo **Spec-Driven Development (SSD)** con OpenSpec 1.14:
+Este proyecto usa el flujo **Spec-Driven Development (SSD)** con OpenSpec 2.3.0:
 
 ```bash
 /enrich-us TICKET-ID      # Enriquecer ticket vago
