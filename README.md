@@ -10,7 +10,7 @@ Monorepo para el sitio web y API de **Agencia Digital Gabriel Zavando**. Combina
 | Backend | NestJS 12 + Firebase Auth (13.4.0) + Firestore + Supabase PostgreSQL |
 | Tooling | TypeScript 6.0.3 (api, web, admin) + ESLint 10 (api) |
 | Gestor de paquetes | pnpm 10 (workspaces) |
-| Metodología | Spec-Driven Development con OpenSpec 1.15.0 |
+| Metodología | Spec-Driven Development con OpenSpec 2.3.0 |
 
 ## Requisitos
 
@@ -89,7 +89,7 @@ WebAstro2/
 
 ## Flujo de desarrollo (Spec-Driven Development)
 
-Este proyecto usa **OpenSpec 1.15.0** para gestionar cambios mediante un flujo de desarrollo guiado por especificaciones:
+Este proyecto usa **OpenSpec 2.3.0** para gestionar cambios mediante un flujo de desarrollo guiado por especificaciones:
 
 ```bash
 /opsx-explore [tema]       # Modo exploración: pensar, investigar, clarificar requisitos

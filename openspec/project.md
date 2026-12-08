@@ -31,7 +31,7 @@ Package manager: pnpm 10 workspaces (`pnpm-workspace.yaml`).
 |-------|-----------|---------|--------|
 | Runtime | Node.js | >=26.13.1 | `package.json` |
 | Package manager | pnpm | >=10 | `package.json` |
-| OpenSpec | `@fission-ai/openspec` | ^1.15.0 | `package.json` |
+| OpenSpec | `@fission-ai/openspec` | ^2.3.0 | `package.json` |
 | Frontend framework | Astro | ^7.4.13 | `apps/web/package.json`, `apps/admin/package.json` |
 | Frontend CSS | Tailwind CSS | ^4.3.5 | `apps/web/package.json`, `apps/admin/package.json` |
 | Frontend islands | React | ^19.3.1 | `apps/admin/package.json` |
