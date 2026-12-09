@@ -11,29 +11,32 @@ const ADMIN_PORT = 4321;
 const WEB_PORT = 80;
 
 function buildImage(dockerfile: string, tag: string): void {
-  execSync(
-    `docker build -f ${resolve(ROOT, dockerfile)} -t ${tag} ${ROOT}`,
-    { stdio: 'pipe', timeout: 300000 }
-  );
+  execSync(`docker build -f ${resolve(ROOT, dockerfile)} -t ${tag} ${ROOT}`, {
+    stdio: 'pipe',
+    timeout: 300000,
+  });
 }
 
 function imageHasCurl(image: string): { found: boolean; output: string } {
   try {
-    const output = execSync(
-      `docker run --rm ${image} which curl`,
-      { encoding: 'utf8', timeout: 30000 }
-    );
+    const output = execSync(`docker run --rm ${image} which curl`, {
+      encoding: 'utf8',
+      timeout: 30000,
+    });
     return { found: true, output };
   } catch (error: any) {
-    return { found: false, output: error.stdout?.toString() || error.stderr?.toString() || '' };
+    return {
+      found: false,
+      output: error.stdout?.toString() || error.stderr?.toString() || '',
+    };
   }
 }
 
 function startContainer(image: string, name: string): string {
-  const id = execSync(
-    `docker run -d --name ${name} ${image}`,
-    { encoding: 'utf8', timeout: 30000 }
-  ).trim();
+  const id = execSync(`docker run -d --name ${name} ${image}`, {
+    encoding: 'utf8',
+    timeout: 30000,
+  }).trim();
   return id;
 }
 
@@ -46,20 +49,25 @@ function stopContainer(name: string): void {
   }
 }
 
-function curlInsideContainer(containerId: string, url: string): { success: boolean; output: string } {
+function curlInsideContainer(
+  containerId: string,
+  url: string,
+): { success: boolean; output: string } {
   try {
-    const output = execSync(
-      `docker exec ${containerId} curl -fsS ${url}`,
-      { encoding: 'utf8', timeout: 15000 }
-    );
+    const output = execSync(`docker exec ${containerId} curl -fsS ${url}`, {
+      encoding: 'utf8',
+      timeout: 15000,
+    });
     return { success: true, output };
   } catch (error: any) {
-    return { success: false, output: error.stdout?.toString() || error.stderr?.toString() || '' };
+    return {
+      success: false,
+      output: error.stdout?.toString() || error.stderr?.toString() || '',
+    };
   }
 }
 
 describe('Docker runner inspection (pre-change red tests)', () => {
-
   describe('1.1 Admin runner image — curl presence', () => {
     it('should FAIL: curl is NOT present in admin runner image before the change', () => {
       buildImage('apps/admin/Dockerfile', ADMIN_IMAGE);
@@ -85,7 +93,10 @@ describe('Docker runner inspection (pre-change red tests)', () => {
       try {
         // Wait for the SSR server to start
         execSync(`sleep 3`, { timeout: 10000 });
-        const result = curlInsideContainer(containerId, `http://localhost:${ADMIN_PORT}/login`);
+        const result = curlInsideContainer(
+          containerId,
+          `http://localhost:${ADMIN_PORT}/login`,
+        );
         // Red phase: curl not available inside container, so this fails
         expect(result.success).toBe(true);
       } finally {
@@ -101,7 +112,10 @@ describe('Docker runner inspection (pre-change red tests)', () => {
       try {
         // Wait for nginx to start
         execSync(`sleep 2`, { timeout: 10000 });
-        const result = curlInsideContainer(containerId, `http://localhost:${WEB_PORT}/`);
+        const result = curlInsideContainer(
+          containerId,
+          `http://localhost:${WEB_PORT}/`,
+        );
         // Red phase: curl not available inside container, so this fails
         expect(result.success).toBe(true);
       } finally {
@@ -109,5 +123,4 @@ describe('Docker runner inspection (pre-change red tests)', () => {
       }
     });
   });
-
 });

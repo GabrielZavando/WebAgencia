@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-09
+skip_specs: true
+goal: 0 critical / 0 high in runtime chains with test+build green
