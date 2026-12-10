@@ -55,7 +55,10 @@ Los flujos de Spec-Driven Development se ejecutan mediante los custom commands d
 | `/verify [nombre]` | Validar implementación contra escenarios | build |
 | `/adversarial-review` | Auditoría 7-fases de calidad de código | reviewer |
 | `/opsx-archive [nombre]` | Archivar change y sincronizar delta specs | build |
+| `/opsx-sync [nombre]` | Sincronizar delta specs de un change a specs principales | build |
 | `/commit` | Conventional commits y pull request | build |
+
+**Comportamiento del agente:** los comandos ligados a un agente cambian la sesión actual a ese agente y la selección persiste tras terminar el comando. `/enrich-us`, `/opsx-explore` y `/opsx-propose` corren en el agente `plan` (solo lectura): cualquier instrucción suelta escrita después se ejecutará en Plan. Para volver a Build, usa `Tab` → Switch agent o lanza un comando ligado a build (`/opsx-apply`, `/verify`, `/commit`, `/opsx-archive`, `/opsx-sync`). Las sesiones nuevas siempre inician en `build` (`default_agent` en `opencode.json`).
 
 El modelo para cada agente está definido en `opencode.json`. No hardcodear modelos aquí.
 
@@ -137,6 +140,8 @@ openspec/
 6. /opsx-archive <nombre>        → Archivar + sincronizar delta specs a main
 7. /commit                       → Conventional commits + PR
 ```
+
+> Pasos 1–2 (y `/opsx-explore`) dejan la sesión en el agente `plan` (solo lectura); el paso 3 (`/opsx-apply`) cambia a `build`. Para volver a Build manualmente en cualquier momento: `Tab` → Switch agent (ver nota en §5).
 
 ### CLI de OpenSpec (referencia)
 
