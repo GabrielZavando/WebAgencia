@@ -48,7 +48,10 @@ The following custom commands are defined in `opencode.json` for the SSD workflo
 | `/verify [nombre]` | Validate implementation against OpenSpec scenarios |
 | `/adversarial-review` | Systematic 7-phase code quality audit |
 | `/opsx-archive [nombre]` | Archive a completed change and sync delta specs |
+| `/opsx-sync [nombre]` | Sync delta specs from a change to main specs |
 | `/commit` | Create conventional commits and pull request |
+
+**Agent behavior (important):** Commands bound to an agent switch the current session to that agent, and the selection stays after the command finishes. `/enrich-us`, `/opsx-explore`, and `/opsx-propose` run on the read-only `plan` agent, so any plain instruction typed afterwards also runs in Plan (no edits). To return to Build, press `Tab` → Switch agent, or run a build-bound command (`/opsx-apply`, `/verify`, `/commit`, `/opsx-archive`, `/opsx-sync`). New sessions always start on `build` (`default_agent` in `opencode.json`).
 
 ## Non-negotiable rules
 
