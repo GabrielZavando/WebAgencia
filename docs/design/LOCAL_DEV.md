@@ -19,8 +19,10 @@ Este script:
 
 ```bash
 # Variables para desarrollo local con API
-PUBLIC_API_URL=http://localhost:3000/api/v1
-PUBLIC_API_BASE_URL=http://localhost:3000/api/v1
+# IMPORTANTE: base SIN sufijo /api/v1 — el código construye rutas completas
+# (/api/v1/articles, /api/v1/leads/contact, etc.)
+PUBLIC_API_URL=http://localhost:3000
+PUBLIC_API_BASE_URL=http://localhost:3000
 PUBLIC_SITE_URL=http://localhost:4321
 PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
 PUBLIC_GTM_ID=
@@ -56,11 +58,11 @@ pnpm dev
 
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
-| POST | `/auth/login` | Login con Firebase Auth + validación admin |
-| GET | `/blog/posts` | Lista de posts del blog |
-| GET | `/blog/posts/:slug` | Post individual |
-| POST | `/leads/contact` | Formulario de contacto |
-| GET | `/system-config` | Configuración del sistema (opcional, hay fallback estático) |
+| POST | `/api/v1/auth/login` | Login con Firebase Auth + validación admin |
+| GET | `/api/v1/articles` | Lista de artículos publicados (envelope `{ data, meta }`) |
+| GET | `/api/v1/articles/slug/:slug` | Artículo individual publicado por slug |
+| GET | `/api/v1/categories` | Lista de categorías (nombres para el blog) |
+| POST | `/api/v1/leads/contact` | Formulario de contacto |
 
 ## Flujo de Login
 

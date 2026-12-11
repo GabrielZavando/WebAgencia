@@ -1,102 +1,154 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
-const API_URL = process.env.API_BASE_URL || 'http://localhost:4321';
+/**
+ * Blog E2E validation against the REAL API contract.
+ *
+ * The validation webServer (playwright-validation.config.ts) starts the
+ * zero-dep contract fixture server (tests/validation/e2e/fixtures/
+ * contract-api-server.mjs) and builds the SSG site with
+ * PUBLIC_API_URL=http://localhost:4318. Happy paths therefore perform REAL
+ * HTTP requests (no route interception); page.route is only used to force
+ * error scenarios on the real paths. Ghost endpoints are 404-enforced by the
+ * fixture server, so any contract regression fails these tests.
+ */
 
-test.describe('Blog - Validación funcional', () => {
+const ARTICLES_URL_PATTERN = '/api/v1/articles?limit=100';
 
-  test('5.1 Carga de posts desde API con mock', async ({ page }) => {
-    const mockPosts = [
-      { slug: 'test-post', title: 'Test Post', excerpt: 'Test excerpt', content: '<p>Hello</p>', coverImage: '', category: 'tech', author: 'Admin', publishedAt: '2024-01-01', published: true }
-    ];
+/** Collects blog contract requests performed by the page. */
+function trackContractRequests(page: Page): string[] {
+  const urls: string[] = [];
+  page.on('request', (request) => {
+    const url = request.url();
+    if (url.includes('/api/v1/articles') || url.includes('/api/v1/categories')) {
+      urls.push(url);
+    }
+  });
+  return urls;
+}
 
-    await page.route('**/api/v1/blog/posts*', async route => {
-      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockPosts) });
-    });
+test.describe('Blog - Validación del contract real (/api/v1/articles)', () => {
+  test('5.1 Listado renderiza posts desde el Tiptap JSON del contract', async ({ page }) => {
+    const contractRequests = trackContractRequests(page);
 
     await page.goto('/blog');
-    await page.waitForSelector('.post-card', { timeout: 10000 });
 
-    const postCards = page.locator('.post-card');
-    await expect(postCards).toHaveCount(1);
-    await expect(postCards.first()).toContainText('Test Post');
+    const cards = page.locator('.post-card');
+    await expect(cards).toHaveCount(2, { timeout: 10000 });
+
+    await expect(cards.first()).toContainText('Cómo optimizar tu sitio web para SEO');
+    // Categoría resuelta por nombre desde /api/v1/categories
+    await expect(cards.first()).toContainText('Marketing');
+    await expect(cards.nth(1)).toContainText('Tecnología');
+    // Byline constante del sitio
+    await expect(cards.first().locator('.post-card__meta')).toContainText('Gabriel Zavando');
+
+    // Contract enforcement: the list hits the real endpoint, never a ghost one.
+    expect(contractRequests.some((url) => url.includes(ARTICLES_URL_PATTERN))).toBe(true);
+    expect(
+      contractRequests.some(
+        (url) => url.includes('/api/v1/blog') || url.includes('/api/v1/blog/posts'),
+      ),
+    ).toBe(false);
   });
 
-  test('5.2 Skeleton loader visible durante fetch', async ({ page }) => {
-    await page.route('**/api/v1/blog/posts*', async route => {
-      await new Promise(r => setTimeout(r, 500));
-      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([]) });
-    });
+  test('5.2 Caché sessionStorage: recarga dentro de 5 min no refresca la lista', async ({ page }) => {
+    const contractRequests = trackContractRequests(page);
 
     await page.goto('/blog');
+    await expect(page.locator('.post-card').first()).toBeVisible({ timeout: 10000 });
 
-    const skeletons = page.locator('.skeleton-card');
-    await expect(skeletons.first()).toBeVisible({ timeout: 3000 });
+    const cached = await page.evaluate(() => sessionStorage.getItem('blog_posts_cache'));
+    expect(cached).not.toBeNull();
+
+    const listRequestsAfterFirstLoad = contractRequests.filter((url) =>
+      url.includes(ARTICLES_URL_PATTERN),
+    );
+    expect(listRequestsAfterFirstLoad).toHaveLength(1);
+
+    await page.reload();
+    await expect(page.locator('.post-card').first()).toBeVisible({ timeout: 10000 });
+
+    const listRequestsAfterReload = contractRequests.filter((url) =>
+      url.includes(ARTICLES_URL_PATTERN),
+    );
+    expect(listRequestsAfterReload).toHaveLength(1);
   });
 
-  test('5.3 Mensaje de error y botón reintentar en fallo de API', async ({ page }) => {
-    await page.route('**/api/v1/blog/posts*', async route => {
-      await route.fulfill({ status: 500, body: 'Server error' });
-    });
+  test('5.3 Error 500 en listado: mensaje cloud_off + botón Reintentar que recupera', async ({ page }) => {
+    await page.route('**/api/v1/articles*', (route) =>
+      route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          statusCode: 500,
+          message: 'Error interno del servidor',
+          error: 'Internal Server Error',
+        }),
+      }),
+    );
 
     await page.goto('/blog');
 
     const errorMsg = page.locator('.blog-error-message');
     await expect(errorMsg).toBeVisible({ timeout: 10000 });
+    await expect(errorMsg).toContainText('No se pudieron cargar los artículos');
 
     const retryBtn = page.locator('#retryBtn');
     await expect(retryBtn).toBeVisible();
+
+    // Recovery: with the real endpoint available again, retry renders posts.
+    await page.unroute('**/api/v1/articles*');
+    await retryBtn.click();
+    await expect(page.locator('.post-card').first()).toBeVisible({ timeout: 10000 });
   });
 
-  test('5.4 Caché en sessionStorage (navegación interna sin refetch)', async ({ page }) => {
-    let fetchCount = 0;
-    const mockPosts = [
-      { slug: 'post-1', title: 'Post 1', excerpt: 'Excerpt 1', content: '<p>Content 1</p>', coverImage: '', category: 'tech', author: 'Admin', publishedAt: '2024-01-01', published: true }
-    ];
+  test('5.4 Detalle renderiza contenido Tiptap, categoría y byline', async ({ page }) => {
+    await page.goto('/blog/como-optimizar-tu-sitio-web-para-seo');
 
-    await page.route('**/api/v1/blog/posts*', async route => {
-      fetchCount++;
-      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockPosts) });
-    });
+    const postContent = page.locator('#postContent');
+    await expect(postContent).toBeVisible({ timeout: 10000 });
 
-    await page.goto('/blog');
-    await page.waitForSelector('.post-card', { timeout: 10000 });
+    // Contenido renderizado desde el doc Tiptap del contract
+    await expect(postContent.locator('h2')).toHaveText('Optimiza tu SEO');
+    await expect(postContent).toContainText('Aprende a optimizar');
+    await expect(postContent.locator('strong')).toHaveText('tu sitio web');
+    await expect(postContent.locator('li')).toHaveCount(2);
+    await expect(postContent.locator('a[href="https://example.com/guia"]')).toBeVisible();
 
-    const cached = await page.evaluate(() => sessionStorage.getItem('blog_posts_cache'));
-    expect(cached).not.toBeNull();
+    // Metadata del detalle
+    await expect(page.locator('.post-author')).toContainText('Gabriel Zavando');
+    await expect(page.locator('.post-category')).toContainText('Marketing');
 
-    const parsed = JSON.parse(cached!);
-    expect(parsed.posts).toHaveLength(1);
-    expect(parsed.posts[0].title).toBe('Post 1');
+    await expect(page).toHaveTitle(/Cómo optimizar tu sitio web para SEO/);
   });
 
-  test('5.5 Renderizado de post individual desde caché local', async ({ page }) => {
-    const mockPosts = [
-      { slug: 'mi-post', title: 'Mi Post', excerpt: 'Un post de prueba', content: '<p>Contenido del post</p>', coverImage: '', category: 'tech', author: 'Admin', publishedAt: '2024-06-01', published: true }
-    ];
+  test('5.5 Detalle con slug 404: mensaje "Artículo no encontrado"', async ({ page }) => {
+    await page.route('**/api/v1/articles/slug/**', (route) =>
+      route.fulfill({
+        status: 404,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          statusCode: 404,
+          message: 'Artículo no encontrado',
+          error: 'Not Found',
+        }),
+      }),
+    );
 
-    await page.route('**/api/v1/blog/posts*', async route => {
-      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockPosts) });
+    await page.goto('/blog/tendencias-de-desarrollo-web');
+
+    await expect(page.locator('#postContent')).toContainText('Artículo no encontrado', {
+      timeout: 10000,
     });
-
-    await page.goto('/blog/mi-post');
-    await page.waitForSelector('#postContent', { timeout: 10000 });
-
-    await expect(page.locator('#postContent')).toContainText('Contenido del post');
   });
 
-  test('5.6 Actualización de document.title y meta description en detalle', async ({ page }) => {
-    const mockPosts = [
-      { slug: 'seo-post', title: 'SEO Post Title', excerpt: 'SEO post description for testing', content: '<p>SEO content</p>', coverImage: '', category: 'tech', author: 'Admin', publishedAt: '2024-06-01', published: true }
-    ];
+  test('5.6 Filtro ?category= por nombre (case-insensitive) oculta cards ajenas', async ({ page }) => {
+    await page.goto('/blog?category=Marketing');
 
-    await page.route('**/api/v1/blog/posts*', async route => {
-      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockPosts) });
-    });
+    const cards = page.locator('.post-card');
+    await expect(cards.first()).toBeVisible({ timeout: 10000 });
 
-    await page.goto('/blog/seo-post');
-    await page.waitForSelector('#postContent', { timeout: 10000 });
-
-    const title = await page.title();
-    expect(title).toContain('SEO Post Title');
+    await expect(cards.filter({ hasText: 'Cómo optimizar tu sitio web para SEO' })).toBeVisible();
+    await expect(cards.filter({ hasText: 'Tendencias de desarrollo web' })).toBeHidden();
   });
 });
