@@ -292,9 +292,8 @@ Aún no tienen backend; el Frontend las anticipa en su diseño.
 - Un artículo debe tener estado `draft` o `published`
 - Slugs de artículos y categorías deben ser únicos y URL-amigables
 - Tags se sanitizan a minúsculas y sin espacios
-- Los leads del newsletter tienen status `subscriber`
+- El status `subscriber` está **reservado** para el flujo de newsletter, diferido hasta que sea prioridad de negocio (sin migración de DB; ver spec `newsletter-double-optin` en openspec)
 - Los leads del formulario de contacto tienen status `contact`
-- Un lead puede actualizar su status de `subscriber` a `contact`
 - Los mensajes de contacto se vinculan a un lead existente
 - **ClienteLead**: un lead nunca se reenvía automáticamente al cliente; es para uso interno
 - **Blog visibilidad**: sólo `published === true` aparece en listados y sitemap

@@ -225,25 +225,6 @@
 
 ---
 
-### `Unsubscribe.astro`
-
-**Propósito**: Página de cancelación de suscripción (newsletter).
-
-**Props**:
-- `token: string` — Token de confirmación.
-- `onUnsubscribe: (token: string) => Promise<void>` — Callback de cancelación.
-
-**Estados**:
-- `idle` — Esperando confirmación.
-- `loading` — Cancelando.
-- `success` — Cancelado exitosamente.
-- `error` — Error al cancelar.
-
-**Casos de uso**:
-- ✅ Enlace en emails de newsletter.
-
----
-
 ### `Head.astro`
 
 **Propósito**: Componente `<head>` con metadatos comunes.

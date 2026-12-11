@@ -83,7 +83,6 @@ La API está versionada en `/api/v1`:
 | POST | `/api/v1/categories` | Crear categoría | Admin/Editor |
 | GET | `/api/v1/articles` | Listar artículos | No |
 | POST | `/api/v1/articles` | Crear artículo | Admin/Editor |
-| POST | `/api/v1/leads/subscribe` | Suscripción newsletter | No |
 | POST | `/api/v1/leads/contact` | Formulario contacto | No |
 
 ## Testing

@@ -745,57 +745,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
-  /api/v1/leads/subscribe:
-    post:
-      summary: Registrar suscriptor al newsletter
-      security: []
-      tags:
-        - Leads
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - email
-                - full_name
-              properties:
-                email:
-                  type: string
-                  format: email
-                  description: Email del suscriptor
-                full_name:
-                  type: string
-                  minLength: 1
-                  description: Nombre completo del suscriptor
-      responses:
-        "201":
-          description: Suscriptor registrado exitosamente
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                  meta:
-                    type: object
-                    properties:
-                      message:
-                        type: string
-                        example: "¡Gracias por suscribirte!"
-        "400":
-          description: Datos inválidos
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-
   /api/v1/leads/contact:
     post:
       summary: Registrar mensaje de contacto
