@@ -55,47 +55,33 @@ import bannerBlogImg from '../../assets/img/banner-blog.jpg';
 </Layout>
 
 <script>
-  import { ApiError } from '../../lib/api-client';
-  import { fetchBlogPosts } from '../../scripts/blog-fetch';
+  import { fetchBlogPosts, type BlogPost } from '../../scripts/blog-fetch';
+  import { escapeHtml } from '../../lib/escape-html';
 
-  function sanitizeContent(content: string): string {
-    let safe = content;
-    safe = safe.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '');
-    safe = safe.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
-    safe = safe.replace(/<\/?(?:html|head|body|meta|link|title|!DOCTYPE|xml)[^>]*>/gi, '');
-    return safe.trim();
-  }
+  function renderPost(post: BlogPost): string {
+    const title = escapeHtml(post.title);
+    const excerpt = escapeHtml(post.excerpt);
+    const author = escapeHtml(post.author);
+    const category = post.category ? escapeHtml(post.category) : '';
+    const dataCategory = post.category ? escapeHtml(post.category.toLowerCase()) : '';
 
-  function getExcerpt(post: any): string {
-    if (post.excerpt) {
-      return post.excerpt.length > 150 ? post.excerpt.substring(0, 150) + '...' : post.excerpt;
-    }
-    if (post.content) {
-      const stripped = post.content.replace(/<[^>]*>?/gm, '').replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '').replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '').replace(/\s+/g, ' ').trim();
-      return stripped.length > 150 ? stripped.substring(0, 150) + '...' : stripped;
-    }
-    return '';
-  }
-
-  function renderPost(post: any): string {
-    const excerpt = getExcerpt(post);
     return `
-      <article class="post-card fade-in" data-title="${(post.title || '').toLowerCase()}" data-category="${(post.category || '').toLowerCase()}">
+      <article class="post-card fade-in" data-title="${title.toLowerCase()}" data-category="${dataCategory}">
         ${post.coverImage ? `
           <div class="post-card__image">
-            <img src="${post.coverImage}" alt="${post.title}" loading="lazy" decoding="async" width="800" height="450" />
+            <img src="${escapeHtml(post.coverImage)}" alt="${title}" loading="lazy" decoding="async" width="800" height="450" />
           </div>
         ` : ''}
         <div class="post-card__content">
           <h2 class="post-card__title">
-            <a href="/blog/${post.slug}">${post.title}</a>
+            <a href="/blog/${encodeURIComponent(post.slug)}">${title}</a>
           </h2>
           <div class="post-card__meta">
-            <span><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>${post.author || 'Administrador'}</span>
-            ${post.category ? `<a href="/blog?category=${encodeURIComponent(post.category)}" class="post-card__category"><span class="material-symbols-outlined" aria-hidden="true">label</span>${post.category}</a>` : ''}
+            <span><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>${author}</span>
+            ${category ? `<a href="/blog?category=${encodeURIComponent(post.category)}" class="post-card__category"><span class="material-symbols-outlined" aria-hidden="true">label</span>${category}</a>` : ''}
           </div>
           <p class="post-card__excerpt">${excerpt}</p>
-          <a href="/blog/${post.slug}" class="btn-cta">Leer más</a>
+          <a href="/blog/${encodeURIComponent(post.slug)}" class="btn-cta">Leer más</a>
         </div>
       </article>
     `;

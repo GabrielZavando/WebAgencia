@@ -39,8 +39,8 @@ fi
 echo ""
 echo -e "${YELLOW}[2/4]${NC} Verificando variables de entorno..."
 REQUIRED_VARS=(
-  "PUBLIC_API_URL=http://localhost:3000/api/v1"
-  "PUBLIC_API_BASE_URL=http://localhost:3000/api/v1"
+  "PUBLIC_API_URL=http://localhost:3000"
+  "PUBLIC_API_BASE_URL=http://localhost:3000"
   "PUBLIC_FIREBASE_PROJECT_ID"
 )
 
@@ -68,8 +68,9 @@ if [ "$all_ok" = true ]; then
 else
   echo ""
   echo -e "${YELLOW}[INFO]${NC} Para desarrollo local, .env.local debería tener:"
-  echo "  PUBLIC_API_URL=http://localhost:3000/api/v1"
-  echo "  PUBLIC_API_BASE_URL=http://localhost:3000/api/v1"
+  echo "  PUBLIC_API_URL=http://localhost:3000"
+  echo "  PUBLIC_API_BASE_URL=http://localhost:3000"
+  echo "  (base SIN sufijo /api/v1 — el código construye rutas completas)"
   echo "  PUBLIC_FIREBASE_PROJECT_ID=api-web-agencia"
   echo ""
   echo -e "${YELLOW}[INFO]${NC} ¿Quieres actualizar .env.local automáticamente? (s/n)"
@@ -79,8 +80,8 @@ else
     cp "$ROOT_DIR/.env.local" "$ROOT_DIR/.env.local.bak"
     
     # Actualizar variables
-    sed -i 's|^PUBLIC_API_URL=.*|PUBLIC_API_URL=http://localhost:3000/api/v1|' "$ROOT_DIR/.env.local"
-    sed -i 's|^PUBLIC_API_BASE_URL=.*|PUBLIC_API_BASE_URL=http://localhost:3000/api/v1|' "$ROOT_DIR/.env.local"
+    sed -i 's|^PUBLIC_API_URL=.*|PUBLIC_API_URL=http://localhost:3000|' "$ROOT_DIR/.env.local"
+    sed -i 's|^PUBLIC_API_BASE_URL=.*|PUBLIC_API_BASE_URL=http://localhost:3000|' "$ROOT_DIR/.env.local"
     
     # Asegurar Firebase config
     if ! grep -q "^PUBLIC_FIREBASE_PROJECT_ID=" "$ROOT_DIR/.env.local"; then
@@ -125,11 +126,12 @@ echo "  ${GREEN}3.${NC} Accede a:"
 echo "     Frontend: http://localhost:4321"
 echo "     API:      http://localhost:3000/api/v1"
 echo ""
-echo "Endpoints disponibles:"
-echo "  - POST /auth/login (Firebase Auth + validación admin)"
-echo "  - GET  /blog/posts (lista de posts)"
-echo "  - GET  /blog/posts/:slug (post individual)"
-echo "  - POST /leads/contact (formulario de contacto)"
+echo "Endpoints disponibles (rutas completas; la base no incluye /api/v1):"
+echo "  - POST /api/v1/auth/login (Firebase Auth + validación admin)"
+echo "  - GET  /api/v1/articles (lista de artículos publicados)"
+echo "  - GET  /api/v1/articles/slug/:slug (artículo individual)"
+echo "  - GET  /api/v1/categories (nombres de categoría para el blog)"
+echo "  - POST /api/v1/leads/contact (formulario de contacto)"
 echo ""
 echo -e "${YELLOW}========================================${NC}"
 echo -e "${GREEN}✓ Configuración completada${NC}"

@@ -80,7 +80,7 @@
 
 **Nota:** El campo `content` almacena exactamente el objeto JSON que devuelve el editor Tiptap (versión 3.27.1). No se almacena como string plano. El formato es `{ type: 'doc', content: TiptapNode[] }` donde cada nodo puede tener `type`, `attrs`, `content` (anidado) y `marks`.
 
-**Equivalencia Frontend:** el cliente consume `Article` como `BlogPost` vía `/articles` (también expuesto como `/blog` / `/blog/posts` en el contrato del cliente).
+**Equivalencia Frontend:** el cliente consume `Article` vía `GET /api/v1/articles` (listado público, solo `published` para anónimos), `GET /api/v1/articles/slug/:slug` (detalle) y `GET /api/v1/categories` (nombres de categoría). El HTML del post se renderiza en el cliente desde el Tiptap JSON; la vista cliente se documenta en la sección [BlogPost](#vista-consumida-por-el-frontend-web).
 
 ## Backend — Supabase PostgreSQL
 
@@ -185,26 +185,29 @@ propio Frontend.
 - Validación cliente: email regex, longitud mínima/máxima
 - El backend normaliza a `Lead` (PostgreSQL) con `status = contact`
 
-### BlogPost (vista cliente → `/articles` ≡ `/blog`)
+### BlogPost (vista cliente → `/api/v1/articles`)
 
-| Campo | Tipo | Descripción |
+El frontend mapea cada `Article` del contract a esta vista. El campo `content` del
+backend (Tiptap JSON) se renderiza a HTML en el cliente con un renderer de whitelist
+(`src/lib/tiptap-html.ts`).
+
+| Campo | Tipo | Origen en el contract |
 |-------|------|-------------|
-| slug | string (PK) | URL slug único |
-| title | string | Título |
-| excerpt | string? | Resumen corto |
-| content | string (HTML sanitizado) | Cuerpo del post |
-| coverImage | string (URL) | Imagen portada |
-| category | string? | Categoría |
-| author | string | Autor |
-| publishedAt | ISO date? | Fecha publicación |
-| published | boolean | Estado publicación |
-| createdAt | timestamp | Creación |
-| updatedAt | timestamp | Última edición |
+| slug | string (PK) | `article.slug` |
+| title | string | `article.title` |
+| excerpt | string | Derivado del texto plano del contenido Tiptap, truncado a 150 caracteres (la API no tiene campo excerpt) |
+| content | string (HTML) | `article.content` (Tiptap JSON) renderizado a HTML en cliente |
+| coverImage | string \| null | `article.cover_media_id` solo si es URL http(s); si no, fallback al banner del blog |
+| category | string \| null | Nombre resuelto vía `GET /api/v1/categories` (mapa id→nombre); null si falla |
+| author | string | Byline constante "Gabriel Zavando" (autor único del sitio; la API no expone nombres de autor públicamente) |
+| publishedAt | string (ISO) | `article.created_at` (fallback `updated_at`) |
+| published | boolean | `article.status === 'published'` (defensivo; la API fuerza published para anónimos) |
 
 **Reglas cliente:**
-- El cliente consume sólo `published === true`
-- El contenido se sanitiza en cliente antes de inyectar (strip `<script>`, `<style>`, doctype)
-- Cache sessionStorage 5 min
+- El listado consume `GET /api/v1/articles?limit=100` y deserializa el envelope `{ data, meta }`
+- El detalle consume `GET /api/v1/articles/slug/:slug` (404 → "Artículo no encontrado")
+- El contenido se sanitiza en cliente antes de inyectar (strip `<script>`, `<style>`, tags estructurales y atributos `on*` — `src/lib/blog-sanitize.ts`)
+- Cache sessionStorage 5 min (clave `blog_posts_cache`) sobre los posts YA mapeados
 
 ### SystemConfig (configuración del sitio)
 

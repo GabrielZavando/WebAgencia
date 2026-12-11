@@ -4,14 +4,21 @@ import Banner from "../../components/landing/Banner.astro";
 import Search from "../../components/shared/Search.astro";
 import bannerBlogImg from "../../assets/img/banner-blog.jpg";
 
+interface StaticPathArticle {
+  slug: string;
+}
+
 export async function getStaticPaths() {
   try {
-    const API_BASE_URL = import.meta.env.PUBLIC_API_URL || import.meta.env.PUBLIC_API_BASE_URL || '';
-    const response = await fetch(`${API_BASE_URL}/api/v1/blog/posts?status=published`);
+    // Build-time slug discovery from the real public contract endpoint.
+    // The unauthenticated API only exposes published articles, and a failed
+    // request degrades to zero detail pages (never breaks the build).
+    const apiUrl = import.meta.env.PUBLIC_API_URL || import.meta.env.PUBLIC_API_BASE_URL || '';
+    const response = await fetch(`${apiUrl}/api/v1/articles?limit=100`);
     if (response.ok) {
-      const posts = await response.json();
-      return posts.map((post: any) => ({
-        params: { slug: post.slug },
+      const payload = (await response.json()) as { data: StaticPathArticle[] };
+      return payload.data.map((article) => ({
+        params: { slug: article.slug },
       }));
     }
   } catch {}
@@ -22,7 +29,7 @@ const { slug } = Astro.params;
 ---
 
 <MainLayout title="Blog | Agencia Digital">
-  <div id="postBanner">
+  <div id="postBanner" data-banner-src={bannerBlogImg.src}>
     <Banner image={bannerBlogImg} size="half">
       <div id="skeletonBanner">
         <div class="skeleton-line skeleton-line--title w-[300px] h-8 mb-2"></div>
@@ -48,95 +55,8 @@ const { slug } = Astro.params;
   </article>
 </MainLayout>
 
-<script define:vars={{ blogBannerSrc: typeof bannerBlogImg === 'string' ? bannerBlogImg : bannerBlogImg.src }}>
-  import { ApiError } from '../../lib/api-client';
-  import { getBlogPostBySlug } from '../../scripts/blog-fetch';
-
-  function sanitizeContent(content: string): string {
-    let safe = content;
-    safe = safe.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '');
-    safe = safe.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
-    safe = safe.replace(/<\/?(?:html|head|body|meta|link|title|!DOCTYPE|xml)[^>]*>/gi, '');
-    return safe.trim();
-  }
-
-  function formatDate(dateStr: string): string {
-    return new Date(dateStr).toLocaleDateString("es-CL", {
-      year: "numeric", month: "long", day: "numeric",
-    });
-  }
-
-  document.addEventListener('DOMContentLoaded', async () => {
-    const slug = window.location.pathname.replace('/blog/', '');
-    const skeletonBanner = document.getElementById('skeletonBanner');
-    const postContent = document.getElementById('postContent');
-    const bannerContainer = document.getElementById('postBanner');
-
-    if (!slug || !postContent || !bannerContainer) return;
-
-    const startTime = Date.now();
-
-    try {
-      const post = await getBlogPostBySlug(slug);
-
-      const elapsed = Date.now() - startTime;
-      if (elapsed < 800) {
-        await new Promise(r => setTimeout(r, 800 - elapsed));
-      }
-
-      if (!post) {
-        if (skeletonBanner) skeletonBanner.remove();
-        postContent.innerHTML = '<p class="blog-empty-message">Artículo no encontrado</p>';
-        return;
-      }
-
-      document.title = `${post.title} | Agencia Digital`;
-      const metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc) metaDesc.setAttribute('content', post.excerpt || post.title);
-
-      const htmlContent = sanitizeContent(post.content);
-      const formattedDate = formatDate(post.publishedAt);
-
-      if (skeletonBanner) skeletonBanner.remove();
-
-      const coverSrc = post.coverImage || blogBannerSrc;
-      bannerContainer.innerHTML = `
-        <div class="relative w-full h-full aspect-[2/1] overflow-hidden">
-          <img src="${coverSrc}" alt="${post.title}" class="absolute inset-0 w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-black/40"></div>
-          <div class="relative z-10 flex flex-col items-center justify-center h-full p-8">
-            <a href="/blog" class="back-link">
-              <span class="material-symbols-outlined">arrow_back</span> Volver al blog
-            </a>
-            <header class="post-header-content text-center">
-              <time datetime="${post.publishedAt}" class="post-date">${formattedDate}</time>
-              <h1 class="post-title">${post.title}</h1>
-              <div class="post-meta">
-                <span class="post-author">Por ${post.author || 'Administrador'}</span>
-                ${post.category ? `<a href="/blog?category=${encodeURIComponent(post.category)}" class="post-category"><span class="material-symbols-outlined align-middle text-[1.1rem] mr-1">label</span> ${post.category}</a>` : ''}
-              </div>
-            </header>
-          </div>
-        </div>
-      `;
-
-      postContent.innerHTML = htmlContent;
-    } catch (err: any) {
-      const elapsed = Date.now() - startTime;
-      if (elapsed < 1200) {
-        await new Promise(r => setTimeout(r, 1200 - elapsed));
-      }
-
-      if (skeletonBanner) skeletonBanner.remove();
-      postContent.innerHTML = `
-        <div class="blog-error-message">
-          <span class="material-symbols-outlined text-5xl text-primary mb-2">cloud_off</span>
-          <p>No se pudo cargar el artículo. Verifica tu conexión o intenta más tarde.</p>
-          <a href="/blog" class="btn-cta inline-block mt-2">Volver al blog</a>
-        </div>
-      `;
-    }
-  });
+<script>
+  import '../../scripts/blog-detail';
 </script>
 
 <style>
