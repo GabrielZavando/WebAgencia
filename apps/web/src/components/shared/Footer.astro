@@ -1,6 +1,5 @@
 ---
 import menuData from "../../data/menu.json";
-import ModalMessage from "./ModalMessage.astro";
 import type { SystemConfig } from "../../utils/config";
 
 const currentYear = new Date().getFullYear();
@@ -11,14 +10,6 @@ interface Props {
 }
 
 const { config } = Astro.props;
-
-const API_BASE_URL =
-  import.meta.env.PUBLIC_API_BASE_URL ||
-  "https://api-agencia-201828783555.southamerica-west1.run.app";
-// Site Key de Cloudflare Turnstile
-const TURNSTILE_SITE_KEY = import.meta.env.DEV
-  ? "1x00000000000000000000AA"
-  : import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "";
 ---
 
 <footer class="footer">
@@ -73,58 +64,6 @@ const TURNSTILE_SITE_KEY = import.meta.env.DEV
         }
       </div>
     </div>
-
-    <!-- Suscripción -->
-    <div class="footer__section footer__section--subscribe">
-      <h3 class="footer__title">Suscríbete</h3>
-      <!-- BACKEND: Este formulario envía los datos a la API de leads (POST /api/v1/leads/subscribe) con JSON { email, meta, turnstileToken }. -->
-      <form class="footer__form" id="subscribeForm" novalidate>
-        <div class="footer__form-group">
-          <input
-            type="email"
-            class="footer__input"
-            name="email"
-            placeholder="Tu correo electrónico"
-            required
-            id="subscribeEmail"
-          />
-        </div>
-
-        <!-- Honeypot anti-spam (debe permanecer vacío) -->
-        <div style="display:none;visibility:hidden;height:0;overflow:hidden;">
-          <label>Tu sitio web (no completar)</label>
-          <input type="text" name="website" tabindex="-1" autocomplete="off" />
-        </div>
-
-        <!-- Timestamp de carga (anti-bot: tiempo mínimo de llenado) -->
-        <input type="hidden" name="formLoadTime" id="subFormLoadTime" value="" />
-
-        <!-- Cloudflare Turnstile (invisible) -->
-        <div
-          class="cf-turnstile"
-          data-sitekey={TURNSTILE_SITE_KEY}
-          data-size="invisible"
-        ></div>
-
-        <div class="footer__form-group">
-          <label class="footer__checkbox">
-            <input type="checkbox" name="terms" required id="subscribeTerms" />
-            <span class="footer__checkbox-custom"></span>
-            <span class="footer__checkbox-text">
-              Acepto la <a href="/politica-de-privacidad" class="footer__link"
-                >Política de privacidad</a
-              >
-            </span>
-          </label>
-        </div>
-        <button type="submit" class="btn-cta footer__submit-btn">
-          Suscribirme
-        </button>
-      </form>
-      <p class="footer__note">
-        Recibe tips de transformación digital sin spam.
-      </p>
-    </div>
   </div>
 
   <!-- Cierre del footer -->
@@ -139,38 +78,6 @@ const TURNSTILE_SITE_KEY = import.meta.env.DEV
     </p>
   </div>
 </footer>
-
-
-
-<!-- Inyectar configuración del servidor al cliente -->
-<script define:vars={{ apiBaseUrl: API_BASE_URL }}>
-  // Hacer disponible la configuración globalmente
-  window.__SUBSCRIBE_CONFIG = {
-    API_BASE_URL: apiBaseUrl,
-  };
-</script>
-
-<!-- Modales de éxito y error (newsletter) -->
-<ModalMessage
-  id="subscribeSuccessModal"
-  type="success"
-  title="¡Casi listo!"
-  message="Te enviamos un correo de confirmación. Haz clic en el enlace del email para activar tu suscripción."
-/>
-
-<ModalMessage
-  id="subscribeErrorModal"
-  type="error"
-  title="Error en la suscripción"
-  message="Ocurrió un problema al suscribirte. Intenta nuevamente más tarde."
-/>
-
-<ModalMessage
-  id="subscribeInfoModal"
-  type="info"
-  title="Ya estás suscrito"
-  message="El correo ya está suscrito a nuestro newsletter."
-/>
 
 <style>
 .footer {
@@ -189,20 +96,20 @@ const TURNSTILE_SITE_KEY = import.meta.env.DEV
   gap: var(--space-lg);
   align-items: start;
   grid-template-columns: 1fr;
-  grid-template-areas: "nav" "social" "subscribe";
+  grid-template-areas: "nav" "social";
 }
 
 @media (min-width: 480px) {
   .footer__container {
     grid-template-columns: 1fr 1fr;
-    grid-template-areas: "nav social" "nav subscribe";
+    grid-template-areas: "nav social";
   }
 }
 
 @media (min-width: 820px) {
   .footer__container {
-    grid-template-columns: 1fr 1fr 1fr;
-    grid-template-areas: "nav social subscribe";
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "nav social";
     gap: var(--space-xl);
   }
 }
@@ -222,8 +129,6 @@ const TURNSTILE_SITE_KEY = import.meta.env.DEV
 }
 
 .footer__section--social { grid-area: social; }
-
-.footer__section--subscribe { grid-area: subscribe; }
 
 .footer__title {
   font-family: var(--font-headings);
@@ -281,104 +186,6 @@ const TURNSTILE_SITE_KEY = import.meta.env.DEV
   font-size: 1.2rem;
 }
 
-.footer__subscribe-text {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  margin-bottom: var(--space-md);
-  line-height: 1.5;
-}
-
-.footer__form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.footer__input-group {
-  display: flex;
-  gap: 0;
-}
-
-.footer__input {
-  flex: 1;
-  padding: 0.75rem 1rem;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: var(--color-white);
-  font-size: var(--text-sm);
-  outline: none;
-  transition: border-color var(--transition-normal) ease;
-}
-
-.footer__input:focus {
-  border-color: var(--color-primary);
-}
-
-.footer__input::placeholder {
-  color: var(--color-text-muted);
-}
-
-.footer__submit-btn {
-  padding: 0.75rem 1.5rem;
-  background: var(--color-primary);
-  color: var(--color-white);
-  border: 1px solid var(--color-primary);
-  font-family: var(--font-headings);
-  font-weight: 600;
-  font-size: var(--text-sm);
-  cursor: pointer;
-  transition: all var(--transition-normal) ease;
-  white-space: nowrap;
-}
-
-.footer__submit-btn:hover {
-  background: var(--color-secondary);
-  border-color: var(--color-secondary);
-}
-
-.footer__submit-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.footer__terms {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}
-
-.footer__terms :global(input[type="checkbox"]) {
-  margin-top: 2px;
-  accent-color: var(--color-primary);
-}
-
-.footer__terms :global(a) {
-  color: var(--color-primary);
-  text-decoration: none;
-}
-
-.footer__terms :global(a:hover) {
-  text-decoration: underline;
-}
-
-.footer__consent {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  line-height: 1.4;
-  margin-top: var(--space-xs);
-}
-
-.footer__consent :global(a) {
-  color: var(--color-primary);
-  text-decoration: none;
-}
-
-.footer__consent :global(a:hover) {
-  text-decoration: underline;
-}
-
 .footer__bottom {
   margin-top: var(--space-xl);
   padding-top: var(--space-lg);
@@ -400,243 +207,4 @@ const TURNSTILE_SITE_KEY = import.meta.env.DEV
 .footer__copyright :global(a:hover) {
   text-decoration: underline;
 }
-
-.footer__error-message {
-  color: var(--color-error);
-  font-size: var(--text-xs);
-  margin-top: var(--space-xs);
-  display: none;
-}
 </style>
-
-<script>
-  import { apiClient, ApiError } from "../../lib/api-client";
-
-  function getAPIBaseURL() {
-    if (window.__SUBSCRIBE_CONFIG && window.__SUBSCRIBE_CONFIG.API_BASE_URL) {
-      return window.__SUBSCRIBE_CONFIG.API_BASE_URL;
-    }
-    if (window.__APP_CONFIG && window.__APP_CONFIG.PUBLIC_API_BASE_URL) {
-      return window.__APP_CONFIG.PUBLIC_API_BASE_URL;
-    }
-    return "https://api-agencia-201828783555.southamerica-west1.run.app";
-  }
-
-  const API_BASE_URL = getAPIBaseURL().replace(/\/$/, "");
-  const DEV_SIMULATION = API_BASE_URL.includes("localhost");
-  const REQUEST_TIMEOUT_MS = 30000;
-  const HONEYPOT_FIELD = "website";
-
-  document.addEventListener("DOMContentLoaded", () => {
-    const subscribeForm = document.getElementById("subscribeForm");
-    const emailInput = document.getElementById("subscribeEmail");
-    const termsCheckbox = document.getElementById("subscribeTerms");
-    const submitButton = subscribeForm?.querySelector(".footer__submit-btn");
-    if (!subscribeForm || !emailInput || !termsCheckbox || !submitButton)
-      return;
-
-    // Registrar timestamp de carga del formulario (anti-bot)
-    const subFormLoadTime = Date.now();
-    const loadTimeInput = document.getElementById("subFormLoadTime");
-    if (loadTimeInput) loadTimeInput.value = subFormLoadTime.toString();
-    const MIN_FORM_TIME_SECONDS = 3;
-    const COOLDOWN_MINUTES = 2;
-
-    // Deshabilitar botón hasta tener email válido + términos
-    submitButton.disabled = true;
-
-    // Validación en tiempo real
-    emailInput.addEventListener("blur", () => validateEmail(emailInput));
-    emailInput.addEventListener("input", () => {
-      clearErrors(emailInput);
-      updateSubmitState();
-    });
-    termsCheckbox.addEventListener("change", updateSubmitState);
-
-    function updateSubmitState() {
-      const value = emailInput.value.trim();
-      const emailOk = !!value && isValidEmailFormat(value);
-      const termsOk = !!termsCheckbox.checked;
-      submitButton.disabled = !(emailOk && termsOk);
-    }
-
-    function validateEmail(field) {
-      const formGroup = field.closest(".footer__form-group");
-      const value = field.value.trim();
-      let isValid = true;
-      let errorMessage = "";
-      clearErrors(field);
-      if (!value) {
-        isValid = false;
-        errorMessage = "El correo electrónico es requerido";
-      } else if (!isValidEmailFormat(value)) {
-        isValid = false;
-        errorMessage = "Por favor ingresa un correo electrónico válido";
-      }
-      if (formGroup) {
-        if (isValid && value) {
-          formGroup.classList.add("success");
-          formGroup.classList.remove("error");
-        } else if (!isValid) {
-          formGroup.classList.add("error");
-          formGroup.classList.remove("success");
-          showError(field, errorMessage);
-        }
-      }
-      return isValid;
-    }
-    function showError(field, message) {
-      const formGroup = field.closest(".footer__form-group");
-      if (formGroup) {
-        let errorElement = formGroup.querySelector(".footer__error-message");
-        if (!errorElement) {
-          errorElement = document.createElement("span");
-          errorElement.classList.add("footer__error-message");
-          formGroup.appendChild(errorElement);
-        }
-        errorElement.textContent = message;
-      }
-    }
-    function clearErrors(field) {
-      const formGroup = field.closest(".footer__form-group");
-      if (formGroup) {
-        formGroup.classList.remove("error", "success");
-        const errorElement = formGroup.querySelector(".footer__error-message");
-        if (errorElement) errorElement.remove();
-      }
-    }
-    function isValidEmailFormat(email) {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      return emailRegex.test(email);
-    }
-
-    // Funciones helper de modal (delegan a window.modalHelpers del componente ModalMessage)
-    function openModal(modalId) {
-      window.modalHelpers?.openModal(modalId);
-    }
-    function updateModalMessage(modalId, message) {
-      window.modalHelpers?.updateModalMessage(modalId, message);
-    }
-
-    // Envío
-    let inFlightController = null;
-    subscribeForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-
-      // Honeypot
-      const honey = subscribeForm.querySelector(`[name="${HONEYPOT_FIELD}"]`);
-      if (honey && honey.value) return;
-
-      // Tiempo mínimo de llenado (anti-bot)
-      const timeSpent = (Date.now() - subFormLoadTime) / 1000;
-      if (timeSpent < MIN_FORM_TIME_SECONDS) {
-        updateModalMessage(
-          "subscribeErrorModal",
-          "Formulario enviado demasiado rápido. Por favor inténtalo de nuevo.",
-        );
-        openModal("subscribeErrorModal");
-        return;
-      }
-
-      // Cooldown de localStorage
-      const lastSub = localStorage.getItem("lastSubscribeSubmit");
-      if (lastSub) {
-        const elapsed = Date.now() - parseInt(lastSub);
-        if (elapsed < COOLDOWN_MINUTES * 60 * 1000) {
-          const rem = Math.ceil((COOLDOWN_MINUTES * 60 * 1000 - elapsed) / 1000);
-          updateModalMessage(
-            "subscribeErrorModal",
-            `Por favor espera ${rem}s antes de intentar de nuevo.`,
-          );
-          openModal("subscribeErrorModal");
-          return;
-        }
-      }
-
-      // Validaciones
-      const emailOk = validateEmail(emailInput);
-      const termsOk = termsCheckbox.checked;
-      if (!emailOk || !termsOk) return;
-
-      if (!navigator.onLine) {
-        updateModalMessage(
-          "subscribeErrorModal",
-          "Sin conexión a Internet. Revisa tu red e intenta de nuevo.",
-        );
-        openModal("subscribeErrorModal");
-        return;
-      }
-
-      submitButton.classList.add("loading");
-      submitButton.disabled = true;
-      if (inFlightController) {
-        try {
-          inFlightController.abort("new-submit");
-        } catch (_) {}
-      }
-      inFlightController = new AbortController();
-
-      try {
-        const payload = {
-          email: String(emailInput.value || "").trim(),
-          meta: {
-            userAgent: navigator.userAgent,
-            referrer: document.referrer || null,
-            page: window.location.pathname,
-            ts: new Date().toISOString(),
-          },
-        };
-
-        const responseData = await apiClient.post<{
-          success: boolean;
-          message?: string;
-        }>("/api/v1/leads/subscribe", payload, {
-          timeout: REQUEST_TIMEOUT_MS,
-          signal: inFlightController.signal,
-          injectTurnstile: true,
-        });
-
-        console.log("📋 Respuesta backend:", responseData);
-
-        openModal("subscribeSuccessModal");
-
-        subscribeForm.reset();
-        clearErrors(emailInput);
-        submitButton.disabled = true;
-      } catch (err) {
-        console.error("❌ Error suscripción:", err);
-        let errorMessage =
-          "No se pudo completar la suscripción. Intenta nuevamente en unos segundos.";
-
-        if (err instanceof ApiError) {
-          if (err.type === "HTTP_ERROR" && err.status === 409) {
-            updateModalMessage(
-              "subscribeInfoModal",
-              err.message || "El correo ya está suscrito",
-            );
-            openModal("subscribeInfoModal");
-            return;
-          } else if (err.type === "TIMEOUT_ERROR") {
-            errorMessage =
-              "La solicitud fue cancelada o expiró. Intenta nuevamente.";
-          } else if (err.type === "NETWORK_ERROR") {
-            errorMessage =
-              "Sin conexión a Internet. Revisa tu red e intenta de nuevo.";
-          } else if (err.type === "HTTP_ERROR") {
-            errorMessage = err.message;
-          }
-        } else if (!navigator.onLine) {
-          errorMessage =
-            "Sin conexión a Internet. Revisa tu red e intenta de nuevo.";
-        }
-
-        updateModalMessage("subscribeErrorModal", errorMessage);
-        openModal("subscribeErrorModal");
-      } finally {
-        submitButton.classList.remove("loading");
-        submitButton.disabled = false;
-        inFlightController = null;
-      }
-    });
-  });
-</script>
