@@ -73,6 +73,112 @@ components:
             additionalProperties: true
             description: A Tiptap node (paragraph, heading, etc.)
 
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Firebase UID
+        email:
+          type: string
+          format: email
+        full_name:
+          type: string
+        role:
+          type: string
+          enum: [admin, editor]
+        avatar_url:
+          type: string
+          format: uri
+          nullable: true
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    Category:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    Article:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        slug:
+          type: string
+        content:
+          $ref: '#/components/schemas/TiptapJSON'
+        cover_media_id:
+          type: string
+          nullable: true
+          description: ID de media o URL temporal de portada
+        category_id:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+          nullable: true
+        status:
+          type: string
+          enum: [draft, published]
+        author_id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    Lead:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        full_name:
+          type: string
+        status:
+          type: string
+          enum: [subscriber, contact]
+        metadata:
+          type: object
+        attribution:
+          type: object
+        payload:
+          type: object
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
 security:
   - bearerAuth: []
 
@@ -333,6 +439,37 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
+    delete:
+      summary: Eliminar usuario (Solo admin)
+      tags:
+        - Usuarios
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Usuario eliminado exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  meta:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: "Usuario eliminado exitosamente"
+        "404":
+          description: Usuario no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
   /api/v1/categories:
     get:
       summary: Listar categorías
@@ -405,6 +542,34 @@ paths:
                 $ref: "#/components/schemas/Error"
 
   /api/v1/categories/{id}:
+    get:
+      summary: Obtener categoría por ID
+      security: []
+      tags:
+        - Categorías
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Categoría obtenida
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Category"
+        "404":
+          description: Categoría no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
     patch:
       summary: Actualizar categoría (Admin/Editor)
       tags:
@@ -839,48 +1004,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
-  /api/v1/leads:
-    get:
-      summary: Listar leads (Solo admin)
-      tags:
-        - Leads
-      parameters:
-        - name: status
-          in: query
-          schema:
-            type: string
-            enum: [subscriber, contact]
-        - name: page
-          in: query
-          schema:
-            type: integer
-            default: 1
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 10
-      responses:
-        "200":
-          description: Lista de leads
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/Lead"
-                  meta:
-                    $ref: "#/components/schemas/Pagination"
-        "403":
-          description: Acceso denegado
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-
   /api/v1/webhooks/rebuild-public:
     post:
       summary: Disparar la revalidación del sitio público en Coolify
@@ -954,110 +1077,3 @@ paths:
                   statusCode:
                     type: integer
 
-components:
-  schemas:
-    User:
-      type: object
-      properties:
-        id:
-          type: string
-          description: Firebase UID
-        email:
-          type: string
-          format: email
-        full_name:
-          type: string
-        role:
-          type: string
-          enum: [admin, editor]
-        avatar_url:
-          type: string
-          format: uri
-          nullable: true
-        is_active:
-          type: boolean
-        created_at:
-          type: string
-          format: date-time
-        updated_at:
-          type: string
-          format: date-time
-
-    Category:
-      type: object
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        slug:
-          type: string
-        description:
-          type: string
-          nullable: true
-        created_at:
-          type: string
-          format: date-time
-        updated_at:
-          type: string
-          format: date-time
-
-    Article:
-      type: object
-      properties:
-        id:
-          type: string
-        title:
-          type: string
-        slug:
-          type: string
-        content:
-          $ref: '#/components/schemas/TiptapJSON'
-        cover_media_id:
-          type: string
-          nullable: true
-          description: ID de media o URL temporal de portada
-        category_id:
-          type: string
-        tags:
-          type: array
-          items:
-            type: string
-          nullable: true
-        status:
-          type: string
-          enum: [draft, published]
-        author_id:
-          type: string
-        created_at:
-          type: string
-          format: date-time
-        updated_at:
-          type: string
-          format: date-time
-
-    Lead:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        email:
-          type: string
-        full_name:
-          type: string
-        status:
-          type: string
-          enum: [subscriber, contact]
-        metadata:
-          type: object
-        attribution:
-          type: object
-        payload:
-          type: object
-        created_at:
-          type: string
-          format: date-time
-        updated_at:
-          type: string
-          format: date-time

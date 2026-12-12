@@ -445,7 +445,7 @@
 
 **Seguridad**:
 - No guardar JWT en localStorage.
-- Token en cookie `httpOnly` (gestionado por backend).
+- ID token de Firebase enviado por petición en header `Authorization: Bearer` (sesión gestionada por el client SDK de Firebase Auth).
 - Rate limit en backend.
 
 ---
