@@ -260,17 +260,21 @@ Aún no tienen backend; el Frontend las anticipa en su diseño.
 
 ### AuthSession (login admin)
 
+Respuesta real de `POST /api/v1/auth/login` (la API no emite token; verifica el Firebase ID token recibido en el body):
+
 | Campo | Tipo | Descripción |
 |-------|------|-------------|
-| token | string (JWT) | Bearer token |
-| user.email | string | Email del admin |
-| user.role | "admin" | Rol |
-| expiresAt | ISO date-time | Expiración |
+| data.user.id | string (Firebase UID) | Identificador del admin |
+| data.user.email | string | Email del admin |
+| data.user.role | "admin" \| "editor" | Rol |
+| data.user.full_name | string | Nombre completo |
+| meta.message | string | "Inicio de sesión exitoso" |
 
 **Reglas cliente:**
-- Token se almacena en cookie `httpOnly` (gestionado por backend)
+- La sesión la gestiona el client SDK de Firebase Auth (no hay token ni expiración en la respuesta)
+- Cada petición autenticada incluye el ID token vigente en el header `Authorization: Bearer` (vía `user.getIdToken()`)
 - Frontend NO guarda el token en localStorage para evitar XSS
-- Refresh token fuera de alcance (la sesión dura hasta `expiresAt`)
+- Refresh token fuera de alcance (el client SDK renueva el ID token automáticamente)
 
 ### DiagnosticSubmission (futuro)
 
