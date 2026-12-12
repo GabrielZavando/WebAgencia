@@ -1,6 +1,4 @@
 ---
-import { Image } from "astro:assets";
-import Logo from "../../assets/img/logo-medium.png";
 import ThemeSwitcher from "./ThemeSwitcher.astro";
 import menuData from "../../data/menu.json";
 import type { SystemConfig } from "../../utils/config";
@@ -179,13 +177,3 @@ const { alwaysScrolled = false, config } = Astro.props;
     document.addEventListener('DOMContentLoaded', initHeader);
     document.addEventListener('astro:page-load', initHeader);
 </script>
-
-
-
-
-
-
-
-
-
-

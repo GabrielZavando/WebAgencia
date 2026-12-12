@@ -1,8 +1,10 @@
-import { defineConfig } from 'vitest/config'
+import { getViteConfig } from 'astro/config'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 
-export default defineConfig({
+// getViteConfig injects Astro's plugin pipeline so .astro components can be
+// imported in tests (Container API render tests live in tests/components/).
+export default getViteConfig({
   plugins: [react()],
   resolve: {
     // Mirror the "@/*" tsconfig path alias (used by shadcn/ui components)
@@ -14,7 +16,7 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
-    include: ['src/**/*.{test,spec}.{js,ts,tsx}', 'tests/validation/*.test.ts'],
+    include: ['src/**/*.{test,spec}.{js,ts,tsx}', 'tests/components/*.test.ts', 'tests/validation/*.test.ts'],
     exclude: ['tests/validation/e2e/**'],
     coverage: {
       provider: 'v8',
