@@ -3,7 +3,7 @@
 /**
  * CategoríasTable — Isla React para el listado de categorías.
  * Consume GET /api/v1/categories (público) y permite editar/eliminar
- * (requiere sesión autenticada vía cookie httpOnly).
+ * (requiere sesión autenticada vía Firebase Bearer token).
  */
 import { useState, useEffect, useCallback } from 'react';
 import {
@@ -69,8 +69,8 @@ export function CategoriesTable({
     setDeletingId(id);
     try {
       const authHeaders = await getAuthHeaders();
-      // Usar fetch directamente para enviar credenciales (cookie de sesión)
-      // e incluir el header Authorization: Bearer <token> del usuario logueado
+      // Usar fetch directamente para incluir el header
+      // Authorization: Bearer <token> del usuario logueado
       await fetch(`${import.meta.env.PUBLIC_API_URL || ''}/api/v1/categories/${id}`, {
         method: 'DELETE',
         headers: authHeaders,

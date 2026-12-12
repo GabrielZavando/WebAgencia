@@ -177,7 +177,8 @@ propio Frontend.
 | phone | string? | Teléfono (opcional) |
 | subject | string? | Asunto (opcional) |
 | message | string (10+) | Mensaje |
-| turnstileToken | string? | Cloudflare Turnstile token |
+| meta | object? | Telemetría del cliente: userAgent, referrer, page, ts (opcional; aceptada por el DTO, no se persiste) |
+| turnstileToken | string? | Cloudflare Turnstile token (opcional; aceptado por el DTO, verificación server-side pendiente) |
 | receivedAt | timestamp (server) | Cuándo se recibió |
 
 **Reglas cliente:**

@@ -3,6 +3,7 @@ import {
   IsNotEmpty,
   IsEmail,
   IsOptional,
+  IsObject,
   MinLength,
   MaxLength,
 } from 'class-validator';
@@ -54,4 +55,28 @@ export class CreateLeadDto {
   @IsOptional()
   @IsString()
   subject?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Telemetría del cliente (opcional): userAgent, referrer, page, ts',
+    example: {
+      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+      referrer: 'https://www.google.com/',
+      page: '/',
+      ts: '2026-12-12T12:00:00.000Z',
+    },
+    type: Object,
+  })
+  @IsOptional()
+  @IsObject({ message: 'El campo meta debe ser un objeto' })
+  meta?: Record<string, unknown>;
+
+  @ApiPropertyOptional({
+    description:
+      'Token de Cloudflare Turnstile inyectado por el cliente (opcional)',
+    example: 'XXXX.DUMMY.TOKEN.YYYY',
+  })
+  @IsOptional()
+  @IsString()
+  turnstileToken?: string;
 }

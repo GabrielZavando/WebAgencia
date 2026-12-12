@@ -73,10 +73,24 @@ test.describe('Contacto - Validación funcional', () => {
       await route.fulfill({ status: 201, body: '{}' });
     });
 
+    // Sin PUBLIC_TURNSTILE_SITE_KEY en el build E2E, el turnstile real nunca
+    // renderiza un widget: getResponse() lanza "Could not find widget", el
+    // catch del handler re-habilita el botón en microsegundos y el estado
+    // disabled no es observable. Mock igual que 6.1/6.3/6.5.
+    await page.addInitScript(() => {
+      (window as any).turnstile = {
+        getResponse: () => 'mock-turnstile-token',
+        render: () => 'mock-widget-id',
+      };
+    });
+
     await page.goto('/');
+    // Mensaje >= 20 chars y con >= 3 palabras válidas: cumple todas las
+    // heurísticas anti-spam del formulario (MIN_MESSAGE_LENGTH, ratio de
+    // mayúsculas, vocales) para que el submit realmente se despache.
     await page.fill('#name', 'Test');
     await page.fill('#email', 'test@example.com');
-    await page.fill('#message', 'Test message');
+    await page.fill('#message', 'Este es un mensaje de prueba válido');
     await page.waitForTimeout(3500);
 
     const submitBtn = page.locator('#contactForm button[type="submit"]');
