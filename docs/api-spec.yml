@@ -946,6 +946,23 @@ paths:
                 subject:
                   type: string
                   description: Asunto del mensaje (opcional)
+                meta:
+                  type: object
+                  description: >
+                    Telemetría del cliente (opcional): userAgent, referrer,
+                    page, ts. Objeto libre aceptado por el DTO; no se persiste.
+                  example:
+                    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+                    referrer: "https://www.google.com/"
+                    page: "/"
+                    ts: "2026-12-12T12:00:00.000Z"
+                turnstileToken:
+                  type: string
+                  description: >
+                    Token de Cloudflare Turnstile inyectado por el cliente
+                    (opcional). Aceptado en el contrato; la verificación
+                    server-side (siteverify) no está implementada.
+                  example: "XXXX.DUMMY.TOKEN.YYYY"
       responses:
         "201":
           description: Contacto registrado exitosamente

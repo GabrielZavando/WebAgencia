@@ -198,4 +198,77 @@ describe('CreateLeadDto', () => {
       expect(subjectError).toBeUndefined();
     });
   });
+
+  // Mirrors the global ValidationPipe options (whitelist + forbidNonWhitelisted)
+  // so acceptance of the frontend telemetry object is tested the way the API
+  // actually validates the request body.
+  describe('meta (optional)', () => {
+    const telemetryMeta = {
+      userAgent: 'Mozilla/5.0 (Playwright) Chrome/131.0',
+      referrer: 'https://www.google.com/',
+      page: '/',
+      ts: '2026-12-12T12:00:00.000Z',
+    };
+
+    it('should pass validation with the frontend telemetry meta object', async () => {
+      const dto = plainToInstance(CreateLeadDto, {
+        ...validDto,
+        meta: telemetryMeta,
+      });
+      const errors = await validate(dto, {
+        whitelist: true,
+        forbidNonWhitelisted: true,
+      });
+      expect(errors.length).toBe(0);
+    });
+
+    it('should pass validation without meta', async () => {
+      const dto = plainToInstance(CreateLeadDto, validDto);
+      const errors = await validate(dto, {
+        whitelist: true,
+        forbidNonWhitelisted: true,
+      });
+      expect(errors.length).toBe(0);
+    });
+
+    it('should fail validation when meta is not an object', async () => {
+      const dto = plainToInstance(CreateLeadDto, {
+        ...validDto,
+        meta: 'not-an-object',
+      });
+      const errors = await validate(dto, {
+        whitelist: true,
+        forbidNonWhitelisted: true,
+      });
+      const metaError = errors.find((e) => e.property === 'meta');
+      expect(metaError).toBeDefined();
+    });
+  });
+
+  describe('turnstileToken (optional)', () => {
+    it('should pass validation with the injected Turnstile token', async () => {
+      const dto = plainToInstance(CreateLeadDto, {
+        ...validDto,
+        turnstileToken: 'XXXX.DUMMY.TOKEN.YYYY',
+      });
+      const errors = await validate(dto, {
+        whitelist: true,
+        forbidNonWhitelisted: true,
+      });
+      expect(errors.length).toBe(0);
+    });
+
+    it('should fail validation when turnstileToken is not a string', async () => {
+      const dto = plainToInstance(CreateLeadDto, {
+        ...validDto,
+        turnstileToken: 12345,
+      });
+      const errors = await validate(dto, {
+        whitelist: true,
+        forbidNonWhitelisted: true,
+      });
+      const tokenError = errors.find((e) => e.property === 'turnstileToken');
+      expect(tokenError).toBeDefined();
+    });
+  });
 });

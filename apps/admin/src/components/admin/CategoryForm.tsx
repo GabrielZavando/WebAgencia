@@ -3,7 +3,7 @@
 /**
  * CategoryForm — Isla React para el formulario de creación/edición de categoría.
  * Maneja tanto creación (id="new", POST) como edición (id real, PATCH).
- * Requiere autenticación (cookie de sesión enviada con credentials:include).
+ * Requiere autenticación (Firebase Bearer token vía header Authorization).
  */
 import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
