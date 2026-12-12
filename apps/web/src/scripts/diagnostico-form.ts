@@ -510,9 +510,6 @@ class DiagnosticoForm extends HTMLElement {
         this.turnstileWidgetId = (window as any).turnstile.render(container, {
             sitekey: siteKey,
             theme: 'dark',
-            callback: (token: string) => {
-                console.log(`Captcha validado`);
-            },
             "error-callback": (err: any) => {
               console.error("Turnstile Error:", err);
             }

@@ -1,5 +1,4 @@
 export function initAccordion(): void {
-  console.log('Metodologia: Initializing accordion...')
   const cards = document.querySelectorAll<HTMLElement>('.phase-card')
   
   if (cards.length === 0) {

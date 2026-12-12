@@ -526,8 +526,6 @@ const TURNSTILE_SITE_KEY = import.meta.env.DEV
             },
           };
 
-          console.log("[ContactForm] Enviando payload:", payload);
-
           await apiClient.post("/api/v1/leads/contact", payload, {
             timeout: REQUEST_TIMEOUT_MS,
             signal: inFlightController.signal,
