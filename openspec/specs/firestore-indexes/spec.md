@@ -5,23 +5,24 @@
 Garantizar que las consultas de artículos (filtrado por `status` y orden por `created_at`) cuenten con los índices compuestos de Firestore necesarios, evitando errores `FAILED_PRECONDITION` en producción y asegurando que dichos índices se definan de forma reproducible.
 
 ## Requirements
+
 ### Requirement: Firestore Composite Index for Articles
 The system SHALL have composite indexes on the `articles` collection to support queries that filter by `status` and/or `category_id` and order by `created_at` descending, avoiding `FAILED_PRECONDITION` errors in production and ensuring indexes are defined reproducibly.
 
 #### Scenario: List published articles ordered by created_at desc
 - **WHEN** client requests `GET /api/v1/articles?status=published`
 - **THEN** system returns articles ordered by `created_at` descending without `FAILED_PRECONDITION` error
-- **THEN** `firestore.indexes.json` contains an index with fields `status` ASC, `created_at` DESC, `__name__` ASC on collection `articles`
+- **THEN** `firestore.indexes.json` contains an index with fields `status` ASC, `created_at` DESC, `__name__` DESCENDING on collection `articles`
 
 #### Scenario: List draft articles ordered by created_at desc
 - **WHEN** client requests `GET /api/v1/articles?status=draft` (authenticated user)
 - **THEN** system returns draft articles ordered by `created_at` descending without error
-- **THEN** `firestore.indexes.json` contains an index with fields `status` ASC, `created_at` DESC, `__name__` ASC on collection `articles`
+- **THEN** `firestore.indexes.json` contains an index with fields `status` ASC, `created_at` DESC, `__name__` DESCENDING on collection `articles`
 
 #### Scenario: List articles by category and status ordered by created_at desc
 - **WHEN** client requests `GET /api/v1/articles?category_id=<x>&status=published`
 - **THEN** system returns articles filtered by category and status, ordered by `created_at` descending without error
-- **THEN** `firestore.indexes.json` contains an index with fields `category_id` ASC, `status` ASC, `created_at` DESC, `__name__` ASC on collection `articles`
+- **THEN** `firestore.indexes.json` contains an index with fields `category_id` ASC, `status` ASC, `created_at` DESC, `__name__` DESCENDING on collection `articles`
 
 #### Scenario: Count articles by category and status
 - **WHEN** system executes `count()` filtered by `category_id` and `status`
@@ -49,4 +50,3 @@ The system SHALL have composite indexes on the `articles` collection to support 
 #### Scenario: Index configuration documented
 - **WHEN** developer deploys to a new Firebase project
 - **THEN** `firestore.indexes.json` contains the composite index definition for automated deployment
-

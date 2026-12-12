@@ -12,7 +12,7 @@ The system **SHALL** renderizar todas las rutas públicas como páginas de HTML 
 #### Scenario: Página home se sirve como HTML estático
 - **Given** el sitio está construido para producción
 - **When** un usuario accede a `/`
-- **Then** el servidor (Hostinger) responde con HTML precompilado.
+- **Then** el servidor (VPS con Coolify; Nginx sirve el artefacto estático del contenedor `apps/web`) responde con HTML precompilado.
 
 ### Requirement: Datos de servicios y planes desde archivos JSON
 The system **SHALL** leer `src/data/services.json` y `src/data/plans.json` en build time. The system **SHALL NOT** consultar la API para estos datos.
@@ -63,7 +63,7 @@ The system **SHALL** ser completamente funcional entre 320px y 1920px de ancho. 
 - **Then** todas las secciones son legibles y operables sin scroll horizontal.
 
 ### Requirement: Design system compliance
-The system **SHALL** que todos los componentes en `src/components/landing/` y `src/components/shared/` cumplan con el design system documentado en `docs/DESIGN.md`.
+The system **SHALL** que todos los componentes en `src/components/landing/` y `src/components/shared/` cumplan con el design system documentado en `docs/design/DESIGN.md`.
 
 #### Scenario: No hex literals en componentes
 - **GIVEN** un componente `.astro` o `.tsx` en `src/components/landing/` o `src/components/shared/`

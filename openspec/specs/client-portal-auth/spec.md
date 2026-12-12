@@ -24,7 +24,7 @@ The system **SHALL** exponer una única ruta `/login`, servida por `apps/admin` 
 
 ### Requirement: Base visual del login con TailAdmin
 
-The system **SHALL** renderizar el formulario de login usando la isla de login de TailAdmin (versión React) como base visual (tarjeta, inputs de email y contraseña, botón submit), manteniendo inalterado el flujo de autenticación (Firebase Auth + `POST /api/v1/auth/login`, redirección a `/admin`, token solo en cookie httpOnly, sin registro, sin recuperación de contraseña).
+The system **SHALL** renderizar el formulario de login usando la isla de login de TailAdmin (versión React) como base visual (tarjeta, inputs de email y contraseña, botón submit), manteniendo inalterado el flujo de autenticación (Firebase Auth + `POST /api/v1/auth/login`, redirección a `/admin`, ID token enviado como header `Authorization: Bearer` en cada petición autenticada, sin registro, sin recuperación de contraseña).
 
 #### Scenario: Login renderizado con componente de TailAdmin
 - **WHEN** el usuario abre `/login`
@@ -39,7 +39,7 @@ The system **SHALL** renderizar el formulario de login usando la isla de login d
 - **AND** la autenticación de Firebase (`signInWithEmailAndPassword`) tiene éxito
 - **AND** el backend responde 200 a `POST /api/v1/auth/login` con `{ data: { user }, meta: { message } }`
 - **THEN** el navegador redirige a `/admin`
-- **AND** no se guarda el token en `localStorage` (gestión por cookie httpOnly)
+- **AND** no se guarda el token en `localStorage` (la sesión la gestiona el client SDK de Firebase Auth; cada petición autenticada envía el ID token vigente vía header `Authorization: Bearer`)
 
 #### Scenario: Credenciales inválidas muestran mensaje genérico
 - **WHEN** el usuario introduce email o password incorrectos
@@ -198,7 +198,7 @@ The system **SHALL** POST a `${PUBLIC_API_URL}/api/v1/auth/login` con `{ id_toke
 - **Then** el cliente obtiene el `id_token` de Firebase y lo envía en el body
 - **And** la API responde 200 con `{ data: { user }, meta: { message } }`
 - **And** el navegador redirige a `/admin`
-- **And** no se guarda token en localStorage (gestión por cookie).
+- **And** no se guarda el token en localStorage; la sesión la gestiona el client SDK de Firebase Auth y las peticiones autenticadas envían el ID token vigente vía header `Authorization: Bearer`.
 
 ### Requirement: Manejo de respuesta
 The system **SHALL** procesar la respuesta del backend según su código de estado, mostrando el mensaje correspondiente al usuario.
@@ -243,12 +243,24 @@ The system **SHALL** implementar el formulario como **React Island** (`@astrojs/
 - **Then** tiene directiva `client:load` (no `client:idle`).
 
 ### Requirement: Sin persistencia cliente del token
-The system **SHALL NOT** almacenar el JWT en `localStorage` desde el cliente. El backend **SHALL** gestionar la sesión vía cookie `httpOnly`.
+The system **SHALL NOT** persistir el token de Firebase en `localStorage` ni gestionar la sesión vía cookies. La sesión la mantiene el client SDK de Firebase Auth y cada petición autenticada incluye el ID token vigente en el header `Authorization: Bearer`.
 
 #### Scenario: Token no en localStorage
 - **Given** el usuario se autentica exitosamente
 - **When** se inspecciona `localStorage`
-- **Then** no existe clave con el token JWT.
+- **Then** no existe clave con el ID token de Firebase
+
+#### Scenario: Peticiones autenticadas usan header Bearer
+- **Given** el usuario tiene sesión activa de Firebase Auth en el panel admin
+- **When** una isla de React del admin llama a un endpoint protegido de la API
+- **Then** la petición incluye `Authorization: Bearer <id_token>` obtenido vía `user.getIdToken()`
+- **AND** no se envía ni se requiere ninguna cookie de sesión
+
+#### Scenario: El backend no emite cookies de sesión en el login
+- **Given** el usuario hace login con credenciales válidas
+- **WHEN** la API responde 200 a `POST /api/v1/auth/login`
+- **THEN** la respuesta no establece ninguna cookie de sesión
+- **AND** la autenticación de endpoints protegidos depende exclusivamente del header `Authorization: Bearer`
 
 ### Requirement: Bundle mínimo
 The system **SHALL** mantener las dependencias de auth al mínimo: `@astrojs/react`, `react`, `react-dom` y `firebase` (Firebase Auth es la fuente de identidad y emite el `id_token` que consume la API). No se introducen frameworks de auth adicionales (no NextAuth, no Auth.js).

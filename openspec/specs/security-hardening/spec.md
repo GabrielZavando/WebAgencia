@@ -1,19 +1,8 @@
 ## Purpose
 
-Definir los controles de seguridad de la API NestJS: gestión obligatoria de secretos al arrancar, CORS explícito, cabeceras de seguridad, rate limiting, verificación de revocación de tokens Firebase y autenticación opcional en el listado de artículos.
+Definir los controles de seguridad de la API NestJS: verificación de Firebase ID tokens como único mecanismo de autenticación, CORS explícito, cabeceras de seguridad, rate limiting, verificación de revocación de tokens Firebase y autenticación opcional en el listado de artículos.
 
 ## Requirements
-
-### Requirement: JWT secret is mandatory at startup
-The system SHALL throw an error at startup if `JWT_SECRET` environment variable is not defined. The system SHALL NOT use a hardcoded fallback secret.
-
-#### Scenario: Application starts with JWT_SECRET defined
-- **WHEN** the application starts with `JWT_SECRET` environment variable set
-- **THEN** the application initializes successfully
-
-#### Scenario: Application fails to start without JWT_SECRET
-- **WHEN** the application starts without `JWT_SECRET` environment variable
-- **THEN** the application throws an error and fails to start
 
 ### Requirement: CORS is explicitly configured
 The system SHALL respond with `Access-Control-Allow-Origin` header matching the configured `CORS_ORIGIN` environment variable. The default value SHALL be `http://localhost:4321`.
@@ -73,3 +62,18 @@ The system SHALL allow unauthenticated requests to `GET /api/v1/articles` but on
 #### Scenario: Invalid token in authenticated request returns 401
 - **WHEN** a client GETs `/api/v1/articles` with an invalid Authorization header `Bearer invalid-token`
 - **THEN** the API returns `401 Unauthorized`
+
+### Requirement: Firebase ID token verification is the only authentication mechanism
+The system **SHALL** autenticar las peticiones exclusivamente verificando Firebase ID tokens enviados en el header `Authorization: Bearer`, con verificación de revocación activada. The system **SHALL NOT** emitir ni validar JWT locales ni requerir la variable `JWT_SECRET`.
+
+#### Scenario: Application starts without JWT_SECRET
+- **WHEN** the application starts without `JWT_SECRET` environment variable defined
+- **THEN** the application initializes successfully (no local JWT validation exists)
+
+#### Scenario: Valid Firebase ID token authenticates a protected endpoint
+- **WHEN** a client sends a request to a protected endpoint with `Authorization: Bearer <firebase-id-token>`
+- **THEN** the API verifies the token against Firebase Auth and processes the request
+
+#### Scenario: Login accepts a Firebase ID token
+- **WHEN** a client POSTs `/api/v1/auth/login` with `{ id_token }` where `id_token` is a valid Firebase ID token
+- **THEN** the API verifies the token via Firebase Admin SDK and returns `200` with the user data
