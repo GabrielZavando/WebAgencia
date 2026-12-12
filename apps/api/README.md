@@ -95,7 +95,7 @@ npm run test
 npm run test:e2e
 
 # Coverage
-npm run test:cov
+npm run test:coverage
 ```
 
 ## Deployment

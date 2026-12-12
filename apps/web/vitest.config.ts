@@ -25,6 +25,15 @@ export default defineConfig({
         '.astro/**',
         'src/env.d.ts',
       ],
+      thresholds: {
+        // Web coverage baseline (2026-12-12): 99.39 stmts / 90.72
+        // branches / 100 functions / 99.35 lines. All four metrics
+        // comfortably above the 80% floor.
+        statements: 80,
+        branches: 80,
+        functions: 80,
+        lines: 80,
+      },
     },
   },
 })

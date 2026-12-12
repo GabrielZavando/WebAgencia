@@ -16,7 +16,7 @@
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test": "node --disable-warning=ExperimentalWarning --experimental-vm-modules node_modules/jest/bin/jest.js",
     "test:watch": "node --disable-warning=ExperimentalWarning --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
-    "test:cov": "node --disable-warning=ExperimentalWarning --experimental-vm-modules node_modules/jest/bin/jest.js --coverage",
+    "test:coverage": "node --disable-warning=ExperimentalWarning --experimental-vm-modules node_modules/jest/bin/jest.js --coverage",
     "test:debug": "node --disable-warning=ExperimentalWarning --experimental-vm-modules --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/jest/bin/jest.js --runInBand",
     "test:e2e": "node --disable-warning=ExperimentalWarning --experimental-vm-modules node_modules/jest/bin/jest.js --config ./test/jest-e2e.json"
   },
@@ -77,7 +77,12 @@
       "^.+\\.(t|j)s$": "ts-jest"
     },
     "collectCoverageFrom": [
-      "**/*.(t|j)s"
+      "**/*.(t|j)s",
+      "!main.ts",
+      "!app.module.ts",
+      "!**/*.module.ts",
+      "!**/index.ts",
+      "!__mocks__/**"
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node",
@@ -85,6 +90,44 @@
       "^firebase-admin/app$": "<rootDir>/__mocks__/firebase-admin/app.ts",
       "^firebase-admin/firestore$": "<rootDir>/__mocks__/firebase-admin/firestore.ts",
       "^firebase-admin/auth$": "<rootDir>/__mocks__/firebase-admin/auth.ts"
+    },
+    "coverageThreshold": {
+      "global": {
+        "statements": 80,
+        "branches": 70,
+        "functions": 75,
+        "lines": 80
+      },
+      "src/common/guards/roles.guard.ts": {
+        "statements": 100,
+        "branches": 100,
+        "functions": 100,
+        "lines": 100
+      },
+      "src/common/filters/global-exception.filter.ts": {
+        "statements": 100,
+        "branches": 100,
+        "functions": 100,
+        "lines": 100
+      },
+      "src/common/interceptors/response.interceptor.ts": {
+        "statements": 100,
+        "branches": 100,
+        "functions": 100,
+        "lines": 100
+      },
+      "src/users/users.controller.ts": {
+        "statements": 100,
+        "branches": 100,
+        "functions": 100,
+        "lines": 100
+      },
+      "src/health.controller.ts": {
+        "statements": 100,
+        "branches": 100,
+        "functions": 100,
+        "lines": 100
+      }
     }
   }
 }

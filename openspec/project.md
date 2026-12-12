@@ -108,7 +108,7 @@ for leads only).
 | `npm run start:dev` | Start NestJS in watch mode |
 | `npm run test` | Run Jest unit tests |
 | `npm run test:e2e` | Run Jest e2e tests |
-| `npm run test:cov` | Run Jest with coverage |
+| `npm run test:coverage` | Run Jest with coverage |
 | `npm run lint` | ESLint with prettier |
 
 ### apps/web (`@webastro/web`)

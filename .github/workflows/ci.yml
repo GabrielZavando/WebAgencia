@@ -31,5 +31,5 @@ jobs:
       - name: Lint
         run: pnpm -r --if-present lint
 
-      - name: Test
-        run: pnpm -r test
+      - name: Test (coverage thresholds)
+        run: pnpm -r --if-present test:coverage
