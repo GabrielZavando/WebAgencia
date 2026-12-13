@@ -39,6 +39,31 @@
 - **NO** crear SCSS modules nuevos
 - Tokens vía CSS custom properties (variables) en bloque `@theme` de Tailwind + `:root`
 
+### Constantes tipadas para combinaciones de clases
+
+- **Umbral de extracción**: Extraer a constante cuando una cadena de utilidades:
+  1. Contiene **4 o más tokens**, O
+  2. Aparece en **2 o más elementos/estados**, O
+  3. Representa un **patrón semántico compartido** (ej. `textInput`, `card`, `btnPrimary`)
+- Mantener inline utilidades únicas de **1–3 tokens** que no se repitan
+- Las constantes viven en `src/styles/class-names.ts` como `as const satisfies Record<string, string>`
+- Nombres semánticos (`textInput`, `card`, `btnPrimary`), no nombres de propiedades CSS
+- **Orden determinista** dentro de cada constante:
+  1. Layout y positioning
+  2. Sizing
+  3. Spacing
+  4. Typography
+  5. Colors, border, radius, shadow
+  6. Interaction, state, responsive
+- **Prohibido**:
+  - Concatenación dinámica de clases (`\`${base} ${cond ? 'a' : 'b'}\``)
+  - Uso de `cn()` / `clsx()` / `tailwind-merge` para componer constantes
+  - Concatenación de strings (`base + ' ' + extra`)
+  - Template literals con interpolación
+  - BEM en nuevos componentes (`@apply` solo en migraciones puntuales aprobadas)
+- Las constantes deben ser **cadenas literales completas** para que Tailwind las detecte en el escaneo estático
+- El orden de utilidades dentro de la constante puede normalizarse por categoría, pero el **conjunto de tokens** debe ser idéntico al original
+
 ## Testing frontend
 
 - **Unit / validación**: Vitest 5.x (`globals: true`, `environment: 'jsdom'`) con jsdom 31.x y @testing-library/jest-dom 8.x

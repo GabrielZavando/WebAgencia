@@ -19,7 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { apiClient, ApiError } from '@/lib/api-client';
 import { getAuthHeaders } from '@/lib/auth-headers';
 import { notifyPublicRebuild } from '../../lib/rebuild';
-
+import { dataTableClassNames } from '@/styles/class-names';
 interface Category {
   id: string;
   name: string;
@@ -92,7 +92,7 @@ export function CategoriesTable({
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-12">
+      <div className={dataTableClassNames.loadingState}>
         <p className="text-text-muted">Cargando categorías...</p>
       </div>
     );
@@ -100,7 +100,7 @@ export function CategoriesTable({
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center py-12">
+      <div className={dataTableClassNames.loadingState}>
         <p className="text-destructive">{error}</p>
         <Button variant="outline" onClick={fetchCategories}>
           Reintentar
@@ -111,7 +111,7 @@ export function CategoriesTable({
 
   if (categories.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-12">
+      <div className={dataTableClassNames.loadingState}>
         <p className="text-text-muted">No hay categorías aún.</p>
         <Button asChild>
           <a href="/admin/categories/form?id=new">Crear primera categoría</a>
@@ -129,7 +129,7 @@ export function CategoriesTable({
         </Button>
       </div>
 
-      <div className="rounded-xl border bg-card text-card-foreground shadow">
+      <div className={dataTableClassNames.tableShell}>
         <Table>
           <TableHeader>
             <TableRow>
@@ -181,20 +181,20 @@ export function CategoriesTable({
 
       {confirmDeleteId && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+          className={dataTableClassNames.dialogOverlay}
           onClick={() => setConfirmDeleteId(null)}
         >
           <div
-            className="bg-card p-6 rounded-xl shadow-xl border border-border max-w-md w-full mx-4"
+            className={dataTableClassNames.dialogCard}
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="font-semibold text-text mb-4">
+            <h3 className={dataTableClassNames.dialogTitle}>
               Confirmar eliminación
             </h3>
-            <p className="text-sm text-text-secondary mb-6">
+            <p className={dataTableClassNames.dialogText}>
               ¿Estás seguro de que deseas eliminar esta categoría?
             </p>
-            <div className="flex justify-end gap-2">
+            <div className={dataTableClassNames.dialogActions}>
               <Button
                 variant="outline"
                 size="sm"

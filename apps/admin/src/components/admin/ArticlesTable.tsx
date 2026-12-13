@@ -1,5 +1,4 @@
 'use client';
-
 /**
  * ArticlesTable — Isla React para el listado de artículos del CMS.
  * Consulta la API con Bearer token para incluir borradores y publicados,
@@ -20,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { apiClient, ApiError } from '@/lib/api-client';
 import { getAuthHeaders } from '@/lib/auth-headers';
 import { notifyPublicRebuild } from '@/lib/rebuild';
+import { dataTableClassNames } from '@/styles/class-names';
 
 interface ArticlesTableProps {
   initialArticles?: Article[];
@@ -115,7 +115,7 @@ export function ArticlesTable({ initialArticles = [] }: ArticlesTableProps) {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-12">
+      <div className={dataTableClassNames.loadingState}>
         <p className="text-text-muted">Cargando artículos...</p>
       </div>
     );
@@ -123,7 +123,7 @@ export function ArticlesTable({ initialArticles = [] }: ArticlesTableProps) {
 
   if (error && articles.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center gap-4 py-12">
+      <div className={dataTableClassNames.errorState}>
         <p className="text-destructive">{error}</p>
         <Button variant="outline" onClick={() => void fetchArticles()}>
           Reintentar
@@ -149,21 +149,21 @@ export function ArticlesTable({ initialArticles = [] }: ArticlesTableProps) {
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-destructive bg-destructive/10 p-4 text-destructive"
+          className={dataTableClassNames.destructiveAlert}
         >
           <p>{error}</p>
         </div>
       )}
 
       {articles.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-4 py-12">
+        <div className={dataTableClassNames.emptyState}>
           <p className="text-text-muted">No hay artículos aún.</p>
           <Button asChild>
             <a href="/admin/articles/form?id=new">Crear primer artículo</a>
           </Button>
         </div>
-      ) : (
-        <div className="rounded-xl border bg-card text-card-foreground shadow">
+        ) : (
+        <div className={dataTableClassNames.tableShell}>
           <Table>
             <TableHeader>
               <TableRow>
@@ -223,21 +223,21 @@ export function ArticlesTable({ initialArticles = [] }: ArticlesTableProps) {
 
       {confirmDeleteId && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+          className={dataTableClassNames.dialogOverlay}
           onClick={() => setConfirmDeleteId(null)}
         >
           <div
-            className="mx-4 w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-xl"
+            className={dataTableClassNames.dialogCard}
             onClick={(event) => event.stopPropagation()}
           >
-            <h3 className="mb-4 font-semibold text-text">
+            <h3 className={dataTableClassNames.dialogTitle}>
               Confirmar eliminación
             </h3>
-            <p className="mb-6 text-sm text-text-secondary">
+            <p className={dataTableClassNames.dialogText}>
               ¿Estás seguro de que deseas eliminar este artículo? Esta acción no
               se puede deshacer.
             </p>
-            <div className="flex justify-end gap-2">
+            <div className={dataTableClassNames.dialogActions}>
               <Button
                 variant="outline"
                 size="sm"

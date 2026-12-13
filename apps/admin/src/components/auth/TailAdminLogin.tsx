@@ -4,6 +4,7 @@ import * as React from 'react';
 import { apiClient, ApiError } from '../../lib/api-client';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../../lib/firebase';
+import { authClassNames } from '../../styles/class-names';
 
 interface LoginResponse {
   data: {
@@ -43,7 +44,6 @@ export default function TailAdminLogin({ onSuccess }: TailAdminLoginProps = {}) 
   const [errorKey, setErrorKey] = React.useState(0);
   const [submitted, setSubmitted] = React.useState(false);
   const [touched, setTouched] = React.useState<{ email?: boolean; password?: boolean }>({});
-
   const validateEmail = (email: string): boolean => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
@@ -180,8 +180,8 @@ export default function TailAdminLogin({ onSuccess }: TailAdminLoginProps = {}) 
 
   if (isSuccess) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen p-4 text-center" role="status" aria-label="Autenticación exitosa">
-        <div className="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center mb-4" aria-hidden="true">
+      <div className={authClassNames.successState} role="status" aria-label="Autenticación exitosa">
+        <div className={authClassNames.successIcon} aria-hidden="true">
           <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
           </svg>
@@ -212,16 +212,16 @@ export default function TailAdminLogin({ onSuccess }: TailAdminLoginProps = {}) 
         />
 
         {/* Tarjeta de login */}
-        <div className="bg-white border border-gray-300 rounded-md shadow-sm p-8 sm:p-10 space-y-6">
+        <div className={authClassNames.loginCard}>
           {/* Header centrado */}
           <div className="text-center mb-9">
-            <h1 className="text-3xl font-bold text-gray-900 tracking-tighter">Bienvenido</h1>
+            <h1 className={authClassNames.heading}>Bienvenido</h1>
             <p className="text-gray-500 text-sm">Ingresa a tu panel de control</p>
           </div>
 
           {/* Email field */}
-          <div className="space-y-2">
-            <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-wider text-gray-500">
+          <div className={authClassNames.fieldGroup}>
+            <label htmlFor="email" className={authClassNames.fieldLabel}>
               CORREO ELECTRÓNICO
             </label>
             <input
@@ -236,19 +236,19 @@ export default function TailAdminLogin({ onSuccess }: TailAdminLoginProps = {}) 
               required
               aria-invalid={(submitted || touched.email) && !!errors.email}
               aria-describedby={(submitted || touched.email) && errors.email ? 'email-error' : undefined}
-              className="w-full border border-gray-300 rounded-md px-4 py-2 text-gray-900 bg-transparent outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200 disabled:opacity-60 disabled:cursor-not-allowed placeholder-gray-400"
+              className={authClassNames.textInput}
               placeholder="tu@correo.com"
             />
             {(submitted || touched.email) && errors.email && (
-              <span id="email-error" className="text-red-600 text-xs font-semibold" role="alert">
+              <span id="email-error" className={authClassNames.fieldError} role="alert">
                 {errors.email}
               </span>
             )}
           </div>
 
           {/* Password field */}
-          <div className="space-y-2">
-            <label htmlFor="password" className="block text-xs font-semibold uppercase tracking-wider text-gray-500">
+          <div className={authClassNames.fieldGroup}>
+            <label htmlFor="password" className={authClassNames.fieldLabel}>
               CONTRASEÑA
             </label>
             <input
@@ -264,11 +264,11 @@ export default function TailAdminLogin({ onSuccess }: TailAdminLoginProps = {}) 
               maxLength={128}
               aria-invalid={(submitted || touched.password) && !!errors.password}
               aria-describedby={(submitted || touched.password) && errors.password ? 'password-error' : undefined}
-              className="w-full border border-gray-300 rounded-md px-4 py-2 text-gray-900 bg-transparent outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200 disabled:opacity-60 disabled:cursor-not-allowed placeholder-gray-400"
+              className={authClassNames.textInput}
               placeholder="••••••••"
             />
             {(submitted || touched.password) && errors.password && (
-              <span id="password-error" className="text-red-600 text-xs font-semibold" role="alert">
+              <span id="password-error" className={authClassNames.fieldError} role="alert">
                 {errors.password}
               </span>
             )}
@@ -276,7 +276,7 @@ export default function TailAdminLogin({ onSuccess }: TailAdminLoginProps = {}) 
 
           {/* Form error */}
           {submitted && errors.form && (
-            <div className="form-error p-3 rounded-md bg-red-50 border border-red-200 text-red-700 text-sm font-semibold" role="alert">
+            <div className={authClassNames.formError} role="alert">
               {errors.form}
             </div>
           )}
@@ -284,12 +284,12 @@ export default function TailAdminLogin({ onSuccess }: TailAdminLoginProps = {}) 
           {/* Submit button */}
           <button
             type="submit"
-            className="w-full rounded-md bg-blue-600 py-3 text-white font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed hover:bg-blue-700"
+            className={authClassNames.submitButton}
             disabled={isSubmitting || rateLimitDelay !== null}
           >
             {isSubmitting ? (
               <>
-                <span className="mr-2 inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <span className={authClassNames.spinner} />
                 Iniciando sesión...
               </>
             ) : rateLimitDelay !== null ? (
