@@ -1,0 +1,146 @@
+// @vitest-environment node
+// Astro Container API needs the server pipeline. Under the current client-only
+// Vitest config this file must fail before assertions run; task 1.3 enables the
+// Astro plugin and turns these characterization tests green.
+import { experimental_AstroContainer } from 'astro/container';
+import reactRenderer from '@astrojs/react/server.js';
+import { describe, expect, it } from 'vitest';
+import Sidebar from '../../src/components/admin/Sidebar.astro';
+
+const BASE_URL = 'http://localhost';
+
+const SIDEBAR_LINKS = [
+  { href: '/admin', label: 'Panel' },
+  { href: '/admin/blog/editor-test', label: 'Editor (prueba)' },
+  { href: '/admin/articles', label: 'Artículos' },
+  { href: '/admin/categories', label: 'Categorías' },
+] as const;
+
+const SIDEBAR_CLASSES = [
+  'fixed',
+  'inset-y-0',
+  'left-0',
+  'z-40',
+  'flex',
+  'w-64',
+  '-translate-x-full',
+  'flex-col',
+  'border-r',
+  'border-border',
+  'bg-surface',
+  'transition-transform',
+  'duration-200',
+  'lg:translate-x-0',
+];
+
+const NAV_CLASSES = ['flex-1', 'space-y-1', 'overflow-y-auto', 'p-3'];
+
+const LINK_BASE_CLASSES = [
+  'flex',
+  'items-center',
+  'gap-3',
+  'rounded-md',
+  'px-3',
+  'py-2',
+  'text-sm',
+  'transition-colors',
+];
+
+const ACTIVE_LINK_CLASSES = [
+  ...LINK_BASE_CLASSES,
+  'bg-primary/10',
+  'font-medium',
+  'text-primary',
+];
+
+const INACTIVE_LINK_CLASSES = [
+  ...LINK_BASE_CLASSES,
+  'text-text-secondary',
+  'hover:bg-surface-secondary',
+  'hover:text-text',
+];
+
+async function renderSidebar(pathname: string): Promise<string> {
+  const container = await experimental_AstroContainer.create();
+  container.addServerRenderer({
+    name: '@astrojs/react',
+    renderer: reactRenderer,
+  });
+
+  return container.renderToString(Sidebar, {
+    request: new Request(`${BASE_URL}${pathname}`),
+  });
+}
+
+function findOpeningTag(
+  html: string,
+  tagName: 'aside' | 'nav' | 'a',
+  attribute: string,
+  value: string,
+): string {
+  const openingTags = html.match(new RegExp(`<${tagName}\\b[^>]*>`, 'g')) ?? [];
+  const openingTag = openingTags.find((candidate) =>
+    candidate.includes(`${attribute}="${value}"`),
+  );
+
+  if (!openingTag) {
+    throw new Error(`No se encontró <${tagName}> con ${attribute}="${value}"`);
+  }
+
+  return openingTag;
+}
+
+function classTokens(openingTag: string): string[] {
+  const classAttribute = openingTag.match(/\sclass="([^"]*)"/);
+
+  return [...new Set((classAttribute?.[1] ?? '').split(/\s+/).filter(Boolean))].sort();
+}
+
+function expectClasses(openingTag: string, expected: readonly string[]): void {
+  expect(classTokens(openingTag)).toEqual([...new Set(expected)].sort());
+}
+
+describe('Sidebar characterization (Astro Container API)', () => {
+  it('renders the sidebar landmarks, identity and navigation links', async () => {
+    const html = await renderSidebar('/admin/articles');
+    const sidebar = findOpeningTag(html, 'aside', 'id', 'admin-sidebar');
+    const navigation = findOpeningTag(
+      html,
+      'nav',
+      'aria-label',
+      'Secciones del CMS',
+    );
+
+    expect(sidebar).toContain('aria-label="Navegación del panel de administración"');
+    expectClasses(sidebar, SIDEBAR_CLASSES);
+    expectClasses(navigation, NAV_CLASSES);
+
+    for (const link of SIDEBAR_LINKS) {
+      const anchor = findOpeningTag(html, 'a', 'href', link.href);
+      expect(anchor).toContain(`href="${link.href}"`);
+      expect(html).toContain(link.label);
+    }
+  });
+
+  it('marks the current articles route as active and sibling routes as inactive', async () => {
+    const html = await renderSidebar('/admin/articles');
+    const activeLink = findOpeningTag(html, 'a', 'href', '/admin/articles');
+    const inactiveLink = findOpeningTag(html, 'a', 'href', '/admin/categories');
+
+    expect(activeLink).toContain('aria-current="page"');
+    expect(inactiveLink).not.toContain('aria-current');
+    expectClasses(activeLink, ACTIVE_LINK_CLASSES);
+    expectClasses(inactiveLink, INACTIVE_LINK_CLASSES);
+  });
+
+  it('marks the panel root as active without activating child routes', async () => {
+    const html = await renderSidebar('/admin');
+    const activeLink = findOpeningTag(html, 'a', 'href', '/admin');
+    const inactiveLink = findOpeningTag(html, 'a', 'href', '/admin/articles');
+
+    expect(activeLink).toContain('aria-current="page"');
+    expect(inactiveLink).not.toContain('aria-current');
+    expectClasses(activeLink, ACTIVE_LINK_CLASSES);
+    expectClasses(inactiveLink, INACTIVE_LINK_CLASSES);
+  });
+});

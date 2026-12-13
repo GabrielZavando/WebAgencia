@@ -39,6 +39,7 @@ vi.mock('../../lib/rebuild', () => ({
 
 import { ArticleForm } from './ArticleForm';
 import { notifyPublicRebuild } from '../../lib/rebuild';
+import { expectClassTokens } from '../../test-utils/class-names';
 
 const article = {
   id: 'art1',
@@ -67,6 +68,56 @@ const categories = [
   { id: 'cat2', name: 'Diseño', slug: 'diseno' },
 ];
 
+const LOADING_STATE_CLASSES = [
+  'flex',
+  'flex-col',
+  'items-center',
+  'justify-center',
+  'py-12',
+];
+const LOADING_TEXT_CLASSES = ['text-text-muted'];
+const LOAD_ERROR_STATE_CLASSES = ['mx-auto', 'max-w-lg', 'space-y-4'];
+const DESTRUCTIVE_ALERT_CLASSES = [
+  'rounded-lg',
+  'border',
+  'border-destructive',
+  'bg-destructive/10',
+  'p-4',
+  'text-destructive',
+];
+const LOAD_ERROR_TEXT_CLASSES = ['font-medium'];
+const EDITOR_CLASSES = [
+  'ProseMirror',
+  'tiptap',
+  'tiptap-content',
+  'min-h-[240px]',
+  'w-full',
+  'rounded-md',
+  'border',
+  'border-border',
+  'bg-surface',
+  'p-4',
+  'text-text',
+  'focus:outline-none',
+];
+const SELECT_CLASSES = [
+  'h-9',
+  'w-full',
+  'rounded-md',
+  'border',
+  'border-input',
+  'bg-transparent',
+  'px-3',
+  'py-1',
+  'text-sm',
+  'text-text',
+  'shadow-xs',
+  'outline-none',
+  'focus-visible:border-ring',
+  'focus-visible:ring-[3px]',
+  'focus-visible:ring-ring/50',
+];
+
 describe('ArticleForm', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -84,6 +135,46 @@ describe('ArticleForm', () => {
         return Promise.resolve({ data: article });
       }
       return Promise.reject(new Error(`Unexpected GET ${String(url)}`));
+    });
+  });
+
+  describe('class contracts', () => {
+    it('congela las clases del estado de carga', () => {
+      mocks.get.mockImplementation(() => new Promise(() => {}));
+
+      render(<ArticleForm articleId="new" />);
+
+      const loadingText = screen.getByText('Cargando artículo...');
+      expectClassTokens(loadingText.parentElement!, LOADING_STATE_CLASSES);
+      expectClassTokens(loadingText, LOADING_TEXT_CLASSES);
+    });
+
+    it('congela las clases del editor y los selects', async () => {
+      render(<ArticleForm articleId="new" />);
+
+      const categorySelect = await screen.findByLabelText(/categoría/i);
+      const statusSelect = screen.getByLabelText(/estado/i);
+      const editor = screen.getByLabelText('Contenido del artículo');
+
+      expectClassTokens(editor, EDITOR_CLASSES);
+      expectClassTokens(categorySelect, SELECT_CLASSES);
+      expectClassTokens(statusSelect, SELECT_CLASSES);
+    });
+
+    it('congela las clases del estado de error de carga', async () => {
+      mocks.get.mockRejectedValueOnce(new Error('network down'));
+
+      render(<ArticleForm articleId="new" />);
+
+      const errorText = await screen.findByText(
+        'Error al cargar los datos del artículo',
+      );
+      const alert = errorText.parentElement!;
+      const errorState = alert.parentElement!;
+
+      expectClassTokens(errorState, LOAD_ERROR_STATE_CLASSES);
+      expectClassTokens(alert, DESTRUCTIVE_ALERT_CLASSES);
+      expectClassTokens(errorText, LOAD_ERROR_TEXT_CLASSES);
     });
   });
 
@@ -220,6 +311,7 @@ describe('ArticleForm', () => {
         'El slug ya está en uso',
       );
     });
+    expectClassTokens(screen.getByRole('alert'), DESTRUCTIVE_ALERT_CLASSES);
   });
 
   it('no bloquea el guardado si la notificación de revalidación falla', async () => {

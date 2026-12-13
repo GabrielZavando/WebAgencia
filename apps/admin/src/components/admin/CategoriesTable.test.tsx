@@ -36,6 +36,7 @@ vi.mock('../../lib/rebuild', () => ({
 vi.stubGlobal('fetch', mocks.fetch);
 
 import { CategoriesTable } from './CategoriesTable';
+import { expectClassTokens } from '../../test-utils/class-names';
 
 const categories = [
   {
@@ -56,6 +57,45 @@ const categories = [
   },
 ];
 
+const LOADING_STATE_CLASSES = [
+  'flex',
+  'flex-col',
+  'items-center',
+  'justify-center',
+  'py-12',
+];
+const MUTED_TEXT_CLASSES = ['text-text-muted'];
+const TABLE_SHELL_CLASSES = [
+  'rounded-xl',
+  'border',
+  'bg-card',
+  'text-card-foreground',
+  'shadow',
+];
+const DIALOG_OVERLAY_CLASSES = [
+  'fixed',
+  'inset-0',
+  'z-50',
+  'flex',
+  'items-center',
+  'justify-center',
+  'bg-black/50',
+  'backdrop-blur-sm',
+];
+const DIALOG_CARD_CLASSES = [
+  'bg-card',
+  'p-6',
+  'rounded-xl',
+  'shadow-xl',
+  'border',
+  'border-border',
+  'max-w-md',
+  'w-full',
+  'mx-4',
+];
+const DIALOG_TITLE_CLASSES = ['font-semibold', 'text-text', 'mb-4'];
+const DIALOG_TEXT_CLASSES = ['text-sm', 'text-text-secondary', 'mb-6'];
+
 describe('CategoriesTable', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -71,6 +111,28 @@ describe('CategoriesTable', () => {
     vi.restoreAllMocks();
   });
 
+  describe('class contracts', () => {
+    it('congela las clases del estado de carga', () => {
+      mocks.get.mockImplementation(() => new Promise(() => {}));
+
+      render(<CategoriesTable />);
+
+      const loadingText = screen.getByText('Cargando categorías...');
+      expectClassTokens(loadingText.parentElement!, LOADING_STATE_CLASSES);
+      expectClassTokens(loadingText, MUTED_TEXT_CLASSES);
+    });
+
+    it('congela las clases del estado vacío', async () => {
+      mocks.get.mockResolvedValue({ data: [] });
+
+      render(<CategoriesTable />);
+
+      const emptyText = await screen.findByText('No hay categorías aún.');
+      expectClassTokens(emptyText.parentElement!, LOADING_STATE_CLASSES);
+      expectClassTokens(emptyText, MUTED_TEXT_CLASSES);
+    });
+  });
+
   it('renderiza el listado con nombre, slug y acciones de editar/eliminar', async () => {
     render(<CategoriesTable initialCategories={categories} />);
 
@@ -81,6 +143,7 @@ describe('CategoriesTable', () => {
       expect(screen.getByText('diseno')).toBeInTheDocument();
     });
 
+    expectClassTokens(screen.getByRole('table').parentElement!, TABLE_SHELL_CLASSES);
     expect(
       screen.getAllByRole('link', { name: /editar/i }),
     ).toHaveLength(2);
@@ -108,9 +171,17 @@ describe('CategoriesTable', () => {
     });
 
     // Confirmar la eliminación en el diálogo
-    const dialogCard = screen
-      .getByText('¿Estás seguro de que deseas eliminar esta categoría?')
-      .closest('div')!;
+    const dialogText = screen.getByText(
+      '¿Estás seguro de que deseas eliminar esta categoría?',
+    );
+    const dialogCard = dialogText.closest('div')!;
+    const dialogTitle = screen.getByText('Confirmar eliminación');
+    const overlay = dialogCard.parentElement!;
+
+    expectClassTokens(overlay, DIALOG_OVERLAY_CLASSES);
+    expectClassTokens(dialogCard, DIALOG_CARD_CLASSES);
+    expectClassTokens(dialogTitle, DIALOG_TITLE_CLASSES);
+    expectClassTokens(dialogText, DIALOG_TEXT_CLASSES);
     fireEvent.click(
       within(dialogCard).getByRole('button', { name: /eliminar/i }),
     );

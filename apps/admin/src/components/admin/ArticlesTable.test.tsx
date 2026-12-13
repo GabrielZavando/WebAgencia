@@ -35,6 +35,7 @@ vi.mock('@/lib/rebuild', () => ({
 }));
 
 import { ArticlesTable } from './ArticlesTable';
+import { expectClassTokens } from '../../test-utils/class-names';
 
 const publishedArticle = {
   id: 'a1',
@@ -85,6 +86,61 @@ const confirmDelete = (dialogCard: HTMLElement): void => {
   fireEvent.click(within(dialogCard).getByRole('button', { name: /eliminar/i }));
 };
 
+const LOADING_STATE_CLASSES = [
+  'flex',
+  'flex-col',
+  'items-center',
+  'justify-center',
+  'py-12',
+];
+const MUTED_TEXT_CLASSES = ['text-text-muted'];
+const EMPTY_STATE_CLASSES = [
+  'flex',
+  'flex-col',
+  'items-center',
+  'justify-center',
+  'gap-4',
+  'py-12',
+];
+const TABLE_SHELL_CLASSES = [
+  'rounded-xl',
+  'border',
+  'bg-card',
+  'text-card-foreground',
+  'shadow',
+];
+const DESTRUCTIVE_ALERT_CLASSES = [
+  'rounded-lg',
+  'border',
+  'border-destructive',
+  'bg-destructive/10',
+  'p-4',
+  'text-destructive',
+];
+const DIALOG_OVERLAY_CLASSES = [
+  'fixed',
+  'inset-0',
+  'z-50',
+  'flex',
+  'items-center',
+  'justify-center',
+  'bg-black/50',
+  'backdrop-blur-sm',
+];
+const DIALOG_CARD_CLASSES = [
+  'mx-4',
+  'w-full',
+  'max-w-md',
+  'rounded-xl',
+  'border',
+  'border-border',
+  'bg-card',
+  'p-6',
+  'shadow-xl',
+];
+const DIALOG_TITLE_CLASSES = ['mb-4', 'font-semibold', 'text-text'];
+const DIALOG_TEXT_CLASSES = ['mb-6', 'text-sm', 'text-text-secondary'];
+
 describe('ArticlesTable', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -101,7 +157,10 @@ describe('ArticlesTable', () => {
 
       render(<ArticlesTable />);
 
-      expect(screen.getByText('Cargando artículos...')).toBeInTheDocument();
+      const loadingText = screen.getByText('Cargando artículos...');
+      expect(loadingText).toBeInTheDocument();
+      expectClassTokens(loadingText.parentElement!, LOADING_STATE_CLASSES);
+      expectClassTokens(loadingText, MUTED_TEXT_CLASSES);
     });
 
     it('no muestra carga inicial cuando recibe initialArticles', async () => {
@@ -153,6 +212,7 @@ describe('ArticlesTable', () => {
       });
 
       const rows = screen.getAllByRole('row');
+      expectClassTokens(screen.getByRole('table').parentElement!, TABLE_SHELL_CLASSES);
       // Header + 3 filas; orden desc por created_at (string):
       // 'not-a-date' > '2026-01-15' > '2026-01-10'
       expect(rows).toHaveLength(4);
@@ -224,6 +284,7 @@ describe('ArticlesTable', () => {
       });
       // La tabla persiste junto al banner
       expect(screen.getByText('Artículo publicado')).toBeInTheDocument();
+      expectClassTokens(screen.getByRole('alert'), DESTRUCTIVE_ALERT_CLASSES);
     });
   });
 
@@ -236,6 +297,9 @@ describe('ArticlesTable', () => {
       await waitFor(() => {
         expect(screen.getByText('No hay artículos aún.')).toBeInTheDocument();
       });
+      const emptyText = screen.getByText('No hay artículos aún.');
+      expectClassTokens(emptyText.parentElement!, EMPTY_STATE_CLASSES);
+      expectClassTokens(emptyText, MUTED_TEXT_CLASSES);
       expect(
         screen.getByRole('link', { name: /crear primer artículo/i }),
       ).toBeInTheDocument();
@@ -275,11 +339,18 @@ describe('ArticlesTable', () => {
         expect(screen.getByText('Artículo publicado')).toBeInTheDocument();
       });
 
-      await openDeleteDialogFor('Artículo publicado');
+      const dialogCard = await openDeleteDialogFor('Artículo publicado');
+      const overlay = dialogCard.parentElement!;
+      const dialogTitle = screen.getByText('Confirmar eliminación');
+      const dialogText = screen.getByText(
+        '¿Estás seguro de que deseas eliminar este artículo? Esta acción no se puede deshacer.',
+      );
 
-      const overlay = document.querySelector('.fixed.inset-0');
-      expect(overlay).not.toBeNull();
-      fireEvent.click(overlay as HTMLElement);
+      expectClassTokens(overlay, DIALOG_OVERLAY_CLASSES);
+      expectClassTokens(dialogCard, DIALOG_CARD_CLASSES);
+      expectClassTokens(dialogTitle, DIALOG_TITLE_CLASSES);
+      expectClassTokens(dialogText, DIALOG_TEXT_CLASSES);
+      fireEvent.click(overlay);
 
       await waitFor(() => {
         expect(

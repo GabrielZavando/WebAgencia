@@ -20,6 +20,7 @@ import { apiClient, ApiError } from '@/lib/api-client';
 import { getAuthHeaders } from '@/lib/auth-headers';
 import { buildExcerpt, slugifyTitle } from '@/lib/tiptap';
 import { notifyPublicRebuild } from '@/lib/rebuild';
+import { articleFormClassNames } from '@/styles/class-names';
 import { Toolbar } from './tiptap/Toolbar';
 
 const EMPTY_DOCUMENT: TiptapJSON = {
@@ -82,8 +83,7 @@ export function ArticleForm({
     immediatelyRender: false,
     editorProps: {
       attributes: {
-        class:
-          'tiptap-content min-h-[240px] w-full rounded-md border border-border bg-surface p-4 text-text focus:outline-none',
+        class: articleFormClassNames.editor,
         'aria-label': 'Contenido del artículo',
       },
     },
@@ -247,7 +247,7 @@ export function ArticleForm({
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-12">
+      <div className={articleFormClassNames.loadingState}>
         <p className="text-text-muted">Cargando artículo...</p>
       </div>
     );
@@ -256,7 +256,7 @@ export function ArticleForm({
   if (loadError) {
     return (
       <div className="mx-auto max-w-lg space-y-4">
-        <div className="rounded-lg border border-destructive bg-destructive/10 p-4 text-destructive">
+        <div className={articleFormClassNames.destructiveAlert}>
           <p className="font-medium">{loadError}</p>
         </div>
         <Button variant="outline" onClick={() => void loadData()}>
@@ -278,7 +278,7 @@ export function ArticleForm({
       </div>
 
       <form onSubmit={onSubmit} className="space-y-6">
-        <div className="space-y-2">
+        <div className={articleFormClassNames.fieldGroup}>
           <Label htmlFor="title">Título</Label>
           <Input
             id="title"
@@ -292,8 +292,8 @@ export function ArticleForm({
           />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
+        <div className={articleFormClassNames.responsiveGrid}>
+          <div className={articleFormClassNames.fieldGroup}>
             <Label htmlFor="slug">Slug</Label>
             <Input
               id="slug"
@@ -304,29 +304,29 @@ export function ArticleForm({
               required
               pattern="^[a-z0-9]+(-[a-z0-9]+)*$"
             />
-            <p className="text-xs text-text-muted">
+            <p className={articleFormClassNames.mutedText}>
               Se genera desde el título; puedes editarlo manualmente.
             </p>
           </div>
 
-          <div className="space-y-2">
+          <div className={articleFormClassNames.fieldGroup}>
             <Label htmlFor="excerpt">Extracto</Label>
             <textarea
               id="excerpt"
               value={excerpt}
               readOnly
               rows={3}
-              className="w-full rounded-md border border-input bg-surface-secondary px-3 py-2 text-sm text-text-secondary"
+              className={articleFormClassNames.excerptTextarea}
               aria-describedby="excerpt-help"
             />
-            <p id="excerpt-help" className="text-xs text-text-muted">
+            <p id="excerpt-help" className={articleFormClassNames.mutedText}>
               Generado automáticamente a partir del contenido.
             </p>
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
+        <div className={articleFormClassNames.responsiveGrid}>
+          <div className={articleFormClassNames.fieldGroup}>
             <Label htmlFor="category_id">Categoría</Label>
             <select
               id="category_id"
@@ -334,7 +334,7 @@ export function ArticleForm({
               onChange={(event) => setCategoryId(event.target.value)}
               disabled={saving}
               required
-              className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm text-text shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className={articleFormClassNames.select}
             >
               <option value="" disabled>
                 Selecciona una categoría
@@ -347,7 +347,7 @@ export function ArticleForm({
             </select>
           </div>
 
-          <div className="space-y-2">
+          <div className={articleFormClassNames.fieldGroup}>
             <Label htmlFor="status">Estado</Label>
             <select
               id="status"
@@ -356,7 +356,7 @@ export function ArticleForm({
                 setStatus(event.target.value as ArticleStatus)
               }
               disabled={saving}
-              className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm text-text shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className={articleFormClassNames.select}
             >
               <option value="draft">Borrador</option>
               <option value="published">Publicado</option>
@@ -364,7 +364,7 @@ export function ArticleForm({
           </div>
         </div>
 
-        <div className="space-y-2">
+        <div className={articleFormClassNames.fieldGroup}>
           <Label htmlFor="cover_media_id">URL de portada</Label>
           <Input
             id="cover_media_id"
@@ -374,13 +374,13 @@ export function ArticleForm({
             placeholder="https://storage.example.com/portada.png"
             disabled={saving}
           />
-          <p className="text-xs text-text-muted">
+          <p className={articleFormClassNames.mutedText}>
             Temporal: se guarda en `cover_media_id` hasta habilitar la
             biblioteca de medios.
           </p>
         </div>
 
-        <div className="space-y-2">
+        <div className={articleFormClassNames.fieldGroup}>
           <Label>Contenido</Label>
           <div className="rounded-lg border border-border">
             <Toolbar editor={editor} />
