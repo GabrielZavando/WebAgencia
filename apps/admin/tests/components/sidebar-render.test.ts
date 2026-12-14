@@ -148,4 +148,20 @@ describe('Sidebar characterization (Astro Container API)', () => {
     expectClasses(activeLink, ACTIVE_LINK_CLASSES);
     expectClasses(inactiveLink, INACTIVE_LINK_CLASSES);
   });
+
+  it('renders an enabled "Medios" link pointing to /admin/media', async () => {
+    const html = await renderSidebar('/admin');
+
+    const mediaLink = findOpeningTag(html, 'a', 'href', '/admin/media');
+    expect(mediaLink).toContain('href="/admin/media"');
+    expect(html).toContain('Medios');
+  });
+
+  it('marks /admin/media as active for the media route', async () => {
+    const html = await renderSidebar('/admin/media');
+    const activeLink = findOpeningTag(html, 'a', 'href', '/admin/media');
+
+    expect(activeLink).toContain('aria-current="page"');
+    expectClasses(activeLink, ACTIVE_LINK_CLASSES);
+  });
 });
