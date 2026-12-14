@@ -27,6 +27,7 @@ const ALLOWED_NEW_DEPS = [
   '@tiptap/react',
   '@tiptap/starter-kit',
   '@tiptap/extension-image',
+  '@tiptap/extension-link',
   '@tiptap/pm',
   // Tipos compartidos (workspace)
   '@webastro/shared-types',

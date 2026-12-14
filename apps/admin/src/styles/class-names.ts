@@ -91,4 +91,40 @@ export const articleFormClassNames = {
     'h-9 w-full px-3 py-1 text-sm text-text rounded-md border border-input bg-transparent shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
   editor:
     'min-h-[240px] w-full p-4 text-text rounded-md border border-border bg-surface focus:outline-none tiptap-content',
+  coverRow: 'flex items-start gap-3',
+  coverPreview: 'h-24 w-40 rounded-md border border-border object-cover',
+  coverPlaceholder:
+    'flex h-24 w-40 items-center justify-center rounded-md border border-border bg-surface-secondary text-center text-xs text-text-muted',
+  coverActions: 'flex flex-col gap-2',
+} as const satisfies Record<string, string>;
+
+export const mediaLibraryClassNames = {
+  overlay:
+    'fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm',
+  panel:
+    'mx-4 flex max-h-[85vh] w-full max-w-3xl flex-col rounded-xl border border-border bg-card p-4 shadow-xl',
+  panelHeader: 'mb-3 flex items-start justify-between gap-4',
+  panelTitle: 'font-semibold text-text',
+  panelSubtitle: 'text-xs text-text-secondary',
+  closeButton:
+    'flex size-8 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text',
+  filterBar: 'mb-3 flex gap-2',
+  filterButton:
+    'rounded-md border border-border px-3 py-1.5 text-xs font-medium text-text-secondary hover:bg-surface-secondary hover:text-text',
+  filterButtonActive:
+    'rounded-md border border-primary bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary',
+  state: 'flex flex-col items-center justify-center gap-3 py-10 text-center',
+  stateError:
+    'flex flex-col items-center justify-center gap-3 py-10 text-center text-destructive',
+  stateText: 'text-sm',
+  grid: 'grid grid-cols-2 gap-3 sm:grid-cols-3',
+  card:
+    'flex flex-col overflow-hidden rounded-lg border border-border bg-card text-left transition-colors hover:border-primary',
+  thumbnail: 'flex h-28 items-center justify-center bg-surface-secondary',
+  thumbnailImage: 'h-full w-full object-cover',
+  thumbnailIcon: 'size-10 text-text-muted',
+  cardBody: 'border-t border-border p-2',
+  fileName: 'truncate text-xs font-medium text-text',
+  metaText: 'mt-1 text-[10px] text-text-muted',
+  uploadError: 'mt-2 text-xs text-destructive',
 } as const satisfies Record<string, string>;

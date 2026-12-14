@@ -17,6 +17,7 @@
     "@astrojs/react": "^6.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tiptap/extension-image": "^3.35.0",
+    "@tiptap/extension-link": "^3.35.0",
     "@tiptap/pm": "^3.35.0",
     "@tiptap/react": "^3.35.0",
     "@tiptap/starter-kit": "^3.35.0",

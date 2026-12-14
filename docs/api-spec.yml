@@ -172,7 +172,7 @@ components:
         cover_media_id:
           type: string
           nullable: true
-          description: ID de media o URL temporal de portada
+          description: ID del medio de portada en la colección media (los valores legados pueden contener una URL temporal)
         category_id:
           type: string
         tags:
@@ -756,7 +756,7 @@ paths:
                 cover_media_id:
                   type: string
                   nullable: true
-                  description: ID de media o URL temporal de portada
+                  description: ID del medio de portada en la colección media (los valores legados pueden contener una URL temporal)
                 category_id:
                   type: string
                 tags:
@@ -879,7 +879,7 @@ paths:
                 cover_media_id:
                   type: string
                   nullable: true
-                  description: ID de media o URL temporal de portada
+                  description: ID del medio de portada en la colección media (los valores legados pueden contener una URL temporal)
                 category_id:
                   type: string
                 tags:

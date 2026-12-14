@@ -15,7 +15,12 @@ describe('Admin panel presence (aplicación de administración)', () => {
     expect(existsSync(join(adminPagesDir, 'index.astro'))).toBe(true);
     expect(existsSync(join(adminPagesDir, 'articles', 'index.astro'))).toBe(true);
     expect(existsSync(join(adminPagesDir, 'categories', 'index.astro'))).toBe(true);
-    expect(existsSync(join(adminPagesDir, 'blog', 'editor-test.astro'))).toBe(true);
+  });
+
+  it('no contiene la página de prueba del editor (eliminada)', () => {
+    expect(existsSync(join(adminPagesDir, 'blog', 'editor-test.astro'))).toBe(false);
+    expect(existsSync(join(adminComponentsDir, 'EditorTest.tsx'))).toBe(false);
+    expect(existsSync(join(adminComponentsDir, 'EditorTest.test.tsx'))).toBe(false);
   });
 
   it('contiene la página de login', () => {
