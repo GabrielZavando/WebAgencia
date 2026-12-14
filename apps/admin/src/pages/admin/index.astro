@@ -6,9 +6,7 @@
  */
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { FlaskConical } from 'lucide-react';
 ---
 
 <AdminLayout>
@@ -26,17 +24,9 @@ import { FlaskConical } from 'lucide-react';
       </CardHeader>
       <CardContent class="flex flex-col gap-4">
         <p class="text-sm text-text-secondary">
-          Este panel todavía no consume datos de la API. Explora la página de
-          prueba del editor de texto enriquecido:
+          Usa la sección Artículos del sidebar para gestionar las publicaciones
+          del blog.
         </p>
-        <div>
-          <Button asChild>
-            <a href="/admin/blog/editor-test">
-              <FlaskConical aria-hidden="true" />
-              Abrir editor de prueba
-            </a>
-          </Button>
-        </div>
       </CardContent>
     </Card>
   </section>

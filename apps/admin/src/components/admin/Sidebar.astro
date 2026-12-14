@@ -3,7 +3,7 @@
  * Admin sidebar navigation (CMS skeleton).
  * Static .astro markup — the mobile toggle lives in AdminLayout's script.
  */
-import { LayoutDashboard, FileText, Tags, FlaskConical } from 'lucide-react';
+import { LayoutDashboard, FileText, Tags } from 'lucide-react';
 import { sidebarClassNames } from '../../styles/class-names';
 
 interface NavLink {
@@ -15,7 +15,6 @@ interface NavLink {
 
 const links: NavLink[] = [
   { href: '/admin', label: 'Panel', icon: LayoutDashboard },
-  { href: '/admin/blog/editor-test', label: 'Editor (prueba)', icon: FlaskConical },
   { href: '/admin/articles', label: 'Artículos', icon: FileText },
   { href: '/admin/categories', label: 'Categorías', icon: Tags },
 ];

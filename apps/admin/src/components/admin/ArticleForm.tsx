@@ -3,15 +3,13 @@
 /**
  * ArticleForm — Isla React para crear y editar artículos del CMS.
  * Modo creación: `articleId="new"` (POST). Modo edición: id real (PATCH).
- * El extracto se deriva del contenido Tiptap y nunca se envía a la API.
- *
- * La portada se referencia por URL y se guarda temporalmente en
- * `cover_media_id` hasta que exista la biblioteca de medios.
+ * Portada vía CoverPicker; extracto derivado del contenido Tiptap.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EditorContent, useEditor, type JSONContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import ImageExtension from '@tiptap/extension-image';
+import LinkExtension from '@tiptap/extension-link';
 import type { Article, Category, TiptapJSON } from '@webastro/shared-types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +19,8 @@ import { getAuthHeaders } from '@/lib/auth-headers';
 import { buildExcerpt, slugifyTitle } from '@/lib/tiptap';
 import { notifyPublicRebuild } from '@/lib/rebuild';
 import { articleFormClassNames } from '@/styles/class-names';
+import { AttachPdfButton } from './AttachPdfButton';
+import { CoverPicker } from './CoverPicker';
 import { Toolbar } from './tiptap/Toolbar';
 
 const EMPTY_DOCUMENT: TiptapJSON = {
@@ -63,7 +63,9 @@ export function ArticleForm({
   const [status, setStatus] = useState<ArticleStatus>(
     initialData?.status ?? 'draft',
   );
-  const [coverUrl, setCoverUrl] = useState(initialData?.cover_media_id ?? '');
+  const [coverMediaId, setCoverMediaId] = useState(
+    initialData?.cover_media_id ?? '',
+  );
   const [content, setContent] = useState<TiptapJSON>(
     initialData?.content ?? EMPTY_DOCUMENT,
   );
@@ -78,7 +80,12 @@ export function ArticleForm({
   const isMounted = useRef(true);
 
   const editor = useEditor({
-    extensions: [StarterKit, ImageExtension.configure({ allowBase64: false })],
+    extensions: [
+      StarterKit,
+      ImageExtension.configure({ allowBase64: false }),
+      // Los enlaces no navegan durante la edición (portada/PDFs de la biblioteca)
+      LinkExtension.configure({ openOnClick: false }),
+    ],
     content: initialData?.content ?? EMPTY_DOCUMENT,
     immediatelyRender: false,
     editorProps: {
@@ -137,7 +144,7 @@ export function ArticleForm({
         setSlugTouched(false);
         setCategoryId(article.category_id);
         setStatus(article.status);
-        setCoverUrl(article.cover_media_id ?? '');
+        setCoverMediaId(article.cover_media_id ?? '');
         setContent(article.content);
         setLoadedContent(article.content);
       }
@@ -199,7 +206,7 @@ export function ArticleForm({
         title: title.trim(),
         slug,
         content: editor ? toTiptapJSON(editor.getJSON()) : content,
-        cover_media_id: coverUrl.trim() || null,
+        cover_media_id: coverMediaId || null,
         category_id: categoryId,
         tags: [],
         status,
@@ -364,24 +371,17 @@ export function ArticleForm({
           </div>
         </div>
 
-        <div className={articleFormClassNames.fieldGroup}>
-          <Label htmlFor="cover_media_id">URL de portada</Label>
-          <Input
-            id="cover_media_id"
-            type="url"
-            value={coverUrl}
-            onChange={(event) => setCoverUrl(event.target.value)}
-            placeholder="https://storage.example.com/portada.png"
-            disabled={saving}
-          />
-          <p className={articleFormClassNames.mutedText}>
-            Temporal: se guarda en `cover_media_id` hasta habilitar la
-            biblioteca de medios.
-          </p>
-        </div>
+        <CoverPicker
+          coverMediaId={coverMediaId}
+          saving={saving}
+          onChange={setCoverMediaId}
+        />
 
         <div className={articleFormClassNames.fieldGroup}>
-          <Label>Contenido</Label>
+          <div className="flex items-center justify-between">
+            <Label>Contenido</Label>
+            <AttachPdfButton editor={editor} saving={saving} />
+          </div>
           <div className="rounded-lg border border-border">
             <Toolbar editor={editor} />
             <EditorContent editor={editor} />

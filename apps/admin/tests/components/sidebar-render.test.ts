@@ -1,7 +1,6 @@
 // @vitest-environment node
-// Astro Container API needs the server pipeline. Under the current client-only
-// Vitest config this file must fail before assertions run; task 1.3 enables the
-// Astro plugin and turns these characterization tests green.
+// Astro Container API renders .astro components through the server pipeline
+// enabled by getViteConfig in vitest.config.ts.
 import { experimental_AstroContainer } from 'astro/container';
 import reactRenderer from '@astrojs/react/server.js';
 import { describe, expect, it } from 'vitest';
@@ -11,7 +10,6 @@ const BASE_URL = 'http://localhost';
 
 const SIDEBAR_LINKS = [
   { href: '/admin', label: 'Panel' },
-  { href: '/admin/blog/editor-test', label: 'Editor (prueba)' },
   { href: '/admin/articles', label: 'Artículos' },
   { href: '/admin/categories', label: 'Categorías' },
 ] as const;
@@ -120,6 +118,13 @@ describe('Sidebar characterization (Astro Container API)', () => {
       expect(anchor).toContain(`href="${link.href}"`);
       expect(html).toContain(link.label);
     }
+  });
+
+  it('does not render the removed editor test page entry', async () => {
+    const html = await renderSidebar('/admin');
+
+    expect(html).not.toContain('Editor (prueba)');
+    expect(html).not.toContain('/admin/blog/editor-test');
   });
 
   it('marks the current articles route as active and sibling routes as inactive', async () => {
