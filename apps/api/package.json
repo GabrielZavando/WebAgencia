@@ -46,6 +46,7 @@
     "@swc/core": "^1.16.22",
     "@types/express": "^5.0.0",
     "@types/jest": "^30.0.0",
+    "@types/multer": "^2.3.0",
     "@types/node": "^22.10.7",
     "@types/supertest": "^6.0.2",
     "@types/uuid": "^10.0.0",
@@ -89,7 +90,8 @@
     "moduleNameMapper": {
       "^firebase-admin/app$": "<rootDir>/__mocks__/firebase-admin/app.ts",
       "^firebase-admin/firestore$": "<rootDir>/__mocks__/firebase-admin/firestore.ts",
-      "^firebase-admin/auth$": "<rootDir>/__mocks__/firebase-admin/auth.ts"
+      "^firebase-admin/auth$": "<rootDir>/__mocks__/firebase-admin/auth.ts",
+      "^firebase-admin/storage$": "<rootDir>/__mocks__/firebase-admin/storage.ts"
     },
     "coverageThreshold": {
       "global": {

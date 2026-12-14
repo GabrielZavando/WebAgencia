@@ -8,6 +8,7 @@ import { UsersModule } from './users/users.module';
 import { CategoriesModule } from './categories/categories.module';
 import { ArticlesModule } from './articles/articles.module';
 import { LeadsModule } from './leads/leads.module';
+import { MediaModule } from './media/media.module';
 import { RebuildModule } from './webhooks/rebuild.module';
 import { HealthController } from './health.controller';
 
@@ -27,6 +28,7 @@ import { HealthController } from './health.controller';
     CategoriesModule,
     ArticlesModule,
     LeadsModule,
+    MediaModule,
     RebuildModule,
   ],
   controllers: [HealthController],

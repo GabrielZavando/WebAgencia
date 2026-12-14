@@ -32,6 +32,45 @@ components:
           type: integer
           example: 400
 
+    Media:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        filename:
+          type: string
+          maxLength: 255
+          description: Nombre sanitizado del archivo
+          example: "portada.jpg"
+        url:
+          type: string
+          format: uri
+          description: URL pública del objeto en Firebase Storage
+          example: "https://storage.googleapis.com/bucket/media/media-1-portada.jpg"
+        mime_type:
+          type: string
+          enum:
+            - image/jpeg
+            - image/png
+            - image/webp
+            - image/gif
+            - application/pdf
+        size:
+          type: integer
+          description: Tamaño en bytes (máx. 5 MB imágenes, 10 MB PDF)
+          example: 102400
+        uploaded_by:
+          type: string
+          description: UID del usuario autenticado que subió el archivo
+          example: "uid_abc123"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
     Pagination:
       type: object
       properties:
@@ -1016,6 +1055,229 @@ paths:
                 $ref: "#/components/schemas/Error"
         "503":
           description: Base de datos no configurada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/v1/media:
+    post:
+      summary: Subir archivo a la librería de medios
+      tags:
+        - Media
+      security:
+        - bearerAuth: []
+      description: >-
+        Requiere rol admin o editor. Acepta image/jpeg, image/png, image/webp,
+        image/gif y application/pdf. Límites de tamaño: 5 MB para imágenes,
+        10 MB para PDF. Los metadatos se derivan en servidor (filename
+        sanitizado, mime verificado contra magic bytes); uploaded_by se toma
+        del token, nunca del cliente.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Archivo image/jpeg, image/png, image/webp, image/gif o application/pdf
+      responses:
+        "201":
+          description: Archivo subido
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Media"
+                  meta:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: "Archivo subido exitosamente"
+        "400":
+          description: Tipo o tamaño no permitido, o contenido que no coincide con el MIME declarado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Token de Firebase inválido o ausente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Rol sin permisos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    get:
+      summary: Listar medios
+      tags:
+        - Media
+      security:
+        - bearerAuth: []
+      description: Requiere rol admin o editor. Listado paginado con filtros opcionales.
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+        - name: mime_type
+          in: query
+          schema:
+            type: string
+            example: "image/jpeg"
+        - name: uploaded_by
+          in: query
+          schema:
+            type: string
+            example: "uid_abc123"
+      responses:
+        "200":
+          description: Listado paginado de medios
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Media"
+                  meta:
+                    type: object
+                    properties:
+                      pagination:
+                        type: object
+                        properties:
+                          page:
+                            type: integer
+                            example: 1
+                          limit:
+                            type: integer
+                            example: 10
+                          total:
+                            type: integer
+                            example: 1
+        "401":
+          description: Token de Firebase inválido o ausente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Rol sin permisos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /api/v1/media/{id}:
+    get:
+      summary: Detalle de un medio
+      tags:
+        - Media
+      security:
+        - bearerAuth: []
+      description: Requiere rol admin o editor.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Medio encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Media"
+        "404":
+          description: Medio no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Token de Firebase inválido o ausente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Rol sin permisos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      summary: Eliminar un medio
+      tags:
+        - Media
+      security:
+        - bearerAuth: []
+      description: >-
+        Requiere rol admin o editor. Elimina el documento de Firestore y el
+        objeto de Firebase Storage (si existe).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Medio eliminado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  meta:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: "Medio eliminado exitosamente"
+        "404":
+          description: Medio no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Token de Firebase inválido o ausente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Rol sin permisos
           content:
             application/json:
               schema:

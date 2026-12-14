@@ -63,7 +63,7 @@
 | title | string | Título (5-150 caracteres) |
 | slug | string (único, indexado) | Slug URL-amigable |
 | content | Object (Tiptap JSON) | Cuerpo del artículo en formato Tiptap JSON (`{ type: 'doc', content: TiptapNode[] }`) |
-| cover_url | string | URL de imagen de portada (Firebase Storage) |
+| cover_media_id | string (nullable) | Referencia al documento `media` de la imagen de portada (ver [Media](#media)) |
 | category_id | string | Referencia a category |
 | tags | string[] (nullable) | Tags en minúsculas, sin espacios |
 | status | string | Estado: `draft` \| `published` |
@@ -81,6 +81,35 @@
 **Nota:** El campo `content` almacena exactamente el objeto JSON que devuelve el editor Tiptap (versión 3.27.1). No se almacena como string plano. El formato es `{ type: 'doc', content: TiptapNode[] }` donde cada nodo puede tener `type`, `attrs`, `content` (anidado) y `marks`.
 
 **Equivalencia Frontend:** el cliente consume `Article` vía `GET /api/v1/articles` (listado público, solo `published` para anónimos), `GET /api/v1/articles/slug/:slug` (detalle) y `GET /api/v1/categories` (nombres de categoría). El HTML del post se renderiza en el cliente desde el Tiptap JSON; la vista cliente se documenta en la sección [BlogPost](#vista-consumida-por-el-frontend-web).
+
+---
+
+### Media
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| id | string | Identificador único (UUID generado por la API, coincide con el prefijo del path en Storage) |
+| filename | string | Nombre sanitizado del archivo (sin path traversal ni caracteres de control, máx. 255 caracteres) |
+| url | string (único) | URL pública determinista del objeto: `https://storage.googleapis.com/{bucket}/media/{uuid}-{filename}` |
+| mime_type | string | `image/jpeg` \| `image/png` \| `image/webp` \| `image/gif` \| `application/pdf` |
+| size | number | Tamaño en bytes (máx. 5 MB imágenes, 10 MB PDF) |
+| uploaded_by | string | UID del usuario autenticado que subió el archivo (siempre del token; nunca del cliente) |
+| created_at | Timestamp | Fecha de creación |
+| updated_at | Timestamp | Fecha de subida (la metadata no se actualiza; re-upload crea un documento nuevo) |
+
+**Colección:** `media`
+
+**Reglas de negocio:**
+- Subida solo vía `POST /api/v1/media` (multipart) por usuarios `admin` o `editor`
+- El MIME declarado se verifica contra los magic bytes del archivo recibido; si no coinciden, se rechaza
+- El objeto en Storage se guarda como `media/{uuid}-{filename-saneado}` con lectura pública (por objeto, no reglas de bucket)
+- Eliminación Firestore-first: si el objeto de Storage ya no existe (media huérfano), el documento se elimina igual
+- `articles.cover_media_id` referencia el `id` de un documento `media` (relación débil, sin foreign key)
+
+**Índices:**
+- `mime_type`
+- `uploaded_by`
+- `created_at` (orden por defecto del listado)
 
 ## Backend — Supabase PostgreSQL
 
