@@ -38,31 +38,6 @@ The system **SHALL** tener shadcn/ui configurado en `apps/admin`: `components.js
 - **WHEN** se inspecciona `apps/web`
 - **THEN** no contiene `components.json` ni `src/components/ui/`
 
-### Requirement: Página de prueba del editor Tiptap
-The system **SHALL** exponer `/admin/blog/editor-test` desde `apps/admin` con una isla React con el editor Tiptap (componentes shadcn-tiptap), con toolbar y salida JSON visible.
-
-#### Scenario: La isla monta el editor
-- **WHEN** un usuario accede a `/admin/blog/editor-test`
-- **THEN** se renderiza la toolbar y un área de contenido editable
-- **AND** el usuario puede escribir texto con formato
-
-#### Scenario: Salida JSON del documento
-- **GIVEN** contenido escrito en el editor
-- **WHEN** se consulta la vista JSON
-- **THEN** se muestra un documento Tiptap con `type: 'doc'` y array `content` (mismo formato que consume la API)
-
-### Requirement: Extensión de imágenes preparada para Storage
-The system **SHALL** configurar la extensión de imágenes de Tiptap para insertar imágenes por URL (preparada para URLs de Firebase Storage), sin subida de archivos en este change.
-
-#### Scenario: Insertar imagen por URL
-- **GIVEN** el editor montado
-- **WHEN** el usuario inserta una URL de imagen
-- **THEN** el nodo `image` se agrega al documento y se previsualiza
-
-#### Scenario: Sin subida de archivos
-- **WHEN** se inspecciona la página del editor
-- **THEN** no existe UI ni lógica de subida (quedará en el change de medios)
-
 ### Requirement: Guardarraíles de validación actualizados
 The system **SHALL** mantener en verde la suite de validación estructural de `apps/web` y `apps/admin` con el código del panel en su aplicación y las dependencias aprobadas por aplicación.
 
@@ -155,7 +130,7 @@ The system **SHALL** renderizar `/admin/articles` con una tabla de artículos us
 
 ### Requirement: Editor de artículos con Tiptap
 
-The system **SHALL** renderizar `/admin/articles/form?id=<id>` para crear (`?id=new`) y editar artículos, con título, slug auto-generado, extracto derivado del contenido, categoría, estado, imagen de portada por URL y contenido Tiptap como isla React.
+The system **SHALL** renderizar `/admin/articles/form?id=<id>` para crear (`?id=new`) y editar artículos, con título, slug auto-generado, extracto derivado del contenido, categoría, estado, imagen de portada seleccionada desde la biblioteca de medios y contenido Tiptap como isla React.
 
 #### Scenario: Crear artículo
 - **WHEN** un usuario autenticado completa los campos obligatorios y guarda en modo creación
@@ -187,11 +162,17 @@ The system **SHALL** renderizar `/admin/articles/form?id=<id>` para crear (`?id=
 - **THEN** el formulario muestra una vista previa del extracto generado a partir del texto plano de Tiptap
 - **AND** el extracto no se envía como campo independiente al backend
 
+#### Scenario: Portada seleccionada desde la biblioteca de medios
+- **GIVEN** la biblioteca de medios está implementada
+- **WHEN** el usuario selecciona una imagen de portada desde la biblioteca de medios
+- **THEN** el formulario envía en `cover_media_id` el identificador real del medio seleccionado
+- **AND** el formulario muestra la vista previa de la portada usando la URL del medio
+
 #### Scenario: Portada por URL temporal
-- **GIVEN** la biblioteca de medios aún no está implementada
-- **WHEN** el usuario ingresa una URL `http(s)` válida como portada
-- **THEN** el formulario la envía en `cover_media_id` como valor temporal
-- **AND** el artículo se guarda sin modificar el modelo de datos
+- **GIVEN** artículos creados antes de la biblioteca de medios que tienen una URL en `cover_media_id`
+- **WHEN** el usuario edita el artículo sin seleccionar una portada nueva
+- **THEN** el formulario preserva el valor temporal y no lo corrompe
+- **AND** solo al seleccionar una portada desde la biblioteca se reemplaza por el `id` real del medio
 
 ### Requirement: Autenticación Bearer en acciones de artículos
 
