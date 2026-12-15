@@ -7,15 +7,59 @@ describe('AuthService', () => {
   let service: AuthService;
   let firebaseService: FirebaseService;
 
+  const uidDocGet = jest.fn();
+  const uidDocSet = jest.fn();
+  const uidDocUpdate = jest.fn();
+  const uidDocDelete = jest.fn();
+  const emailQueryGet = jest.fn();
+
   const mockFirestore = {
     collection: jest.fn().mockReturnValue({
+      doc: jest.fn().mockReturnValue({
+        get: uidDocGet,
+        set: uidDocSet,
+        update: uidDocUpdate,
+        delete: uidDocDelete,
+      }),
       where: jest.fn().mockReturnValue({
         limit: jest.fn().mockReturnValue({
-          get: jest.fn().mockResolvedValue({ empty: true }),
+          get: emailQueryGet,
         }),
       }),
-      add: jest.fn().mockResolvedValue({ id: 'new-user-id' }),
     }),
+  };
+
+  const configureUidProfile = (
+    exists: boolean,
+    data: Record<string, unknown> | undefined = undefined,
+  ): void => {
+    uidDocGet.mockResolvedValue({
+      exists,
+      id: 'firebase-uid-123',
+      data: () => data,
+    });
+  };
+
+  const legacyRefDelete = jest.fn();
+
+  const configureLegacyProfile = (
+    legacy: { id: string; data: Record<string, unknown> } | null,
+  ): void => {
+    legacyRefDelete.mockClear();
+    legacyRefDelete.mockResolvedValue(undefined);
+    emailQueryGet.mockResolvedValue({
+      empty: legacy === null,
+      docs:
+        legacy === null
+          ? []
+          : [
+              {
+                id: legacy.id,
+                data: () => legacy.data,
+                ref: { delete: legacyRefDelete },
+              },
+            ],
+    });
   };
 
   beforeEach(async () => {
@@ -34,6 +78,25 @@ describe('AuthService', () => {
 
     service = module.get<AuthService>(AuthService);
     firebaseService = module.get<FirebaseService>(FirebaseService);
+
+    // Default: an existing uid-keyed profile, so plain login flows work.
+    configureUidProfile(true, {
+      email: 'test@example.com',
+      full_name: 'Test User',
+      role: 'editor',
+      avatar_url: null,
+      is_active: true,
+      created_at: '2024-01-01T00:00:00.000Z',
+      updated_at: '2024-01-01T00:00:00.000Z',
+    });
+    configureLegacyProfile(null);
+    uidDocSet.mockResolvedValue(undefined);
+    uidDocUpdate.mockResolvedValue(undefined);
+    uidDocDelete.mockResolvedValue(undefined);
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should be defined', () => {
@@ -67,83 +130,81 @@ describe('AuthService', () => {
       );
     });
 
-    it('should create new user when email does not exist', async () => {
+    it('should create users/{uid} with role editor when no uid profile and no legacy exist', async () => {
       jest.spyOn(firebaseService, 'verifyIdToken').mockResolvedValue({
         uid: 'firebase-uid-123',
         email: 'new@example.com',
         name: 'New User',
       } as never);
-
-      const mockQuerySnapshot = {
-        empty: true,
-        docs: [],
-      };
-
-      const mockCollectionRef = {
-        where: jest.fn().mockReturnValue({
-          limit: jest.fn().mockReturnValue({
-            get: jest.fn().mockResolvedValue(mockQuerySnapshot),
-          }),
-        }),
-        add: jest.fn().mockResolvedValue({ id: 'new-user-123' }),
-      };
-
-      jest.spyOn(firebaseService, 'getFirestore').mockReturnValue({
-        collection: jest.fn().mockReturnValue(mockCollectionRef),
-      } as never);
+      configureUidProfile(false);
+      configureLegacyProfile(null);
 
       const result = await service.login('valid-token');
 
-      expect(result.user.id).toBe('new-user-123');
+      expect(result.user.id).toBe('firebase-uid-123');
       expect(result.user.email).toBe('new@example.com');
       expect(result.user.role).toBe('editor');
+      expect(uidDocSet).toHaveBeenCalledTimes(1);
+      const written = uidDocSet.mock.calls[0][0] as Record<string, unknown>;
+      expect(written.role).toBe('editor');
+      expect(written.email).toBe('new@example.com');
+      expect(uidDocDelete).not.toHaveBeenCalled();
     });
 
-    it('should update existing user when email already exists', async () => {
+    it('should migrate a legacy auto-ID profile to users/{uid} on login', async () => {
       jest.spyOn(firebaseService, 'verifyIdToken').mockResolvedValue({
         uid: 'firebase-uid-123',
         email: 'existing@example.com',
         name: 'Existing User',
       } as never);
+      configureUidProfile(false);
+      configureLegacyProfile({
+        id: 'legacy-auto-id',
+        data: {
+          email: 'existing@example.com',
+          full_name: 'Existing User',
+          role: 'admin',
+          avatar_url: null,
+          is_active: true,
+          created_at: '2024-01-01T00:00:00.000Z',
+          updated_at: '2024-02-01T00:00:00.000Z',
+        },
+      });
 
-      const existingUser = {
-        id: 'existing-user-id',
+      const result = await service.login('valid-token');
+
+      expect(result.user.id).toBe('firebase-uid-123');
+      expect(result.user.role).toBe('admin');
+      const written = uidDocSet.mock.calls[0][0] as Record<string, unknown>;
+      expect(written.role).toBe('admin');
+      expect(written.created_at).toBe('2024-01-01T00:00:00.000Z');
+      expect(written.updated_at).toBe('2024-02-01T00:00:00.000Z');
+      expect(legacyRefDelete).toHaveBeenCalledTimes(1);
+    });
+
+    it('should return the existing users/{uid} profile without touching its role', async () => {
+      jest.spyOn(firebaseService, 'verifyIdToken').mockResolvedValue({
+        uid: 'firebase-uid-123',
+        email: 'existing@example.com',
+        name: 'Existing User',
+      } as never);
+      configureUidProfile(true, {
         email: 'existing@example.com',
         full_name: 'Existing User',
-        role: 'editor' as const,
+        role: 'editor',
         avatar_url: null,
         is_active: true,
         created_at: '2024-01-01T00:00:00.000Z',
         updated_at: '2024-01-01T00:00:00.000Z',
-      };
-
-      const mockDocRef = {
-        update: jest.fn().mockResolvedValue(undefined),
-      };
-
-      const mockQuerySnapshot = {
-        empty: false,
-        docs: [
-          { id: 'existing-user-id', data: () => existingUser, ref: mockDocRef },
-        ],
-      };
-
-      const mockCollectionRef = {
-        where: jest.fn().mockReturnValue({
-          limit: jest.fn().mockReturnValue({
-            get: jest.fn().mockResolvedValue(mockQuerySnapshot),
-          }),
-        }),
-      };
-
-      jest.spyOn(firebaseService, 'getFirestore').mockReturnValue({
-        collection: jest.fn().mockReturnValue(mockCollectionRef),
-      } as never);
+      });
 
       const result = await service.login('valid-token');
 
-      expect(result.user.id).toBe('existing-user-id');
-      expect(mockDocRef.update).toHaveBeenCalled();
+      expect(result.user.id).toBe('firebase-uid-123');
+      expect(result.user.role).toBe('editor');
+      expect(uidDocUpdate).toHaveBeenCalled();
+      expect(uidDocSet).not.toHaveBeenCalled();
+      expect(emailQueryGet).not.toHaveBeenCalled();
     });
 
     it('should return user without token', async () => {

@@ -38,26 +38,45 @@ export class AuthService {
   }): Promise<User> {
     const firestore = this.firebaseService.getFirestore();
     const usersRef = firestore.collection('users');
+    const userDocRef = usersRef.doc(firebaseUser.uid);
 
-    const existingUserQuery = await usersRef
-      .where('email', '==', firebaseUser.email)
-      .limit(1)
-      .get();
-
-    if (!existingUserQuery.empty) {
-      const userDoc = existingUserQuery.docs[0];
-      await userDoc.ref.update({
+    // Canonical keying: the profile doc ID is the Firebase Auth uid, so
+    // lookups by uid (guard role fallback, /auth/me) hit the same document.
+    const uidSnapshot = await userDocRef.get();
+    if (uidSnapshot.exists) {
+      await userDocRef.update({
         updated_at: new Date().toISOString(),
       });
 
       return {
-        id: userDoc.id,
-        ...userDoc.data(),
+        id: firebaseUser.uid,
+        ...uidSnapshot.data(),
+      } as User;
+    }
+
+    // Legacy profiles (auto-generated doc IDs linked by email) are migrated
+    // to users/{uid} on first login so the canonical keying stays unique.
+    const email = firebaseUser.email || '';
+    const existingUserQuery = await usersRef
+      .where('email', '==', email)
+      .limit(1)
+      .get();
+
+    if (!existingUserQuery.empty) {
+      const legacyDoc = existingUserQuery.docs[0];
+      const legacyData = legacyDoc.data();
+
+      await userDocRef.set(legacyData);
+      await legacyDoc.ref.delete();
+
+      return {
+        id: firebaseUser.uid,
+        ...legacyData,
       } as User;
     }
 
     const newUserData = {
-      email: firebaseUser.email || '',
+      email,
       full_name: firebaseUser.name || '',
       role: 'editor',
       avatar_url: null,
@@ -66,10 +85,10 @@ export class AuthService {
       updated_at: new Date().toISOString(),
     };
 
-    const newUserDoc = await usersRef.add(newUserData);
+    await userDocRef.set(newUserData);
 
     return {
-      id: newUserDoc.id,
+      id: firebaseUser.uid,
       ...newUserData,
     } as User;
   }

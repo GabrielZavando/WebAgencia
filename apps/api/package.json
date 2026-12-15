@@ -18,7 +18,9 @@
     "test:watch": "node --disable-warning=ExperimentalWarning --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
     "test:coverage": "node --disable-warning=ExperimentalWarning --experimental-vm-modules node_modules/jest/bin/jest.js --coverage",
     "test:debug": "node --disable-warning=ExperimentalWarning --experimental-vm-modules --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/jest/bin/jest.js --runInBand",
-    "test:e2e": "node --disable-warning=ExperimentalWarning --experimental-vm-modules node_modules/jest/bin/jest.js --config ./test/jest-e2e.json"
+    "test:e2e": "node --disable-warning=ExperimentalWarning --experimental-vm-modules node_modules/jest/bin/jest.js --config ./test/jest-e2e.json",
+    "test:e2e:auth-role": "node --disable-warning=ExperimentalWarning --experimental-vm-modules node_modules/jest/bin/jest.js --config ./test/jest-e2e-emulator.json",
+    "test:e2e:emulator": "bash scripts/emulator-env.sh firebase emulators:exec --only auth,firestore --project demo-webastro-auth \"pnpm test:e2e:auth-role\""
   },
   "dependencies": {
     "@nestjs/common": "^12.6.0",
@@ -130,6 +132,10 @@
         "functions": 100,
         "lines": 100
       }
-    }
+    },
+    "roots": [
+      "<rootDir>",
+      "<rootDir>/../scripts"
+    ]
   }
 }
