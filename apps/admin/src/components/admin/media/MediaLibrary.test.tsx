@@ -494,6 +494,58 @@ describe('MediaLibrary (paginación)', () => {
   });
 });
 
+describe('MediaLibrary (contrato no-submit de botones de acción)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.getAuthHeaders.mockResolvedValue({
+      Authorization: 'Bearer test-token',
+    });
+  });
+
+  it('declara type="button" en "Subir archivo"', async () => {
+    mocks.get.mockResolvedValue({
+      data: [imageMedia],
+      meta: { pagination: { page: 1, limit: 10, total: 2 } },
+    });
+
+    renderLibrary();
+
+    await screen.findByText('portada.jpg');
+
+    expect(
+      screen.getByRole('button', { name: /subir archivo/i }),
+    ).toHaveAttribute('type', 'button');
+  });
+
+  it('declara type="button" en "Reintentar"', async () => {
+    const { ApiError } = await import('@/lib/api-client');
+    mocks.get.mockRejectedValue(new ApiError('server', 'Error del servidor', 500));
+
+    renderLibrary();
+
+    await screen.findByText('Error del servidor');
+
+    expect(
+      screen.getByRole('button', { name: /reintentar/i }),
+    ).toHaveAttribute('type', 'button');
+  });
+
+  it('declara type="button" en "Cargar más"', async () => {
+    mocks.get.mockResolvedValue({
+      data: [imageMedia],
+      meta: { pagination: { page: 1, limit: 10, total: 2 } },
+    });
+
+    renderLibrary();
+
+    await screen.findByText('portada.jpg');
+
+    expect(
+      screen.getByRole('button', { name: /cargar más/i }),
+    ).toHaveAttribute('type', 'button');
+  });
+});
+
 describe('MediaLibrary (accesibilidad del modal)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
