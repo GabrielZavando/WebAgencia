@@ -253,6 +253,7 @@ export function MediaLibrary({
           </div>
           <div className="flex items-center gap-2">
             <Button
+              type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
               size="sm"
@@ -312,7 +313,11 @@ export function MediaLibrary({
             <p role="alert" className={mediaLibraryClassNames.stateText}>
               {error}
             </p>
-            <Button variant="outline" onClick={() => void fetchMediaPage(1, false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void fetchMediaPage(1, false)}
+            >
               Reintentar
             </Button>
           </div>
@@ -367,6 +372,7 @@ export function MediaLibrary({
             {hasMore && (
               <div className="mt-3 flex justify-center">
                 <Button
+                  type="button"
                   variant="outline"
                   onClick={() => void fetchMediaPage(page + 1, true)}
                   disabled={loadingMore}

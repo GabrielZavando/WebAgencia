@@ -605,6 +605,148 @@ describe('ArticleForm', () => {
         expect.anything(),
       );
     });
+
+    describe('controles del modal sin submit implícito del formulario', () => {
+      const expectNoArticleSubmit = (
+        onSuccess: ReturnType<typeof vi.fn>,
+      ): void => {
+        expect(mocks.post).not.toHaveBeenCalledWith(
+          '/api/v1/articles',
+          expect.anything(),
+          expect.anything(),
+        );
+        expect(mocks.patch).not.toHaveBeenCalled();
+        expect(onSuccess).not.toHaveBeenCalled();
+      };
+
+      const openMediaLibraryInForm = async (
+        onSuccess: ReturnType<typeof vi.fn>,
+      ): Promise<void> => {
+        render(<ArticleForm articleId="new" onSuccess={onSuccess} />);
+
+        await waitFor(() => {
+          expect(screen.getByLabelText(/título/i)).toBeInTheDocument();
+        });
+
+        // Con título y categoría seteados, un submit implícito sí crearía el draft:
+        // hace la aserción "no submit" significativa (no pasa por guardas de validación)
+        fireEvent.change(screen.getByLabelText(/título/i), {
+          target: { value: 'Artículo con medios' },
+        });
+        fireEvent.change(screen.getByLabelText(/categoría/i), {
+          target: { value: 'cat1' },
+        });
+
+        fireEvent.click(
+          screen.getByRole('button', { name: /seleccionar portada/i }),
+        );
+
+        await screen.findByRole('dialog', { name: 'Biblioteca de medios' });
+      };
+
+      it('click en "Subir archivo" abre el input de archivos y no somete el formulario del artículo', async () => {
+        mockMediaLibrary();
+        const onSuccess = vi.fn();
+        const inputClickSpy = vi.spyOn(HTMLInputElement.prototype, 'click');
+
+        try {
+          await openMediaLibraryInForm(onSuccess);
+
+          fireEvent.click(
+            screen.getByRole('button', { name: /subir archivo/i }),
+          );
+
+          expect(inputClickSpy).toHaveBeenCalled();
+
+          // Flush de microtasks: si hubiera submit implícito, el POST a
+          // /api/v1/articles ya habría sido registrado por mocks.post
+          await new Promise((resolve) => setTimeout(resolve, 0));
+
+          expectNoArticleSubmit(onSuccess);
+        } finally {
+          inputClickSpy.mockRestore();
+        }
+      });
+
+      it('click en "Reintentar" refresca el listado y no somete el formulario del artículo', async () => {
+        const { ApiError } = await import('@/lib/api-client');
+        mocks.get.mockImplementation((url: unknown) => {
+          if (url === '/api/v1/categories') {
+            return Promise.resolve({ data: categories });
+          }
+          if (String(url).startsWith('/api/v1/media?page=')) {
+            return Promise.reject(
+              new ApiError('server', 'Error del servidor', 500),
+            );
+          }
+          return Promise.reject(new Error(`Unexpected GET ${String(url)}`));
+        });
+
+        const onSuccess = vi.fn();
+        await openMediaLibraryInForm(onSuccess);
+
+        await waitFor(() => {
+          expect(screen.getByText('Error del servidor')).toBeInTheDocument();
+        });
+
+        mocks.get.mockImplementation((url: unknown) => {
+          if (String(url).startsWith('/api/v1/media?page=')) {
+            return Promise.resolve({
+              data: [coverMedia],
+              meta: { pagination: { page: 1, limit: 10, total: 1 } },
+            });
+          }
+          return Promise.reject(new Error(`Unexpected GET ${String(url)}`));
+        });
+
+        fireEvent.click(screen.getByRole('button', { name: /reintentar/i }));
+
+        await waitFor(() => {
+          expect(screen.getByText('portada.jpg')).toBeInTheDocument();
+        });
+        expectNoArticleSubmit(onSuccess);
+      });
+
+      it('click en "Cargar más" pagina el listado y no somete el formulario del artículo', async () => {
+        mocks.get.mockImplementation((url: unknown) => {
+          if (url === '/api/v1/categories') {
+            return Promise.resolve({ data: categories });
+          }
+          if (String(url).includes('page=2')) {
+            return Promise.resolve({
+              data: [pdfMedia],
+              meta: { pagination: { page: 2, limit: 10, total: 2 } },
+            });
+          }
+          if (String(url).startsWith('/api/v1/media?page=')) {
+            return Promise.resolve({
+              data: [coverMedia],
+              meta: { pagination: { page: 1, limit: 10, total: 2 } },
+            });
+          }
+          return Promise.reject(new Error(`Unexpected GET ${String(url)}`));
+        });
+
+        const onSuccess = vi.fn();
+        await openMediaLibraryInForm(onSuccess);
+
+        await waitFor(() => {
+          expect(
+            screen.getByRole('button', { name: /cargar más/i }),
+          ).toBeInTheDocument();
+        });
+
+        fireEvent.click(screen.getByRole('button', { name: /cargar más/i }));
+
+        await waitFor(() => {
+          expect(screen.getByText('guia-seo.pdf')).toBeInTheDocument();
+        });
+
+        // Los medios de la primera página se conservan
+        expect(screen.getByText('portada.jpg')).toBeInTheDocument();
+        expectNoArticleSubmit(onSuccess);
+      });
+    });
   });
 
   describe('adjuntar PDFs como enlaces', () => {
