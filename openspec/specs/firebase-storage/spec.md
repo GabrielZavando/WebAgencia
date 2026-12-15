@@ -119,3 +119,19 @@ The system SHALL derivar todos los metadatos del archivo desde el archivo recibi
 - **GIVEN** un archivo con nombre `../../reporte final.jpg`
 - **WHEN** se sube el archivo
 - **THEN** el nombre almacenado es un nombre seguro (sin segmentos de ruta ni caracteres de control)
+
+### Requirement: Registro de ruta de media sin prefijo duplicado
+
+The system SHALL registrar el `MediaController` con la ruta de recurso `media` únicamente, de modo que el prefijo global `api/v1` se aplique exactamente una vez y la ruta efectiva en producción sea `/api/v1/media`. The system SHALL verificar esta ruta real mediante un E2E que aplique el mismo prefijo global que el bootstrap de producción.
+
+#### Scenario: Registro de ruta sin prefijo duplicado
+- **GIVEN** la API arranca con el prefijo global `api/v1` aplicado por el bootstrap de producción
+- **WHEN** se registra el `MediaController`
+- **THEN** la ruta efectiva del listado es exactamente `/api/v1/media` y los logs de arranque muestran `MediaController {/api/v1/media}` sin duplicación
+- **AND** una solicitud `GET /api/v1/media` sin token responde `401` (auth requerida) y no `404` (ruta inexistente)
+
+#### Scenario: E2E verifica la ruta real de producción
+- **GIVEN** el E2E del módulo media monta la aplicación de test
+- **WHEN** el bootstrap del E2E se ejecuta
+- **THEN** aplica el mismo `setGlobalPrefix('api/v1')` que el bootstrap de producción
+- **AND** las peticiones del E2E a `/api/v1/media` ejercen la ruta real registrada en producción
