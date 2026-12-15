@@ -127,4 +127,18 @@ export const mediaLibraryClassNames = {
   fileName: 'truncate text-xs font-medium text-text',
   metaText: 'mt-1 text-[10px] text-text-muted',
   uploadError: 'mt-2 text-xs text-destructive',
+  manageContainer:
+    'flex w-full flex-col rounded-xl border border-border bg-card p-4',
+  manageActions:
+    'flex items-center justify-between gap-2 border-t border-border p-2',
+  manageActionButton:
+    'flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[10px] font-medium text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text disabled:cursor-not-allowed disabled:opacity-50',
+  manageDeleteButton:
+    'flex items-center gap-1 rounded-md border border-destructive/40 px-2 py-1 text-[10px] font-medium text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50',
+  manageConfirmBar:
+    'flex items-center justify-between gap-2 border-t border-destructive/30 bg-destructive/5 p-2',
+  manageConfirmText: 'text-[10px] text-destructive',
+  manageSoonBadge:
+    'rounded-full bg-surface-secondary px-1.5 py-0.5 text-[9px] font-medium text-text-muted',
+  manageDeleteError: 'mt-2 text-xs text-destructive',
 } as const satisfies Record<string, string>;

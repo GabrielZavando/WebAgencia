@@ -1,0 +1,17 @@
+---
+/**
+ * Gestión de medios (/admin/media).
+ * Isla React en modo página completa: listar, filtrar, subir y eliminar
+ * medios contra la API real. La edición de medios queda como follow-up
+ * (placeholder "Pronto" en la UI).
+ */
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { MediaManagerPage } from '../../../components/admin/media/MediaManagerPage';
+---
+
+<AdminLayout
+  title="Medios | WebAstro CMS"
+  description="Gestión del catálogo de medios del sitio"
+>
+  <MediaManagerPage client:only="react" />
+</AdminLayout>

@@ -591,6 +591,160 @@ describe('MediaLibrary (accesibilidad del modal)', () => {
   });
 });
 
+describe('MediaLibrary (gestión — variant manage)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.getAuthHeaders.mockResolvedValue({
+      Authorization: 'Bearer test-token',
+    });
+    mocks.get.mockResolvedValue({
+      data: [imageMedia, pdfMedia],
+      meta: { pagination: { page: 1, limit: 10, total: 2 } },
+    });
+  });
+
+  const renderManage = () =>
+    render(<MediaLibrary variant="manage" onDelete={vi.fn()} />);
+
+  it('renderiza el catálogo embebido sin overlay de modal ni role dialog', async () => {
+    renderManage();
+
+    await waitFor(() => {
+      expect(screen.getByText('portada.jpg')).toBeInTheDocument();
+    });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Cerrar biblioteca de medios' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('no cierra con Escape ni invoca onClose en modo manage', async () => {
+    const onClose = vi.fn();
+    render(<MediaLibrary variant="manage" onClose={onClose} onDelete={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('portada.jpg')).toBeInTheDocument();
+    });
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('las tarjetas en manage no invocan onSelect', async () => {
+    const onSelect = vi.fn();
+    render(<MediaLibrary variant="manage" onSelect={onSelect} onDelete={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('portada.jpg')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText('portada.jpg'));
+
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('eliminar con confirmación invoca onDelete con el medio', async () => {
+    const onDelete = vi.fn().mockResolvedValue(undefined);
+    render(<MediaLibrary variant="manage" onDelete={onDelete} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('portada.jpg')).toBeInTheDocument();
+    });
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /eliminar portada\.jpg/i }),
+    );
+
+    // Confirmación antes de eliminar
+    expect(onDelete).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /confirmar/i }));
+
+    await waitFor(() => {
+      expect(onDelete).toHaveBeenCalledWith(imageMedia);
+    });
+  });
+
+  it('muestra el placeholder de edición deshabilitado con badge Pronto', async () => {
+    renderManage();
+
+    await waitFor(() => {
+      expect(screen.getByText('portada.jpg')).toBeInTheDocument();
+    });
+
+    const editButton = screen.getByRole('button', { name: /editar portada\.jpg/i });
+    expect(editButton).toBeDisabled();
+    expect(screen.getAllByText('Pronto').length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('bloquea la eliminación mientras hay una en curso y muestra estado de carga', async () => {
+    const onDelete = vi.fn(() => new Promise<void>(() => {}));
+    render(<MediaLibrary variant="manage" onDelete={onDelete} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('portada.jpg')).toBeInTheDocument();
+    });
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /eliminar portada\.jpg/i }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: /confirmar eliminación/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Eliminando...')).toBeInTheDocument();
+    });
+
+    // Otra eliminación no puede iniciarse mientras la primera está en curso
+    fireEvent.click(
+      screen.getByRole('button', { name: /eliminar guia-seo\.pdf/i }),
+    );
+    expect(screen.queryByText('¿Eliminar este archivo?')).not.toBeInTheDocument();
+  });
+
+  it('muestra el error devuelto por el contenedor cuando onDelete rechaza', async () => {
+    const onDelete = vi.fn().mockRejectedValue(new Error('Error al eliminar el medio'));
+    render(<MediaLibrary variant="manage" onDelete={onDelete} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('portada.jpg')).toBeInTheDocument();
+    });
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /eliminar portada\.jpg/i }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: /confirmar eliminación/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Error al eliminar el medio',
+      );
+    });
+    // El medio sigue en el listado tras el error
+    expect(screen.getByText('portada.jpg')).toBeInTheDocument();
+  });
+
+  it('refresca el listado tras una eliminación confirmada (DELETE 200)', async () => {
+    const onDelete = vi.fn().mockResolvedValue(undefined);
+    render(<MediaLibrary variant="manage" onDelete={onDelete} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('portada.jpg')).toBeInTheDocument();
+    });
+
+    const initialFetchCount = mocks.get.mock.calls.length;
+    fireEvent.click(
+      screen.getByRole('button', { name: /eliminar portada\.jpg/i }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: /confirmar eliminación/i }));
+
+    await waitFor(() => {
+      expect(mocks.get.mock.calls.length).toBeGreaterThan(initialFetchCount);
+    });
+    expect(onDelete).toHaveBeenCalledWith(imageMedia);
+  });
+});
+
 function expectClassGridShell(): void {
   const grid = screen.getByTestId('media-grid');
   const actual = (grid.getAttribute('class') ?? '')
