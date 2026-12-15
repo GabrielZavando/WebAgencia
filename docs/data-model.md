@@ -25,6 +25,8 @@
 
 **Colección:** `users`
 
+**Keying canónico:** el doc ID es el **Firebase Auth UID** (`users/{uid}`), no un auto-ID. Toda escritura de perfil (seed `scripts/create-admin-user.ts`, provisión en `POST /auth/login`) es idempotente vía `.set()`/`.update()` sobre ese doc. El campo `email` permanece indexado para queries existentes (`existsByEmail`, migración de perfiles legacy). Los perfiles legacy con doc ID auto-generado se normalizan a `users/{uid}` en el primer login y en la re-ejecución del seed.
+
 ---
 
 ### Role
@@ -303,6 +305,8 @@ Respuesta real de `POST /api/v1/auth/login` (la API no emite token; verifica el 
 **Reglas cliente:**
 - La sesión la gestiona el client SDK de Firebase Auth (no hay token ni expiración en la respuesta)
 - Cada petición autenticada incluye el ID token vigente en el header `Authorization: Bearer` (vía `user.getIdToken()`)
+- `data.user.id` es el **Firebase Auth UID** real (el perfil vive keyeado en `users/{uid}`); `GET /api/v1/auth/me` retorna ese mismo id
+- El rol de cada request lo resuelve la API en este orden: custom claim `role` del ID token → perfil Firestore `users/{uid}.role` → `'user'` (deny-by-default)
 - Frontend NO guarda el token en localStorage para evitar XSS
 - Refresh token fuera de alcance (el client SDK renueva el ID token automáticamente)
 

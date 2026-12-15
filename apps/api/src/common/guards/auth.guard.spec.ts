@@ -1,13 +1,30 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
+import {
+  ExecutionContext,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { AuthGuard } from './auth.guard';
 import { FirebaseService } from '../../firebase/firebase.service';
 
 describe('AuthGuard', () => {
   let guard: AuthGuard;
 
+  const usersDocGet = jest.fn();
+  const usersWhereFn = jest.fn().mockReturnThis();
+  const usersDocFn = jest.fn().mockReturnValue({ get: usersDocGet });
+  const firestoreMock = {
+    collection: jest.fn().mockReturnValue({
+      doc: usersDocFn,
+      where: usersWhereFn,
+      limit: jest.fn().mockReturnThis(),
+      get: jest.fn().mockResolvedValue({ empty: true, docs: [] }),
+    }),
+  };
+
   const mockFirebaseService = {
     verifyIdToken: jest.fn(),
+    getFirestore: jest.fn().mockReturnValue(firestoreMock),
   };
 
   beforeEach(async () => {
@@ -26,6 +43,7 @@ describe('AuthGuard', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+    jest.restoreAllMocks();
   });
 
   const createMockContext = (authHeader?: string): ExecutionContext => {
@@ -192,6 +210,149 @@ describe('AuthGuard', () => {
         email: 'admin@example.com',
         role: 'admin',
       });
+    });
+  });
+
+  describe('role resolution', () => {
+    it('should read role from Firestore users/{uid} when claim is absent', async () => {
+      const context = createMockContext('Bearer valid-token');
+      const request = context
+        .switchToHttp()
+        .getRequest<Record<string, unknown>>();
+      mockFirebaseService.verifyIdToken.mockResolvedValue({
+        uid: 'uid-123',
+        email: 'admin@example.com',
+      });
+      usersDocGet.mockResolvedValue({
+        exists: true,
+        id: 'uid-123',
+        data: () => ({ email: 'admin@example.com', role: 'admin' }),
+      });
+
+      await guard.canActivate(context);
+
+      expect(request.user).toMatchObject({ role: 'admin' });
+    });
+
+    it('should query the profile by doc ID uid, never by email query', async () => {
+      const context = createMockContext('Bearer valid-token');
+      mockFirebaseService.verifyIdToken.mockResolvedValue({
+        uid: 'uid-123',
+        email: 'admin@example.com',
+      });
+      usersDocGet.mockResolvedValue({
+        exists: true,
+        id: 'uid-123',
+        data: () => ({ role: 'admin' }),
+      });
+
+      await guard.canActivate(context);
+
+      expect(mockFirebaseService.getFirestore).toHaveBeenCalledTimes(1);
+      expect(firestoreMock.collection).toHaveBeenCalledWith('users');
+      expect(usersDocFn).toHaveBeenCalledWith('uid-123');
+      expect(usersWhereFn).not.toHaveBeenCalled();
+    });
+
+    it('should treat an empty-string claim as absent and fall back to Firestore', async () => {
+      const context = createMockContext('Bearer valid-token');
+      const request = context
+        .switchToHttp()
+        .getRequest<Record<string, unknown>>();
+      mockFirebaseService.verifyIdToken.mockResolvedValue({
+        uid: 'uid-123',
+        email: 'admin@example.com',
+        role: '',
+      });
+      usersDocGet.mockResolvedValue({
+        exists: true,
+        id: 'uid-123',
+        data: () => ({ role: 'admin' }),
+      });
+
+      await guard.canActivate(context);
+
+      expect(request.user).toMatchObject({ role: 'admin' });
+    });
+
+    it('should treat a non-string claim as absent and fall back to Firestore', async () => {
+      const context = createMockContext('Bearer valid-token');
+      const request = context
+        .switchToHttp()
+        .getRequest<Record<string, unknown>>();
+      mockFirebaseService.verifyIdToken.mockResolvedValue({
+        uid: 'uid-123',
+        email: 'admin@example.com',
+        role: 42,
+      });
+      usersDocGet.mockResolvedValue({
+        exists: true,
+        id: 'uid-123',
+        data: () => ({ role: 'editor' }),
+      });
+
+      await guard.canActivate(context);
+
+      expect(request.user).toMatchObject({ role: 'editor' });
+    });
+
+    it('should not read Firestore when the claim is present', async () => {
+      const context = createMockContext('Bearer valid-token');
+      mockFirebaseService.verifyIdToken.mockResolvedValue({
+        uid: 'uid-123',
+        email: 'admin@example.com',
+        role: 'admin',
+      });
+      usersDocGet.mockResolvedValue({
+        exists: true,
+        id: 'uid-123',
+        data: () => ({ role: 'editor' }),
+      });
+
+      await guard.canActivate(context);
+
+      expect(mockFirebaseService.getFirestore).not.toHaveBeenCalled();
+    });
+
+    it('should default to "user" when the Firestore profile does not exist', async () => {
+      const context = createMockContext('Bearer valid-token');
+      const request = context
+        .switchToHttp()
+        .getRequest<Record<string, unknown>>();
+      mockFirebaseService.verifyIdToken.mockResolvedValue({
+        uid: 'uid-123',
+        email: 'nobody@example.com',
+      });
+      usersDocGet.mockResolvedValue({
+        exists: false,
+        id: 'uid-123',
+        data: () => undefined,
+      });
+
+      await guard.canActivate(context);
+
+      expect(request.user).toMatchObject({ role: 'user' });
+    });
+
+    it('should log a warning with the uid and deny-by-default when Firestore read fails', async () => {
+      const warnSpy = jest
+        .spyOn(Logger.prototype, 'warn')
+        .mockImplementation(() => undefined);
+      const context = createMockContext('Bearer valid-token');
+      const request = context
+        .switchToHttp()
+        .getRequest<Record<string, unknown>>();
+      mockFirebaseService.verifyIdToken.mockResolvedValue({
+        uid: 'uid-123',
+        email: 'admin@example.com',
+      });
+      usersDocGet.mockRejectedValue(new Error('Firestore unavailable'));
+
+      await guard.canActivate(context);
+
+      expect(request.user).toMatchObject({ role: 'user' });
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      expect(String(warnSpy.mock.calls[0][0])).toContain('uid-123');
     });
   });
 });

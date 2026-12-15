@@ -57,7 +57,9 @@ interface DeleteMediaResponse {
   meta: { message: string };
 }
 
-@Controller('api/v1/media')
+// Route declares only the resource: the global prefix (main.ts) composes
+// /api/v1/media. Declaring the prefix here too produced /api/v1/api/v1/media.
+@Controller('media')
 @UseGuards(AuthGuard, RolesGuard)
 @SetRoles('admin', 'editor')
 @ApiBearerAuth()

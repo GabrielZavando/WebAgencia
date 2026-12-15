@@ -45,35 +45,47 @@ function isEmailAlreadyExists(error: unknown): boolean {
 }
 
 /**
- * Ensures the Firestore `users` profile carries the `admin` role. Without it the
- * API provisions the profile as `editor` on first login and the admin panel
- * rejects the session because `user.role !== 'admin'`.
+ * Ensures the Firestore `users` profile carries the `admin` role, keyed
+ * canonically as users/{uid} (doc ID = Firebase Auth uid) so guard role
+ * fallback and /auth/me resolve the same document. Legacy profiles with
+ * auto-generated doc IDs are normalized and their legacy doc removed.
  */
-async function ensureAdminProfile(user: UserRecord, email: string): Promise<string> {
+async function ensureAdminProfile(user: UserRecord, email: string): Promise<void> {
   const firestore = getFirestore();
   const usersRef = firestore.collection('users');
   const timestamp = new Date().toISOString();
+  const profileRef = usersRef.doc(user.uid);
+
+  const uidSnapshot = await profileRef.get();
+
+  if (uidSnapshot.exists) {
+    await profileRef.update({ role: 'admin', is_active: true, updated_at: timestamp });
+    return;
+  }
 
   const existing = await usersRef.where('email', '==', email).limit(1).get();
 
-  if (existing.empty) {
-    const created = await usersRef.add({
-      email,
-      full_name: user.displayName ?? '',
+  if (!existing.empty) {
+    const legacyDoc = existing.docs[0];
+    await profileRef.set({
+      ...legacyDoc.data(),
       role: 'admin',
-      avatar_url: null,
       is_active: true,
-      created_at: timestamp,
       updated_at: timestamp,
     });
-
-    return created.id;
+    await legacyDoc.ref.delete();
+    return;
   }
 
-  const profile = existing.docs[0];
-  await profile.ref.update({ role: 'admin', is_active: true, updated_at: timestamp });
-
-  return profile.id;
+  await profileRef.set({
+    email,
+    full_name: user.displayName ?? '',
+    role: 'admin',
+    avatar_url: null,
+    is_active: true,
+    created_at: timestamp,
+    updated_at: timestamp,
+  });
 }
 
 export async function createAdminUser(input: CreateAdminUserInput): Promise<string> {
@@ -95,10 +107,10 @@ export async function createAdminUser(input: CreateAdminUserInput): Promise<stri
     await auth.updateUser(userRecord.uid, { password: input.password });
   }
 
-  const profileId = await ensureAdminProfile(userRecord, input.email);
+  await ensureAdminProfile(userRecord, input.email);
 
   console.log(`Admin user created: ${userRecord.uid} (${userRecord.email})`);
-  console.log(`Admin profile role: admin (users/${profileId})`);
+  console.log(`Admin profile role: admin (users/${userRecord.uid})`);
 
   return userRecord.uid;
 }

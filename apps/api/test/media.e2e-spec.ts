@@ -145,6 +145,11 @@ describe('Media endpoints (e2e)', () => {
       .compile();
 
     app = moduleFixture.createNestApplication();
+    // Bootstrap parity with production: apply the global prefix exactly like
+    // main.ts so requests exercise the composed route (/api/v1/media), not
+    // the literal decorator path. Mounting without the prefix is what let
+    // the duplicated-route bug ship with green tests.
+    app.setGlobalPrefix('api/v1');
     await app.init();
   });
 
