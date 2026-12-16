@@ -8,6 +8,7 @@ import { UsersRepository, PaginationResult } from './users.repository';
 import { User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { UpdateProfileDto } from '../auth/dto/update-profile.dto';
 
 @Injectable()
 export class UsersService {
@@ -67,6 +68,23 @@ export class UsersService {
     }
 
     return this.usersRepository.update(id, updateUserDto);
+  }
+
+  async updateProfile(
+    id: string,
+    updateProfileDto: UpdateProfileDto,
+  ): Promise<User> {
+    const user = await this.usersRepository.findById(id);
+
+    if (!user) {
+      throw new NotFoundException({
+        error: 'Not Found',
+        message: 'Usuario no encontrado',
+        statusCode: 404,
+      });
+    }
+
+    return this.usersRepository.updateProfile(id, updateProfileDto);
   }
 
   async delete(id: string): Promise<void> {

@@ -3,6 +3,7 @@ import { UsersService } from './users.service';
 import { UsersRepository } from './users.repository';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { CreateUserDto, UserRole } from './dto/create-user.dto';
+import { UpdateProfileDto } from '../auth/dto/update-profile.dto';
 
 describe('UsersService', () => {
   let service: UsersService;
@@ -30,6 +31,7 @@ describe('UsersService', () => {
             findById: jest.fn(),
             create: jest.fn(),
             update: jest.fn(),
+            updateProfile: jest.fn(),
             delete: jest.fn(),
             existsByEmail: jest.fn(),
           },
@@ -162,6 +164,46 @@ describe('UsersService', () => {
       await expect(service.update('non-existent', {})).rejects.toThrow(
         NotFoundException,
       );
+    });
+  });
+
+  describe('updateProfile', () => {
+    const updateProfileDto: UpdateProfileDto = {
+      full_name: 'Ana María Pérez',
+      avatar_url: 'https://storage.googleapis.com/bucket/media/abc.png',
+    };
+
+    it('should update the own profile successfully', async () => {
+      const updatedUser = { ...mockUser, ...updateProfileDto };
+
+      jest.spyOn(repository, 'findById').mockResolvedValue(mockUser);
+      jest.spyOn(repository, 'updateProfile').mockResolvedValue(updatedUser);
+
+      const result = await service.updateProfile('user-123', updateProfileDto);
+
+      expect(result).toEqual(updatedUser);
+      expect(repository.updateProfile).toHaveBeenCalledWith(
+        'user-123',
+        updateProfileDto,
+      );
+    });
+
+    it('should not use the admin update path', async () => {
+      jest.spyOn(repository, 'findById').mockResolvedValue(mockUser);
+      jest.spyOn(repository, 'updateProfile').mockResolvedValue(mockUser);
+
+      await service.updateProfile('user-123', updateProfileDto);
+
+      expect(repository.update).not.toHaveBeenCalled();
+    });
+
+    it('should throw NotFoundException when the profile does not exist', async () => {
+      jest.spyOn(repository, 'findById').mockResolvedValue(null);
+
+      await expect(
+        service.updateProfile('non-existent', updateProfileDto),
+      ).rejects.toThrow(NotFoundException);
+      expect(repository.updateProfile).not.toHaveBeenCalled();
     });
   });
 

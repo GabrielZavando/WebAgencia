@@ -72,6 +72,8 @@ export const sidebarClassNames = {
   linkActive: 'bg-primary/10 font-medium text-primary',
   linkInactive: 'text-text-secondary hover:bg-surface-secondary hover:text-text',
   linkDisabled: 'flex cursor-not-allowed items-center gap-3 rounded-md px-3 py-2 text-sm text-text-muted',
+  logoutButton:
+    'flex items-center gap-3 w-full px-3 py-2 text-sm rounded-md text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text',
   linkIcon: 'size-16',
   linkLabelSoon: 'ml-auto text-[10px] uppercase tracking-wide',
   footer: 'border-t border-border p-3',
@@ -96,6 +98,25 @@ export const articleFormClassNames = {
   coverPlaceholder:
     'flex h-24 w-40 items-center justify-center rounded-md border border-border bg-surface-secondary text-center text-xs text-text-muted',
   coverActions: 'flex flex-col gap-2',
+} as const satisfies Record<string, string>;
+
+export const profileFormClassNames = {
+  container: 'mx-auto max-w-2xl space-y-6',
+  heading: 'text-2xl font-semibold text-text',
+  fieldGroup: 'space-y-2',
+  mutedText: 'text-xs text-text-muted',
+  fieldError: 'text-xs text-destructive',
+  state: 'flex flex-col items-center justify-center gap-4 py-12',
+  destructiveAlert:
+    'p-4 rounded-lg border border-destructive bg-destructive/10 text-destructive',
+  successAlert:
+    'p-4 rounded-lg border border-border bg-surface-secondary text-sm text-text',
+  actions: 'flex justify-end gap-2',
+  readOnlyInput: 'bg-surface-secondary text-text-muted',
+  avatarRow: 'flex items-center gap-4',
+  avatarPreview: 'size-16 rounded-full border border-border object-cover',
+  avatarPlaceholder:
+    'flex size-16 items-center justify-center rounded-full border border-border bg-surface-secondary text-xs text-text-muted',
 } as const satisfies Record<string, string>;
 
 export const mediaLibraryClassNames = {

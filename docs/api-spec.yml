@@ -130,6 +130,7 @@ components:
           type: string
           format: uri
           nullable: true
+          description: URL pública del medio usado como avatar (colección `media`) o `null` si el usuario no tiene avatar
         is_active:
           type: boolean
         created_at:
@@ -297,6 +298,61 @@ paths:
                     $ref: "#/components/schemas/User"
         "401":
           description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+    patch:
+      summary: Actualizar el perfil del usuario autenticado
+      description: |
+        Actualiza únicamente el documento `users/{uid}` del usuario del token
+        (el uid nunca proviene del body ni de la ruta). Solo acepta `full_name`
+        y `avatar_url`; cualquier otro campo (`role`, `is_active`, `email`, etc.)
+        es rechazado con 400, de modo que ningún usuario puede elevar su propio rol.
+      tags:
+        - Autenticación
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                full_name:
+                  type: string
+                  minLength: 1
+                  description: Nombre completo (no vacío)
+                avatar_url:
+                  type: string
+                  format: uri
+                  nullable: true
+                  description: URL pública del medio usado como avatar; `null` para remover el avatar actual
+      responses:
+        "200":
+          description: Perfil actualizado exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/User"
+        "400":
+          description: Datos inválidos, body sin campos permitidos o campos no permitidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Usuario no encontrado
           content:
             application/json:
               schema:

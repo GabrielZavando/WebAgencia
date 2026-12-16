@@ -21,6 +21,9 @@ import { mediaLibraryClassNames } from '@/styles/class-names';
 const MEDIA_PAGE_SIZE = 10;
 const IMAGE_MIME_PREFIX = 'image/';
 const PDF_MIME_TYPE = 'application/pdf';
+const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif';
+const ALL_ACCEPT = `${IMAGE_ACCEPT},${PDF_MIME_TYPE}`;
+const IMAGE_ONLY_UPLOAD_ERROR = 'Solo se permiten imágenes';
 const SESSION_EXPIRED_MESSAGE = 'Tu sesión ha expirado. Redirigiendo al login...';
 const DELETE_ERROR_MESSAGE = 'No se pudo eliminar el archivo';
 
@@ -30,10 +33,12 @@ type MediaLibraryVariant = 'selection' | 'manage';
 interface MediaLibraryProps {
   open?: boolean;
   onClose?: () => void;
-  mode?: 'cover' | 'pdf';
+  mode?: 'cover' | 'pdf' | 'avatar';
   onSelect?: (media: Media) => void;
   variant?: MediaLibraryVariant;
   onDelete?: (media: Media) => Promise<void>;
+  /** Restringe el listado, la selección y la subida a medios de tipo imagen. */
+  imageOnly?: boolean;
 }
 
 interface MediaListResponse {
@@ -64,6 +69,7 @@ const FILTER_TABS: FilterTab[] = [
 const MODE_HINTS: Record<Exclude<MediaLibraryProps['mode'], undefined>, string> = {
   cover: 'Selecciona una imagen para usarla como portada del artículo.',
   pdf: 'Selecciona un PDF para insertarlo como enlace en el contenido.',
+  avatar: 'Selecciona una imagen para usarla como avatar.',
 };
 
 const MANAGE_HINT = 'Gestiona el catálogo de imágenes y PDFs del sitio.';
@@ -92,6 +98,7 @@ export function MediaLibrary({
   onSelect,
   variant = 'selection',
   onDelete,
+  imageOnly = false,
 }: MediaLibraryProps) {
   const isManage = variant === 'manage';
   const isModal = !isManage;
@@ -237,9 +244,13 @@ export function MediaLibrary({
       if (!file || uploading) {
         return;
       }
+      if (imageOnly && !file.type.startsWith(IMAGE_MIME_PREFIX)) {
+        setUploadError(IMAGE_ONLY_UPLOAD_ERROR);
+        return;
+      }
       void uploadFile(file);
     },
-    [uploading, uploadFile],
+    [uploading, uploadFile, imageOnly],
   );
 
   useEffect(() => {
@@ -277,7 +288,11 @@ export function MediaLibrary({
     return null;
   }
 
-  const activeTab = FILTER_TABS.find((tab) => tab.id === filter) ?? FILTER_TABS[0];
+  // En modo restringido a imágenes el filtro queda fijo: no hay forma de
+  // volver a un listado con medios que no son seleccionables.
+  const activeFilter: MediaFilterId = imageOnly ? 'image' : filter;
+  const activeTab =
+    FILTER_TABS.find((tab) => tab.id === activeFilter) ?? FILTER_TABS[0];
   const visibleMedia = media.filter(activeTab.matches);
   const hasMore = media.length < total;
 
@@ -319,7 +334,7 @@ export function MediaLibrary({
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"
+        accept={imageOnly ? IMAGE_ACCEPT : ALL_ACCEPT}
         className="hidden"
         onChange={handleFileChange}
       />
@@ -336,7 +351,7 @@ export function MediaLibrary({
         </p>
       )}
 
-      {media.length > 0 && !loading && !error && (
+      {!imageOnly && media.length > 0 && !loading && !error && (
         <div className={mediaLibraryClassNames.filterBar}>
           {FILTER_TABS.map((tab) => (
             <button

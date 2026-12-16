@@ -18,7 +18,7 @@
 | email | string | Email del usuario |
 | full_name | string | Nombre completo |
 | role | string | Rol del usuario: `admin` \| `editor` |
-| avatar_url | string (nullable) | URL de avatar (opcional) |
+| avatar_url | string (nullable) | URL pública del medio usado como avatar (colección `media`) o `null` si el usuario no tiene avatar |
 | is_active | boolean | Si el usuario está activo |
 | created_at | Timestamp | Fecha de creación |
 | updated_at | Timestamp | Última modificación |
@@ -26,6 +26,11 @@
 **Colección:** `users`
 
 **Keying canónico:** el doc ID es el **Firebase Auth UID** (`users/{uid}`), no un auto-ID. Toda escritura de perfil (seed `scripts/create-admin-user.ts`, provisión en `POST /auth/login`) es idempotente vía `.set()`/`.update()` sobre ese doc. El campo `email` permanece indexado para queries existentes (`existsByEmail`, migración de perfiles legacy). Los perfiles legacy con doc ID auto-generado se normalizan a `users/{uid}` en el primer login y en la re-ejecución del seed.
+
+**Reglas de negocio:**
+- `avatar_url` almacena la URL pública de un documento `media` (relación débil, sin foreign key: si el medio se elimina, la URL queda colgante y la vista previa del perfil debe degradar a placeholder)
+- El perfil propio se actualiza vía `PATCH /api/v1/auth/me`, que solo acepta `full_name` y `avatar_url`; `role`, `is_active` y `email` solo se modifican por un admin vía `PATCH /api/v1/users/{id}`
+- `avatar_url: null` en el body del `PATCH /api/v1/auth/me` remueve el avatar actual; omitir el campo lo deja intacto
 
 ---
 

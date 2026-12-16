@@ -12,6 +12,7 @@ const SIDEBAR_LINKS = [
   { href: '/admin', label: 'Panel' },
   { href: '/admin/articles', label: 'Artículos' },
   { href: '/admin/categories', label: 'Categorías' },
+  { href: '/admin/profile', label: 'Perfil' },
 ] as const;
 
 const SIDEBAR_CLASSES = [
@@ -58,6 +59,21 @@ const INACTIVE_LINK_CLASSES = [
   'hover:text-text',
 ];
 
+const LOGOUT_BUTTON_CLASSES = [
+  'flex',
+  'items-center',
+  'gap-3',
+  'w-full',
+  'px-3',
+  'py-2',
+  'text-sm',
+  'rounded-md',
+  'text-text-secondary',
+  'transition-colors',
+  'hover:bg-surface-secondary',
+  'hover:text-text',
+];
+
 async function renderSidebar(pathname: string): Promise<string> {
   const container = await experimental_AstroContainer.create();
   container.addServerRenderer({
@@ -72,7 +88,7 @@ async function renderSidebar(pathname: string): Promise<string> {
 
 function findOpeningTag(
   html: string,
-  tagName: 'aside' | 'nav' | 'a',
+  tagName: 'aside' | 'nav' | 'a' | 'button',
   attribute: string,
   value: string,
 ): string {
@@ -163,5 +179,40 @@ describe('Sidebar characterization (Astro Container API)', () => {
 
     expect(activeLink).toContain('aria-current="page"');
     expectClasses(activeLink, ACTIVE_LINK_CLASSES);
+  });
+
+  it('renders an enabled "Perfil" link pointing to /admin/profile', async () => {
+    const html = await renderSidebar('/admin');
+
+    const profileLink = findOpeningTag(html, 'a', 'href', '/admin/profile');
+    expect(profileLink).toContain('href="/admin/profile"');
+    expect(html).toContain('Perfil');
+  });
+
+  it('marks /admin/profile as active for the profile route', async () => {
+    const html = await renderSidebar('/admin/profile');
+    const activeLink = findOpeningTag(html, 'a', 'href', '/admin/profile');
+    const inactiveLink = findOpeningTag(html, 'a', 'href', '/admin/media');
+
+    expect(activeLink).toContain('aria-current="page"');
+    expect(inactiveLink).not.toContain('aria-current');
+    expectClasses(activeLink, ACTIVE_LINK_CLASSES);
+    expectClasses(inactiveLink, INACTIVE_LINK_CLASSES);
+  });
+
+  it('renders the "Cerrar sesión" control inside the navigation', async () => {
+    const html = await renderSidebar('/admin');
+    const navigation = findOpeningTag(
+      html,
+      'nav',
+      'aria-label',
+      'Secciones del CMS',
+    );
+    const logoutButton = findOpeningTag(html, 'button', 'type', 'button');
+
+    expect(navigation).toBeDefined();
+    expect(logoutButton).toContain('type="button"');
+    expect(html).toContain('Cerrar sesión');
+    expectClasses(logoutButton, LOGOUT_BUTTON_CLASSES);
   });
 });

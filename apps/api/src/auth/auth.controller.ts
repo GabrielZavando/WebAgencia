@@ -2,6 +2,7 @@ import {
   Controller,
   Post,
   Get,
+  Patch,
   Body,
   UseGuards,
   HttpCode,
@@ -18,6 +19,7 @@ import {
 import { Response } from 'express';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { AuthGuard } from '../common/guards/auth.guard';
 import {
   CurrentUser,
@@ -127,6 +129,79 @@ export class AuthController {
   ): Promise<{ data: User }> {
     const fullUser = await this.usersService.findById(user.userId);
     return { data: fullUser };
+  }
+
+  @Patch('me')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Actualizar el perfil del usuario autenticado' })
+  @ApiBearerAuth()
+  @ApiBody({
+    description:
+      'Campos editables del perfil propio. Solo se aceptan full_name y avatar_url; cualquier otro campo es rechazado.',
+    type: UpdateProfileDto,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Perfil actualizado exitosamente',
+    schema: {
+      example: {
+        data: {
+          id: 'user123',
+          email: 'usuario@ejemplo.com',
+          full_name: 'Juan Pérez',
+          role: 'editor',
+          avatar_url:
+            'https://storage.googleapis.com/bucket/media/media-1-avatar.png',
+          is_active: true,
+          created_at: '2026-07-02T00:00:00.000Z',
+          updated_at: '2026-07-03T00:00:00.000Z',
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Datos inválidos o campos no permitidos',
+    schema: {
+      example: {
+        error: 'Bad Request',
+        message: ['property role should not exist'],
+        statusCode: 400,
+      },
+    },
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'No autenticado',
+    schema: {
+      example: {
+        error: 'Unauthorized',
+        message: 'Token de acceso requerido',
+        statusCode: 401,
+      },
+    },
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Usuario no encontrado',
+    schema: {
+      example: {
+        error: 'Not Found',
+        message: 'Usuario no encontrado',
+        statusCode: 404,
+      },
+    },
+  })
+  async updateProfile(
+    @CurrentUser() user: CurrentUserData,
+    @Body() updateProfileDto: UpdateProfileDto,
+  ): Promise<{ data: User }> {
+    // The uid always comes from the verified token, never from the body.
+    const updatedUser = await this.usersService.updateProfile(
+      user.userId,
+      updateProfileDto,
+    );
+    return { data: updatedUser };
   }
 
   @Post('logout')
