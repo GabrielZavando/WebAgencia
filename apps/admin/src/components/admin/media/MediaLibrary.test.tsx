@@ -775,3 +775,196 @@ function expectErrorStateClasses(): void {
     .sort();
   expect(actual).toEqual([...new Set(ERROR_STATE_CLASSES)].sort());
 }
+
+describe('MediaLibrary (selección restringida a imágenes — imageOnly)', () => {
+  let mockHref = '';
+  const originalLocation = window.location;
+
+  const renderImageOnly = (onSelect: (media: unknown) => void = noop) =>
+    render(
+      <MediaLibrary
+        open={true}
+        onClose={noop}
+        mode="cover"
+        onSelect={onSelect as never}
+        imageOnly
+      />,
+    );
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockHref = '';
+    Object.defineProperty(window, 'location', {
+      writable: true,
+      configurable: true,
+      value: {
+        get href() {
+          return mockHref;
+        },
+        set href(val: string) {
+          mockHref = val;
+        },
+      },
+    });
+    mocks.getAuthHeaders.mockResolvedValue({
+      Authorization: 'Bearer test-token',
+    });
+    mocks.get.mockResolvedValue({
+      data: [imageMedia, pdfMedia],
+      meta: { pagination: { page: 1, limit: 10, total: 2 } },
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    Object.defineProperty(window, 'location', {
+      writable: true,
+      configurable: true,
+      value: originalLocation,
+    });
+  });
+
+  it('aplica el filtro de imágenes al abrir, sin interacción del usuario', async () => {
+    renderImageOnly();
+
+    await waitFor(() => {
+      expect(screen.getByText('portada.jpg')).toBeInTheDocument();
+    });
+    expect(screen.queryByText('guia-seo.pdf')).not.toBeInTheDocument();
+  });
+
+  it('no ofrece los filtros de tipo cuando está restringida a imágenes', async () => {
+    renderImageOnly();
+
+    await screen.findByText('portada.jpg');
+
+    expect(
+      screen.queryByRole('button', { name: 'Todos' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'PDFs' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('no permite seleccionar medios que no son imágenes', async () => {
+    const onSelect = vi.fn();
+    renderImageOnly(onSelect);
+
+    await screen.findByText('portada.jpg');
+
+    expect(
+      screen.queryByRole('button', { name: /seleccionar guia-seo\.pdf/i }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /seleccionar portada\.jpg/i }),
+    );
+    expect(onSelect).toHaveBeenCalledWith(imageMedia);
+  });
+
+  it('restringe el accept del input de subida a imágenes', async () => {
+    const { container } = renderImageOnly();
+
+    await screen.findByText('portada.jpg');
+
+    expect(getFileInput(container)).toHaveAttribute(
+      'accept',
+      'image/jpeg,image/png,image/webp,image/gif',
+    );
+  });
+
+  it('rechaza la subida de un archivo que no es imagen sin llamar a la API', async () => {
+    const { container } = renderImageOnly();
+
+    await screen.findByText('portada.jpg');
+
+    fireEvent.change(getFileInput(container), {
+      target: { files: [createUploadFile('guia.pdf', 'application/pdf')] },
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        /solo se permiten imágenes/i,
+      );
+    });
+    expect(mocks.post).not.toHaveBeenCalled();
+  });
+
+  it('sube una imagen con POST /api/v1/media y Authorization Bearer', async () => {
+    mocks.get
+      .mockResolvedValueOnce({
+        data: [imageMedia, pdfMedia],
+        meta: { pagination: { page: 1, limit: 10, total: 2 } },
+      })
+      .mockResolvedValueOnce({
+        data: [secondImageMedia],
+        meta: { pagination: { page: 1, limit: 10, total: 1 } },
+      });
+    mocks.post.mockResolvedValueOnce({
+      data: secondImageMedia,
+      meta: { message: 'Archivo subido exitosamente' },
+    });
+
+    const { container } = renderImageOnly();
+
+    await screen.findByText('portada.jpg');
+
+    fireEvent.change(getFileInput(container), {
+      target: { files: [createUploadFile()] },
+    });
+
+    await waitFor(() => {
+      expect(mocks.post).toHaveBeenCalledTimes(1);
+    });
+
+    const [, body, options] = mocks.post.mock.calls[0];
+    expect(body).toBeInstanceOf(FormData);
+    expect(options).toEqual(
+      expect.objectContaining({
+        headers: { Authorization: 'Bearer test-token' },
+      }),
+    );
+
+    // Tras la subida, la imagen queda disponible para seleccionarse
+    await waitFor(() => {
+      expect(screen.getByText('detalle.png')).toBeInTheDocument();
+    });
+  });
+
+  it('redirige al login cuando el listado responde 401', async () => {
+    const { ApiError } = await import('@/lib/api-client');
+    mocks.get.mockRejectedValue(
+      new ApiError('server', 'Token de Firebase inválido o ausente', 401),
+    );
+
+    renderImageOnly();
+
+    await waitFor(() => {
+      expect(mockHref).toBe('/login');
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent(/sesión/i);
+  });
+
+  it('no altera el modo modal existente cuando imageOnly no se usa', async () => {
+    const onSelect = vi.fn();
+    render(
+      <MediaLibrary
+        open={true}
+        onClose={noop}
+        mode="cover"
+        onSelect={onSelect}
+      />,
+    );
+
+    await screen.findByText('portada.jpg');
+
+    expect(screen.getByRole('button', { name: 'Todos' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'PDFs' })).toBeInTheDocument();
+    expect(screen.getByText('guia-seo.pdf')).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /seleccionar guia-seo\.pdf/i }),
+    );
+    expect(onSelect).toHaveBeenCalledWith(pdfMedia);
+  });
+});

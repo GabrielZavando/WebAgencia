@@ -20,7 +20,10 @@ interface ClassMetrics {
 const MAX_TOKENS_PER_LITERAL = 8;
 const MAX_TOTAL_TOKENS = 220;
 const MAX_TOTAL_CHARACTERS = 2306;
-const MAX_TOTAL_LINES = 1290;
+// 1290 -> 1293: Sidebar.astro suma 3 líneas de markup semántico (enlace
+// "Perfil" + isla de cierre de sesión). No se agregan literales de clases
+// inline, por lo que los presupuestos de tokens y caracteres no cambian.
+const MAX_TOTAL_LINES = 1293;
 
 const COMPONENTS: readonly ComponentThreshold[] = [
   {

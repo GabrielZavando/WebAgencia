@@ -4,6 +4,7 @@ import { FirebaseService } from '../firebase/firebase.service';
 import { User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { UpdateProfileDto } from '../auth/dto/update-profile.dto';
 
 export interface PaginationResult<T> {
   data: T[];
@@ -106,6 +107,36 @@ export class UsersRepository {
     }
     if (updateUserDto.is_active !== undefined) {
       updateData.is_active = updateUserDto.is_active;
+    }
+
+    await userRef.update(updateData);
+
+    const updatedDoc = await userRef.get();
+
+    return {
+      id: updatedDoc.id,
+      ...updatedDoc.data(),
+    } as User;
+  }
+
+  async updateProfile(
+    id: string,
+    updateProfileDto: UpdateProfileDto,
+  ): Promise<User> {
+    const firestore = this.firebaseService.getFirestore();
+    const userRef = firestore.collection(this.collectionName).doc(id);
+
+    const updateData: Partial<User> = {
+      updated_at: new Date().toISOString(),
+    };
+
+    // `undefined` means "do not touch the field"; an explicit `null` removes
+    // the avatar, so both values must stay distinguishable.
+    if (updateProfileDto.full_name !== undefined) {
+      updateData.full_name = updateProfileDto.full_name;
+    }
+    if (updateProfileDto.avatar_url !== undefined) {
+      updateData.avatar_url = updateProfileDto.avatar_url;
     }
 
     await userRef.update(updateData);

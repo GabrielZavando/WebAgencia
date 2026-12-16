@@ -57,6 +57,21 @@ export interface Category {
 }
 
 /**
+ * Entidad User - modelo de datos compartido.
+ * Corresponde a la colección `users` en Firestore, keyeada por Firebase Auth UID.
+ */
+export interface User {
+  id: string;
+  email: string;
+  full_name: string;
+  role: 'admin' | 'editor';
+  avatar_url: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+/**
  * Entidad Media - modelo de datos compartido.
  * Corresponde a la colección `media` en Firestore (biblioteca de imágenes).
  */

@@ -1,0 +1,16 @@
+---
+/**
+ * Perfil propio (/admin/profile).
+ * Isla React que carga el perfil autenticado (GET /api/v1/auth/me) y permite
+ * editar full_name y avatar_url (PATCH /api/v1/auth/me).
+ */
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { ProfileForm } from '../../../components/admin/ProfileForm';
+---
+
+<AdminLayout
+  title="Perfil | WebAstro CMS"
+  description="Perfil del usuario autenticado del panel de administración"
+>
+  <ProfileForm client:only="react" />
+</AdminLayout>

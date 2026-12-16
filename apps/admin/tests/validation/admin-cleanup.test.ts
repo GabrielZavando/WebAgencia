@@ -17,6 +17,17 @@ describe('Admin panel presence (aplicación de administración)', () => {
     expect(existsSync(join(adminPagesDir, 'categories', 'index.astro'))).toBe(true);
   });
 
+  it('contiene la página de perfil con su isla React', () => {
+    const profilePagePath = join(adminPagesDir, 'profile', 'index.astro');
+    expect(existsSync(profilePagePath)).toBe(true);
+    expect(existsSync(join(adminComponentsDir, 'ProfileForm.tsx'))).toBe(true);
+
+    const profilePage = readFileSync(profilePagePath, 'utf-8');
+    expect(profilePage).toMatch(/AdminLayout/);
+    expect(profilePage).toMatch(/ProfileForm/);
+    expect(profilePage).toMatch(/client:(only|load)/);
+  });
+
   it('no contiene la página de prueba del editor (eliminada)', () => {
     expect(existsSync(join(adminPagesDir, 'blog', 'editor-test.astro'))).toBe(false);
     expect(existsSync(join(adminComponentsDir, 'EditorTest.tsx'))).toBe(false);
