@@ -103,6 +103,7 @@ export class ArticlesRepository {
   async create(
     createArticleDto: CreateArticleDto,
     authorId: string,
+    options?: { setPublishedAt?: boolean },
   ): Promise<Article> {
     const firestore = this.firebaseService.getFirestore();
     const articlesRef = firestore.collection(this.collectionName);
@@ -119,6 +120,9 @@ export class ArticlesRepository {
       author_id: authorId,
       created_at: now,
       updated_at: now,
+      // The service decides when a create is a publish event (design D3);
+      // the repository only honors the flag.
+      published_at: options?.setPublishedAt ? now : null,
     };
 
     const newDoc = await articlesRef.add(articleData);
@@ -132,12 +136,14 @@ export class ArticlesRepository {
   async update(
     id: string,
     updateArticleDto: UpdateArticleDto,
+    options?: { setPublishedAt?: boolean },
   ): Promise<Article> {
     const firestore = this.firebaseService.getFirestore();
     const articleRef = firestore.collection(this.collectionName).doc(id);
 
+    const now = new Date().toISOString();
     const updateData: Partial<Article> = {
-      updated_at: new Date().toISOString(),
+      updated_at: now,
     };
 
     if (updateArticleDto.title !== undefined) {
@@ -160,6 +166,12 @@ export class ArticlesRepository {
     }
     if (updateArticleDto.status !== undefined) {
       updateData.status = updateArticleDto.status;
+    }
+    // The service detects the draft->published transition (design D3);
+    // the repository only stamps when told to, leaving any previous
+    // published_at untouched otherwise.
+    if (options?.setPublishedAt) {
+      updateData.published_at = now;
     }
 
     await articleRef.update(updateData);

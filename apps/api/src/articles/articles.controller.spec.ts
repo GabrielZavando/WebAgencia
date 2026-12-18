@@ -28,6 +28,7 @@ const mockArticle = {
   author_id: 'author-123',
   created_at: '2024-01-01T00:00:00.000Z',
   updated_at: '2024-01-01T00:00:00.000Z',
+  published_at: '2024-01-01T00:00:00.000Z',
 };
 
 describe('ArticlesController', () => {
@@ -122,13 +123,110 @@ describe('ArticlesController', () => {
   });
 
   describe('findOne', () => {
-    it('returns an article by id or slug', async () => {
+    // Change fix-public-article-read-model (task 5.1/5.2): the controller
+    // translates the caller's role into the service read options; the
+    // service enforces the 404 (design D1/D2).
+    it('returns an article by id or slug to a non-privileged caller', async () => {
       jest.spyOn(service, 'findByIdOrSlug').mockResolvedValue(mockArticle);
 
-      const result = await controller.findOne('article-123');
+      const result = await controller.findOne('article-123', null);
 
-      expect(service.findByIdOrSlug).toHaveBeenCalledWith('article-123');
+      expect(service.findByIdOrSlug).toHaveBeenCalledWith('article-123', {
+        includeUnpublished: false,
+      });
       expect(result).toEqual({ data: mockArticle });
+    });
+
+    it('requests published-only reads for an anonymous caller', async () => {
+      jest.spyOn(service, 'findByIdOrSlug').mockResolvedValue(mockArticle);
+
+      await controller.findOne('article-123', null);
+
+      expect(service.findByIdOrSlug).toHaveBeenCalledWith('article-123', {
+        includeUnpublished: false,
+      });
+    });
+
+    it('propagates the 404 the service throws when an anonymous caller requests a draft', async () => {
+      jest
+        .spyOn(service, 'findByIdOrSlug')
+        .mockRejectedValue(new NotFoundException('Artículo no encontrado'));
+
+      await expect(
+        controller.findOne('article-draft-123', null),
+      ).rejects.toThrow(NotFoundException);
+
+      expect(service.findByIdOrSlug).toHaveBeenCalledWith('article-draft-123', {
+        includeUnpublished: false,
+      });
+    });
+
+    it('returns 404 for a missing article requested by an anonymous caller', async () => {
+      jest
+        .spyOn(service, 'findByIdOrSlug')
+        .mockRejectedValue(new NotFoundException('Artículo no encontrado'));
+
+      await expect(controller.findOne('no-existe', null)).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+
+    it('returns a draft article to an authenticated admin', async () => {
+      const draftArticle = {
+        ...mockArticle,
+        id: 'article-draft-123',
+        status: 'draft' as const,
+      };
+      jest.spyOn(service, 'findByIdOrSlug').mockResolvedValue(draftArticle);
+
+      const result = await controller.findOne('article-draft-123', {
+        userId: 'user-admin',
+        email: 'admin@example.com',
+        role: 'admin',
+      });
+
+      expect(service.findByIdOrSlug).toHaveBeenCalledWith('article-draft-123', {
+        includeUnpublished: true,
+      });
+      expect(result).toEqual({ data: draftArticle });
+    });
+
+    it('returns a draft article to an authenticated editor', async () => {
+      const draftArticle = {
+        ...mockArticle,
+        id: 'article-draft-123',
+        status: 'draft' as const,
+      };
+      jest.spyOn(service, 'findByIdOrSlug').mockResolvedValue(draftArticle);
+
+      const result = await controller.findOne('article-draft-123', {
+        userId: 'user-editor',
+        email: 'editor@example.com',
+        role: 'editor',
+      });
+
+      expect(service.findByIdOrSlug).toHaveBeenCalledWith('article-draft-123', {
+        includeUnpublished: true,
+      });
+      expect(result).toEqual({ data: draftArticle });
+    });
+
+    it('requests published-only reads and propagates 404 for a caller without the admin/editor role', async () => {
+      jest
+        .spyOn(service, 'findByIdOrSlug')
+        .mockRejectedValue(new NotFoundException('Artículo no encontrado'));
+
+      await expect(
+        controller.findOne('article-draft-123', {
+          userId: 'user-client',
+          email: 'client@example.com',
+          role: 'user',
+        }),
+      ).rejects.toThrow(NotFoundException);
+
+      expect(service.findByIdOrSlug).toHaveBeenCalledWith('article-draft-123', {
+        includeUnpublished: false,
+      });
     });
   });
 

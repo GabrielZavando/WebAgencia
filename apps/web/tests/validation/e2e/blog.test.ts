@@ -14,6 +14,12 @@ import { test, expect, type Page } from '@playwright/test';
 
 const ARTICLES_URL_PATTERN = '/api/v1/articles?limit=100';
 
+// Change fix-public-article-read-model: enriched read model values served
+// by the contract fixture (mirrors the API's derived cover_url and the
+// persisted published_at of the SEO article).
+const SEO_COVER_URL = 'https://storage.googleapis.com/bucket/media/media-1-portada.jpg';
+const SEO_PUBLISHED_AT = '2026-12-10T10:00:00.000Z';
+
 /** Collects blog contract requests performed by the page. */
 function trackContractRequests(page: Page): string[] {
   const urls: string[] = [];
@@ -41,6 +47,11 @@ test.describe('Blog - Validación del contract real (/api/v1/articles)', () => {
     await expect(cards.nth(1)).toContainText('Tecnología');
     // Byline constante del sitio
     await expect(cards.first().locator('.post-card__meta')).toContainText('Gabriel Zavando');
+
+    // Portada resuelta desde cover_url (art-seo); el artículo legacy sin
+    // cover_url renderiza sin imagen (fallback al banner por defecto).
+    await expect(cards.first().locator('.post-card__image img')).toHaveAttribute('src', SEO_COVER_URL);
+    await expect(cards.nth(1).locator('.post-card__image')).toHaveCount(0);
 
     // Contract enforcement: the list hits the real endpoint, never a ghost one.
     expect(contractRequests.some((url) => url.includes(ARTICLES_URL_PATTERN))).toBe(true);
@@ -118,6 +129,16 @@ test.describe('Blog - Validación del contract real (/api/v1/articles)', () => {
     // Metadata del detalle
     await expect(page.locator('.post-author')).toContainText('Gabriel Zavando');
     await expect(page.locator('.post-category')).toContainText('Marketing');
+
+    // Portada y fecha desde el read model enriquecido (cover_url +
+    // published_at); la fecha se formatea en el navegador con es-CL.
+    await expect(page.locator('#postBanner img')).toHaveAttribute('src', SEO_COVER_URL);
+    const expectedDate = new Date(SEO_PUBLISHED_AT).toLocaleDateString('es-CL', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+    await expect(page.locator('.post-date')).toHaveText(expectedDate);
 
     await expect(page).toHaveTitle(/Cómo optimizar tu sitio web para SEO/);
   });

@@ -79,6 +79,39 @@ export class MediaRepository {
     } as Media;
   }
 
+  /**
+   * Batched document lookup. Firestore's getAll accepts at most 10 document
+   * refs per call, so larger id sets are fetched in chunks. Missing documents
+   * are skipped rather than throwing, so callers can degrade gracefully
+   * (article cover resolution treats a missing media document as no cover).
+   */
+  async findByIds(ids: string[]): Promise<Media[]> {
+    if (ids.length === 0) {
+      return [];
+    }
+
+    const firestore = this.firebaseService.getFirestore();
+    const mediaRef = firestore.collection(this.collectionName);
+    const CHUNK_SIZE = 10;
+    const results: Media[] = [];
+
+    for (let i = 0; i < ids.length; i += CHUNK_SIZE) {
+      const refs = ids.slice(i, i + CHUNK_SIZE).map((id) => mediaRef.doc(id));
+      const snapshots = await firestore.getAll(...refs);
+
+      for (const snapshot of snapshots) {
+        if (snapshot.exists) {
+          results.push({
+            id: snapshot.id,
+            ...snapshot.data(),
+          } as Media);
+        }
+      }
+    }
+
+    return results;
+  }
+
   async create(id: string, mediaData: Omit<Media, 'id'>): Promise<Media> {
     const firestore = this.firebaseService.getFirestore();
     await firestore.collection(this.collectionName).doc(id).set(mediaData);

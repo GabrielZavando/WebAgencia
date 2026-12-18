@@ -93,6 +93,8 @@ export class ArticlesController {
               ],
             },
             cover_media_id: null,
+            published_at: '2026-07-02T00:00:00.000Z',
+            cover_url: null,
             category_id: 'cat123',
             tags: ['seo', 'web', 'performance'],
             status: 'published',
@@ -168,6 +170,8 @@ export class ArticlesController {
             ],
           },
           cover_media_id: null,
+          published_at: '2026-07-02T00:00:00.000Z',
+          cover_url: null,
           category_id: 'cat123',
           tags: ['seo', 'web'],
           status: 'published',
@@ -196,7 +200,11 @@ export class ArticlesController {
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Obtener artículo por ID o slug' })
+  @UseGuards(OptionalAuthGuard)
+  @ApiOperation({
+    summary:
+      'Obtener artículo por ID o slug (solo publicados; los borradores requieren Admin/Editor)',
+  })
   @ApiParam({
     name: 'id',
     description: 'ID del artículo o slug',
@@ -221,6 +229,8 @@ export class ArticlesController {
             ],
           },
           cover_media_id: null,
+          published_at: '2026-07-02T00:00:00.000Z',
+          cover_url: null,
           category_id: 'cat123',
           tags: ['seo', 'web', 'performance'],
           status: 'published',
@@ -233,7 +243,8 @@ export class ArticlesController {
   })
   @ApiResponse({
     status: 404,
-    description: 'Artículo no encontrado',
+    description:
+      'Artículo no encontrado o no publicado (llamadores sin rol Admin/Editor)',
     schema: {
       example: {
         error: 'Not Found',
@@ -242,8 +253,19 @@ export class ArticlesController {
       },
     },
   })
-  async findOne(@Param('id') id: string): Promise<{ data: Article }> {
-    const article = await this.articlesService.findByIdOrSlug(id);
+  async findOne(
+    @Param('id') id: string,
+    @CurrentUser() user: CurrentUserData | null,
+  ): Promise<{ data: Article }> {
+    // Role-to-flag translation (design D1): any caller without the
+    // admin/editor role reads published-only; the service turns drafts
+    // into a 404 so unprivileged callers cannot confirm they exist.
+    const includeUnpublished =
+      user?.role === 'admin' || user?.role === 'editor';
+
+    const article = await this.articlesService.findByIdOrSlug(id, {
+      includeUnpublished,
+    });
 
     return { data: article };
   }
@@ -273,6 +295,8 @@ export class ArticlesController {
             ],
           },
           cover_media_id: null,
+          published_at: null,
+          cover_url: null,
           category_id: 'cat123',
           tags: ['nuevo'],
           status: 'draft',
@@ -340,6 +364,8 @@ export class ArticlesController {
             ],
           },
           cover_media_id: null,
+          published_at: '2026-07-02T00:00:00.000Z',
+          cover_url: null,
           category_id: 'cat123',
           tags: ['actualizado', 'seo'],
           status: 'published',

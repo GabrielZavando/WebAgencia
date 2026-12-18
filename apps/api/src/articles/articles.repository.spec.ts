@@ -2,7 +2,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ArticlesRepository } from './articles.repository';
 import { FirebaseService } from '../firebase/firebase.service';
 import { Article } from './entities/article.entity';
-import { ArticleStatus } from './dto/create-article.dto';
+import { CreateArticleDto, ArticleStatus } from './dto/create-article.dto';
+import { UpdateArticleDto } from './dto/update-article.dto';
 import { TiptapJSON } from '../shared/types/tiptap';
 
 const mockContent: TiptapJSON = {
@@ -27,6 +28,7 @@ const mockArticle: Article = {
   author_id: 'author-123',
   created_at: '2024-01-01T00:00:00.000Z',
   updated_at: '2024-01-01T00:00:00.000Z',
+  published_at: '2024-01-01T00:00:00.000Z',
 };
 
 interface MockCollection {
@@ -227,6 +229,58 @@ describe('ArticlesRepository', () => {
       );
       expect(result.id).toBe('new-article-id');
     });
+
+    // Change fix-public-article-read-model (task 3.1, RED first): create
+    // honors the publish flag. Task 3.2 will add the options parameter to
+    // repository.create; until the production signature changes, the flag
+    // is passed through this local bridge type.
+    const createWithFlag = (
+      dto: CreateArticleDto,
+      authorId: string,
+      options: { setPublishedAt: boolean },
+    ): Promise<Article> => repository.create(dto, authorId, options);
+
+    it('stamps published_at when created as published with the flag set', async () => {
+      collection.add.mockResolvedValue({ id: 'new-article-id' });
+
+      const result = await createWithFlag(
+        {
+          title: mockArticle.title,
+          slug: mockArticle.slug,
+          content: mockContent,
+          category_id: mockArticle.category_id,
+          status: ArticleStatus.PUBLISHED,
+        },
+        mockArticle.author_id,
+        { setPublishedAt: true },
+      );
+
+      expect(collection.add).toHaveBeenCalledWith(
+        expect.objectContaining({ published_at: expect.any(String) }),
+      );
+      expect(result.published_at).toEqual(expect.any(String));
+    });
+
+    it('persists null published_at when created without the publish flag', async () => {
+      collection.add.mockResolvedValue({ id: 'new-article-id' });
+
+      const result = await createWithFlag(
+        {
+          title: mockArticle.title,
+          slug: mockArticle.slug,
+          content: mockContent,
+          category_id: mockArticle.category_id,
+          status: ArticleStatus.DRAFT,
+        },
+        mockArticle.author_id,
+        { setPublishedAt: false },
+      );
+
+      expect(collection.add).toHaveBeenCalledWith(
+        expect.objectContaining({ published_at: null }),
+      );
+      expect(result.published_at).toBeNull();
+    });
   });
 
   describe('update', () => {
@@ -251,6 +305,55 @@ describe('ArticlesRepository', () => {
         expect.objectContaining({ slug: expect.anything() }),
       );
       expect(result.title).toBe('Título actualizado');
+    });
+
+    // Change fix-public-article-read-model (task 3.1, RED first): update
+    // stamps published_at only on an explicit publish flag (the service
+    // computes the draft->published transition). Task 3.2 will add the
+    // options parameter to repository.update; the bridge type disappears
+    // with it.
+    const updateWithFlag = (
+      id: string,
+      dto: UpdateArticleDto,
+      options: { setPublishedAt: boolean },
+    ): Promise<Article> => repository.update(id, dto, options);
+
+    it('stamps published_at when the publish flag is set', async () => {
+      docRef.get.mockResolvedValue({
+        id: mockArticle.id,
+        data: () => ({
+          ...mockArticle,
+          status: 'draft' as const,
+          published_at: null,
+        }),
+      });
+
+      await updateWithFlag(
+        mockArticle.id,
+        { status: ArticleStatus.PUBLISHED },
+        { setPublishedAt: true },
+      );
+
+      expect(docRef.update).toHaveBeenCalledWith(
+        expect.objectContaining({ published_at: expect.any(String) }),
+      );
+    });
+
+    it('does not touch published_at when the publish flag is absent', async () => {
+      docRef.get.mockResolvedValue({
+        id: mockArticle.id,
+        data: () => mockArticle,
+      });
+
+      await updateWithFlag(
+        mockArticle.id,
+        { title: 'Otro título' },
+        { setPublishedAt: false },
+      );
+
+      expect(docRef.update).not.toHaveBeenCalledWith(
+        expect.objectContaining({ published_at: expect.anything() }),
+      );
     });
   });
 
