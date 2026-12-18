@@ -87,25 +87,40 @@ import bannerBlogImg from '../../assets/img/banner-blog.jpg';
     `;
   }
 
-  document.addEventListener('DOMContentLoaded', async () => {
+  const MIN_LOAD_DELAY_MS = 800;
+  const MIN_ERROR_DELAY_MS = 1200;
+
+  let listGeneration = 0;
+
+  function initBlogList(): void {
     const grid = document.getElementById('postsGrid');
     const status = document.getElementById('blogStatus');
     const noResults = document.getElementById('noResultsMsg');
     if (!grid || !status) return;
 
-    async function loadPosts() {
+    const generation = ++listGeneration;
+    const isCurrent = (): boolean =>
+      generation === listGeneration && grid.isConnected && status.isConnected;
+
+    async function loadPosts(): Promise<void> {
+      if (!isCurrent()) return;
+
       status.innerHTML = '';
-      grid.querySelectorAll('.skeleton-card').forEach(el => (el as HTMLElement).style.display = '');
+      grid.querySelectorAll('.skeleton-card').forEach(el => {
+        (el as HTMLElement).style.display = '';
+      });
 
       const startTime = Date.now();
 
       try {
         const posts = await fetchBlogPosts();
+        if (!isCurrent()) return;
 
-        const elapsed = Date.now() - startTime;
-        if (elapsed < 800) {
-          await new Promise(r => setTimeout(r, 800 - elapsed));
+        const elapsedAfterFetch = Date.now() - startTime;
+        if (elapsedAfterFetch < MIN_LOAD_DELAY_MS) {
+          await new Promise(resolve => setTimeout(resolve, MIN_LOAD_DELAY_MS - elapsedAfterFetch));
         }
+        if (!isCurrent()) return;
 
         grid.querySelectorAll('.skeleton-card').forEach(el => el.remove());
 
@@ -128,12 +143,13 @@ import bannerBlogImg from '../../assets/img/banner-blog.jpg';
           });
         }
 
-        if (noResults) noResults.style.display = 'none';
-      } catch (err: any) {
+        if (noResults && noResults.isConnected) noResults.style.display = 'none';
+      } catch {
         const elapsed = Date.now() - startTime;
-        if (elapsed < 1200) {
-          await new Promise(r => setTimeout(r, 1200 - elapsed));
+        if (elapsed < MIN_ERROR_DELAY_MS) {
+          await new Promise(resolve => setTimeout(resolve, MIN_ERROR_DELAY_MS - elapsed));
         }
+        if (!isCurrent()) return;
 
         grid.querySelectorAll('.skeleton-card').forEach(el => el.remove());
         status.innerHTML = `
@@ -143,11 +159,21 @@ import bannerBlogImg from '../../assets/img/banner-blog.jpg';
             <button class="btn-cta blog-error-retry" id="retryBtn">Reintentar</button>
           </div>
         `;
-        document.getElementById('retryBtn')?.addEventListener('click', loadPosts);
+        const retryButton = document.getElementById('retryBtn');
+        if (retryButton) {
+          retryButton.onclick = () => {
+            void loadPosts();
+          };
+        }
       }
     }
 
-    await loadPosts();
+    void loadPosts();
+  }
+
+  document.addEventListener('astro:before-preparation', () => {
+    listGeneration += 1;
   });
+  document.addEventListener('astro:page-load', initBlogList);
 </script>
 

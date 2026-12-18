@@ -65,6 +65,8 @@ const {
 
     <!-- Scripts -->
     <script>
+      import { startFadeIn, stopFadeIn } from '../scripts/fade-in';
+
       function initLayout() {
         // Scroll top button
         const scrollBtn = document.getElementById('scroll-top');
@@ -83,22 +85,7 @@ const {
         }
 
         // --- Sistema unificado de animaciones fade-in ---
-        const observerOptions = { 
-          threshold: 0.1, // Reducido para mayor sensibilidad
-          rootMargin: '0px 0px -50px 0px' 
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('animate');
-              // Una vez animado, dejar de observar para ahorrar recursos
-              observer.unobserve(entry.target);
-            }
-          });
-        }, observerOptions);
-
-        const fadeElements = document.querySelectorAll('.fade-in');
+        startFadeIn();
         
         // Función para forzar animaciones en un contenedor (ej: al saltar a un ID)
         const forceAnimateInSection = (sectionId: string) => {
@@ -108,18 +95,6 @@ const {
             elementsToAnimate.forEach(el => el.classList.add('animate'));
           }
         };
-
-        fadeElements.forEach((el) => {
-          observer.observe(el);
-          
-          // Si está visible al cargar, animar inmediatamente
-          const rect = el.getBoundingClientRect();
-          if (rect.top < window.innerHeight && rect.bottom > 0) {
-            setTimeout(() => {
-              el.classList.add('animate');
-            }, 100);
-          }
-        });
 
         // --- Fix para navegación por anclas (Menú Planes, etc) ---
         // 1. Manejar clics en enlaces con ancla
@@ -139,6 +114,7 @@ const {
         }
       }
 
+      document.addEventListener('astro:before-preparation', stopFadeIn);
       document.addEventListener('DOMContentLoaded', initLayout);
       document.addEventListener('astro:page-load', initLayout);
     </script>
