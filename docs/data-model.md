@@ -77,6 +77,7 @@
 | author_id | string | Referencia a user |
 | created_at | Timestamp | Fecha de creación |
 | updated_at | Timestamp | Última modificación |
+| published_at | Timestamp (nullable) | Marca de la primera publicación (o de la republicación tras despublicar); null mientras nunca se haya publicado. No se limpia al volver a `draft`. |
 
 **Colección:** `articles`
 
@@ -87,7 +88,9 @@
 
 **Nota:** El campo `content` almacena exactamente el objeto JSON que devuelve el editor Tiptap (versión 3.27.1). No se almacena como string plano. El formato es `{ type: 'doc', content: TiptapNode[] }` donde cada nodo puede tener `type`, `attrs`, `content` (anidado) y `marks`.
 
-**Equivalencia Frontend:** el cliente consume `Article` vía `GET /api/v1/articles` (listado público, solo `published` para anónimos), `GET /api/v1/articles/slug/:slug` (detalle) y `GET /api/v1/categories` (nombres de categoría). El HTML del post se renderiza en el cliente desde el Tiptap JSON; la vista cliente se documenta en la sección [BlogPost](#vista-consumida-por-el-frontend-web).
+**Campo derivado `cover_url` (solo respuesta):** las respuestas de artículo incluyen un campo `cover_url` (string \| null) resuelto en tiempo de lectura desde `cover_media_id`: URL del documento `media` referenciado, passthrough del propio valor si es una URL http(s) legada, o null si no hay portada o el medio fue eliminado. **No se persiste** en el documento — no confundir con el histórico `cover_url` deprecado que sí se persistía y fue reemplazado por `cover_media_id`.
+
+**Equivalencia Frontend:** el cliente consume `Article` vía `GET /api/v1/articles` (listado público, solo `published` para anónimos), `GET /api/v1/articles/slug/:slug` (detalle), `GET /api/v1/articles/:id` (solo `published` para llamadores sin rol admin/editor; los borradores requieren sesión admin/editor) y `GET /api/v1/categories` (nombres de categoría). El HTML del post se renderiza en el cliente desde el Tiptap JSON; la vista cliente se documenta en la sección [BlogPost](#vista-consumida-por-el-frontend-web).
 
 ---
 
@@ -234,10 +237,10 @@ backend (Tiptap JSON) se renderiza a HTML en el cliente con un renderer de white
 | title | string | `article.title` |
 | excerpt | string | Derivado del texto plano del contenido Tiptap, truncado a 150 caracteres (la API no tiene campo excerpt) |
 | content | string (HTML) | `article.content` (Tiptap JSON) renderizado a HTML en cliente |
-| coverImage | string \| null | `article.cover_media_id` solo si es URL http(s); si no, fallback al banner del blog |
+| coverImage | string \| null | `article.cover_url` (campo derivado que la API resuelve desde `cover_media_id`); null → fallback al banner del blog |
 | category | string \| null | Nombre resuelto vía `GET /api/v1/categories` (mapa id→nombre); null si falla |
 | author | string | Byline constante "Gabriel Zavando" (autor único del sitio; la API no expone nombres de autor públicamente) |
-| publishedAt | string (ISO) | `article.created_at` (fallback `updated_at`) |
+| publishedAt | string (ISO) | `article.published_at` (fallback `created_at`, luego `updated_at` para artículos previos al campo) |
 | published | boolean | `article.status === 'published'` (defensivo; la API fuerza published para anónimos) |
 
 **Reglas cliente:**

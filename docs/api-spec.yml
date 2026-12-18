@@ -192,6 +192,15 @@ components:
         updated_at:
           type: string
           format: date-time
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Marca de tiempo de la primera publicación (o de la republicación posterior a despublicar); null mientras el artículo nunca se haya publicado. No se limpia al volver a draft.
+        cover_url:
+          type: string
+          nullable: true
+          description: Campo derivado en tiempo de lectura (solo respuesta, nunca persistido). URL resuelta desde cover_media_id — URL del documento media, passthrough para valores http(s) legados, o null si no hay portada o el medio fue eliminado.
 
     Lead:
       type: object
@@ -882,8 +891,14 @@ paths:
 
   /api/v1/articles/{id}:
     get:
-      summary: Obtener artículo por ID o slug
+      summary: Obtener artículo por ID o slug (solo publicados; los borradores requieren Admin/Editor)
       security: []
+      description: >
+        Acceso público limitado: para clientes anónimos o autenticados sin rol
+        admin/editor solo expone artículos `published` (un draft responde 404,
+        igual que un artículo inexistente, sin confirmar su existencia). Los
+        usuarios autenticados con rol admin o editor pueden leer cualquier
+        artículo, incluidos los borradores (flujo de edición del panel admin).
       tags:
         - Artículos
       parameters:
@@ -903,7 +918,7 @@ paths:
                   data:
                     $ref: "#/components/schemas/Article"
         "404":
-          description: Artículo no encontrado
+          description: Artículo no encontrado o no publicado (para llamadores sin privilegio admin/editor)
           content:
             application/json:
               schema:

@@ -232,21 +232,51 @@ describe('fetchBlogPosts - Article to BlogPost mapping', () => {
     expect(posts[0]?.excerpt).toBe('Contenido');
   });
 
-  it('uses cover_media_id as cover only when it is an http(s) URL', async () => {
+  it('maps coverImage from the resolved cover_url', async () => {
+    // Change fix-public-article-read-model (design D6): the API owns the
+    // cover resolution (media id -> url, legacy http passthrough); the
+    // client no longer inspects cover_media_id.
     mockGet.mockImplementation(async (endpoint: string) => {
       if (endpoint === '/api/v1/categories') return buildCategoriesResponse([]);
       return buildArticlesResponse([
-        buildArticle({ id: 'a1', slug: 's1', cover_media_id: 'https://cdn.example.com/portada.jpg' }),
-        buildArticle({ id: 'a2', slug: 's2', cover_media_id: 'media_abc123' }),
-        buildArticle({ id: 'a3', slug: 's3', cover_media_id: null }),
+        buildArticle({
+          id: 'a1',
+          slug: 's1',
+          cover_url: 'https://storage.googleapis.com/bucket/media/media-1-portada.jpg',
+        }),
+        // Pre-change payload: no cover_url field at all.
+        buildArticle({ id: 'a2', slug: 's2' }),
+        buildArticle({ id: 'a3', slug: 's3', cover_url: null }),
       ]);
     });
 
     const posts = await fetchBlogPosts();
 
-    expect(posts[0]?.coverImage).toBe('https://cdn.example.com/portada.jpg');
+    expect(posts[0]?.coverImage).toBe(
+      'https://storage.googleapis.com/bucket/media/media-1-portada.jpg',
+    );
     expect(posts[1]?.coverImage).toBeNull();
     expect(posts[2]?.coverImage).toBeNull();
+  });
+
+  it('prefers published_at for publishedAt with created_at fallback', async () => {
+    mockGet.mockImplementation(async (endpoint: string) => {
+      if (endpoint === '/api/v1/categories') return buildCategoriesResponse([]);
+      return buildArticlesResponse([
+        buildArticle({
+          id: 'a1',
+          slug: 's1',
+          published_at: '2026-12-10T10:00:00.000Z',
+        }),
+        // Legacy article published before published_at existed.
+        buildArticle({ id: 'a2', slug: 's2', published_at: null }),
+      ]);
+    });
+
+    const posts = await fetchBlogPosts();
+
+    expect(posts[0]?.publishedAt).toBe('2026-12-10T10:00:00.000Z');
+    expect(posts[1]?.publishedAt).toBe('2026-12-01T10:00:00.000Z');
   });
 
   it('maps publishedAt from created_at with updated_at fallback', async () => {
@@ -343,6 +373,29 @@ describe('fetchBlogPostBySlug - detail endpoint /api/v1/articles/slug/:slug', ()
     expect(post?.title).toBe('Cómo optimizar tu sitio web para SEO');
     expect(post?.author).toBe('Gabriel Zavando');
     expect(post?.content).toBe('<p>Contenido</p>');
+  });
+
+  it('maps cover_url and published_at on the detail view', async () => {
+    // Change fix-public-article-read-model (task 7.1): the detail view
+    // consumes the enriched read model like the list does.
+    mockGet.mockImplementation(async (endpoint: string) => {
+      if (endpoint === '/api/v1/categories/cat-123') {
+        return { data: buildCategory() };
+      }
+      return {
+        data: buildArticle({
+          cover_url: 'https://storage.googleapis.com/bucket/media/media-1-portada.jpg',
+          published_at: '2026-12-10T10:00:00.000Z',
+        }),
+      };
+    });
+
+    const post = await fetchBlogPostBySlug('como-optimizar-tu-sitio-web-para-seo');
+
+    expect(post?.coverImage).toBe(
+      'https://storage.googleapis.com/bucket/media/media-1-portada.jpg',
+    );
+    expect(post?.publishedAt).toBe('2026-12-10T10:00:00.000Z');
   });
 
   it('resolves the detail category name via GET /api/v1/categories/:id', async () => {

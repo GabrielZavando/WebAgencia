@@ -49,6 +49,7 @@ describe('MediaRepository', () => {
   let repository: MediaRepository;
   let query: MockQuery;
   let docRef: { get: jest.Mock; set: jest.Mock; delete: jest.Mock };
+  let firestoreMock: { collection: jest.Mock; getAll: jest.Mock };
 
   beforeEach(async () => {
     query = createMockQuery();
@@ -57,6 +58,13 @@ describe('MediaRepository', () => {
       set: jest.fn().mockResolvedValue(undefined),
       delete: jest.fn().mockResolvedValue(undefined),
     };
+    firestoreMock = {
+      collection: jest.fn().mockReturnValue({
+        ...query,
+        doc: jest.fn().mockReturnValue(docRef),
+      }),
+      getAll: jest.fn(),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -64,12 +72,7 @@ describe('MediaRepository', () => {
         {
           provide: FirebaseService,
           useValue: {
-            getFirestore: jest.fn().mockReturnValue({
-              collection: jest.fn().mockReturnValue({
-                ...query,
-                doc: jest.fn().mockReturnValue(docRef),
-              }),
-            }),
+            getFirestore: jest.fn().mockReturnValue(firestoreMock),
           },
         },
       ],
@@ -134,6 +137,42 @@ describe('MediaRepository', () => {
       const result = await repository.findById('missing');
 
       expect(result).toBeNull();
+    });
+  });
+
+  // Change fix-public-article-read-model (task 6.1): batched lookups for
+  // article cover resolution (design D4).
+  describe('findByIds', () => {
+    it('returns existing media and skips missing documents', async () => {
+      firestoreMock.getAll.mockResolvedValue([
+        { exists: true, id: mockMedia.id, data: () => mockMediaData() },
+        { exists: false, id: 'media-missing' },
+      ]);
+
+      const result = await repository.findByIds(['media-1', 'media-missing']);
+
+      expect(firestoreMock.getAll).toHaveBeenCalledTimes(1);
+      expect(result).toEqual([mockMedia]);
+    });
+
+    it('chunks lookups over the Firestore getAll limit of 10 refs per call', async () => {
+      firestoreMock.getAll.mockResolvedValue([]);
+
+      const ids = Array.from({ length: 23 }, (_, i) => `media-${i}`);
+
+      await repository.findByIds(ids);
+
+      expect(firestoreMock.getAll).toHaveBeenCalledTimes(3);
+      expect(firestoreMock.getAll.mock.calls[0]).toHaveLength(10);
+      expect(firestoreMock.getAll.mock.calls[1]).toHaveLength(10);
+      expect(firestoreMock.getAll.mock.calls[2]).toHaveLength(3);
+    });
+
+    it('returns an empty array without any lookup when ids are empty', async () => {
+      const result = await repository.findByIds([]);
+
+      expect(result).toEqual([]);
+      expect(firestoreMock.getAll).not.toHaveBeenCalled();
     });
   });
 

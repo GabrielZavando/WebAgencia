@@ -41,6 +41,13 @@ export interface Article {
   author_id: string;
   created_at: string;
   updated_at: string;
+  /** Stamped when status becomes published; null while never published. */
+  published_at: string | null;
+  /**
+   * Cover URL resolved at read time from cover_media_id (media document URL,
+   * legacy http(s) passthrough, or null). Response-only: never persisted.
+   */
+  cover_url?: string | null;
 }
 
 /**

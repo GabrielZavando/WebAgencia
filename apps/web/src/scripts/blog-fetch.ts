@@ -86,8 +86,11 @@ function setCache(posts: BlogPost[]): void {
 /**
  * Maps a contract `Article` to the blog view model.
  *
- * Category names, excerpt, cover and rendered HTML are derived here so the
- * pages only consume the final view (design.md D4).
+ * Category names are resolved here; the cover comes from the derived
+ * `cover_url` (the API owns media-id resolution and legacy passthrough,
+ * design D6) and the display date prefers `published_at`, falling back to
+ * `created_at`/`updated_at` for articles published before the field
+ * existed. Pages only consume the final view (design.md D4).
  */
 function articleToBlogPost(article: Article, categoryName: string | null): BlogPost {
   return {
@@ -95,10 +98,11 @@ function articleToBlogPost(article: Article, categoryName: string | null): BlogP
     title: article.title,
     excerpt: deriveExcerpt(article.content),
     content: renderTiptapToHtml(article.content),
-    coverImage: resolveCoverImage(article.cover_media_id),
+    coverImage: article.cover_url ?? null,
     category: categoryName,
     author: AUTHOR_BYLINE,
-    publishedAt: article.created_at || article.updated_at,
+    publishedAt:
+      article.published_at || article.created_at || article.updated_at,
     published: article.status === 'published',
   };
 }
@@ -110,16 +114,6 @@ function deriveExcerpt(content: Article['content']): string {
     return `${text.slice(0, EXCERPT_MAX_LENGTH)}...`;
   }
   return text;
-}
-
-/**
- * Uses `cover_media_id` as a cover image only when it is an http(s) URL
- * (api-spec allows "media ID or temporary URL"). Media IDs cannot be
- * resolved publicly yet, so anything else falls back to the default banner.
- */
-function resolveCoverImage(coverMediaId: string | null): string | null {
-  if (!coverMediaId) return null;
-  return /^https?:\/\//i.test(coverMediaId) ? coverMediaId : null;
 }
 
 /**

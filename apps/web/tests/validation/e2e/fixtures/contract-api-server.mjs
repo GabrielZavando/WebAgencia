@@ -113,6 +113,11 @@ const FIXTURE_ARTICLES = [
       ],
     },
     cover_media_id: null,
+    // Change fix-public-article-read-model: enriched read model fields.
+    // Fixed (non-relative) published_at keeps the e2e date assertion
+    // deterministic; cover_url mirrors a resolved media document URL.
+    published_at: '2026-12-10T10:00:00.000Z',
+    cover_url: 'https://storage.googleapis.com/bucket/media/media-1-portada.jpg',
     category_id: 'cat-marketing',
     tags: ['seo'],
     status: 'published',
@@ -129,11 +134,17 @@ const FIXTURE_ARTICLES = [
       content: [
         {
           type: 'paragraph',
-          content: [{ type: 'text', text: 'Las tendencias que definirán la web este año.' }],
+          content: [
+            { type: 'text', text: 'Las tendencias que definirán la web este año.' },
+          ],
         },
       ],
     },
     cover_media_id: null,
+    // Legacy article published before published_at existed: exercises the
+    // fallbacks (created_at for the date, default banner for the cover).
+    published_at: null,
+    cover_url: null,
     category_id: 'cat-tecnologia',
     tags: null,
     status: 'published',
