@@ -50,75 +50,97 @@ function renderBanner(
   `;
 }
 
-export function initBlogDetail(): void {
-  document.addEventListener('DOMContentLoaded', async () => {
-    const slug = window.location.pathname.replace('/blog/', '');
-    const skeletonBanner = document.getElementById('skeletonBanner');
-    const postContent = document.getElementById('postContent');
-    const bannerContainer = document.getElementById('postBanner');
+const MIN_LOAD_DELAY_MS = 800;
+const MIN_ERROR_DELAY_MS = 1200;
 
-    if (!slug || !postContent || !bannerContainer) return;
+let detailGeneration = 0;
 
-    const defaultCoverSrc =
-      (bannerContainer as HTMLElement).dataset.bannerSrc || '';
-    const startTime = Date.now();
+async function loadBlogDetail(generation: number): Promise<void> {
+  const slug = window.location.pathname.replace('/blog/', '');
+  const skeletonBanner = document.getElementById('skeletonBanner');
+  const postContent = document.getElementById('postContent');
+  const bannerContainer = document.getElementById('postBanner');
 
-    try {
-      const post = await fetchBlogPostBySlug(slug);
+  if (!slug || !postContent || !bannerContainer) return;
 
-      const elapsed = Date.now() - startTime;
-      if (elapsed < 800) {
-        await new Promise((resolve) => setTimeout(resolve, 800 - elapsed));
-      }
+  const defaultCoverSrc =
+    (bannerContainer as HTMLElement).dataset.bannerSrc || '';
+  const startTime = Date.now();
+  const isCurrent = (): boolean =>
+    generation === detailGeneration &&
+    postContent.isConnected &&
+    bannerContainer.isConnected;
 
-      if (!post) {
-        if (skeletonBanner) skeletonBanner.remove();
-        postContent.innerHTML =
-          '<p class="blog-empty-message">Artículo no encontrado</p>';
-        return;
-      }
+  try {
+    const post = await fetchBlogPostBySlug(slug);
+    if (!isCurrent()) return;
 
-      document.title = `${post.title} | Agencia Digital`;
-      const metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc) metaDesc.setAttribute('content', post.excerpt || post.title);
-
-      // BlogPost.content is already rendered from Tiptap JSON by the
-      // whitelist-based renderer; sanitizeBlogHtml is defense in depth.
-      const htmlContent = sanitizeBlogHtml(post.content);
-      const formattedDate = formatDate(post.publishedAt);
-
-      if (skeletonBanner) skeletonBanner.remove();
-
-      const coverSrc = post.coverImage
-        ? escapeHtml(post.coverImage)
-        : defaultCoverSrc;
-
-      renderBanner(bannerContainer, {
-        coverSrc,
-        title: escapeHtml(post.title),
-        author: escapeHtml(post.author),
-        category: post.category ? escapeHtml(post.category) : '',
-        publishedAt: post.publishedAt,
-        formattedDate,
-      });
-
-      postContent.innerHTML = htmlContent;
-    } catch {
-      const elapsed = Date.now() - startTime;
-      if (elapsed < 1200) {
-        await new Promise((resolve) => setTimeout(resolve, 1200 - elapsed));
-      }
-
-      if (skeletonBanner) skeletonBanner.remove();
-      postContent.innerHTML = `
-        <div class="blog-error-message">
-          <span class="material-symbols-outlined text-5xl text-primary mb-2">cloud_off</span>
-          <p>No se pudo cargar el artículo. Verifica tu conexión o intenta más tarde.</p>
-          <a href="/blog" class="btn-cta inline-block mt-2">Volver al blog</a>
-        </div>
-      `;
+    const elapsedAfterFetch = Date.now() - startTime;
+    if (elapsedAfterFetch < MIN_LOAD_DELAY_MS) {
+      await new Promise((resolve) => setTimeout(resolve, MIN_LOAD_DELAY_MS - elapsedAfterFetch));
     }
+    if (!isCurrent()) return;
+
+    if (!post) {
+      if (skeletonBanner?.isConnected) skeletonBanner.remove();
+      postContent.innerHTML =
+        '<p class="blog-empty-message">Artículo no encontrado</p>';
+      return;
+    }
+
+    document.title = `${post.title} | Agencia Digital`;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute('content', post.excerpt || post.title);
+
+    // BlogPost.content is already rendered from Tiptap JSON by the
+    // whitelist-based renderer; sanitizeBlogHtml is defense in depth.
+    const htmlContent = sanitizeBlogHtml(post.content);
+    const formattedDate = formatDate(post.publishedAt);
+
+    if (skeletonBanner?.isConnected) skeletonBanner.remove();
+
+    const coverSrc = post.coverImage
+      ? escapeHtml(post.coverImage)
+      : defaultCoverSrc;
+
+    renderBanner(bannerContainer, {
+      coverSrc,
+      title: escapeHtml(post.title),
+      author: escapeHtml(post.author),
+      category: post.category ? escapeHtml(post.category) : '',
+      publishedAt: post.publishedAt,
+      formattedDate,
+    });
+
+    postContent.innerHTML = htmlContent;
+  } catch {
+    const elapsed = Date.now() - startTime;
+    if (elapsed < MIN_ERROR_DELAY_MS) {
+      await new Promise((resolve) => setTimeout(resolve, MIN_ERROR_DELAY_MS - elapsed));
+    }
+    if (!isCurrent()) return;
+
+    if (skeletonBanner?.isConnected) skeletonBanner.remove();
+    postContent.innerHTML = `
+      <div class="blog-error-message">
+        <span class="material-symbols-outlined text-5xl text-primary mb-2">cloud_off</span>
+        <p>No se pudo cargar el artículo. Verifica tu conexión o intenta más tarde.</p>
+        <a href="/blog" class="btn-cta inline-block mt-2">Volver al blog</a>
+      </div>
+    `;
+  }
+}
+
+function handleBlogDetailPageLoad(): void {
+  detailGeneration += 1;
+  void loadBlogDetail(detailGeneration);
+}
+
+export function initBlogDetail(): void {
+  document.addEventListener('astro:before-preparation', () => {
+    detailGeneration += 1;
   });
+  document.addEventListener('astro:page-load', handleBlogDetailPageLoad);
 }
 
 initBlogDetail();

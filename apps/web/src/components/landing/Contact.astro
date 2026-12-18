@@ -142,16 +142,38 @@ const TURNSTILE_SITE_KEY = import.meta.env.DEV
   const REQUEST_TIMEOUT_MS = 30000;
   const HONEYPOT_FIELD = "website";
 
-  document.addEventListener("DOMContentLoaded", () => {
+  function initContactForm(): void {
     const form = document.getElementById("contactForm");
+    if (!(form instanceof HTMLFormElement)) return;
+    if (form.dataset.contactInitialized === "true") return;
+    form.dataset.contactInitialized = "true";
+
     const messageTextarea = document.getElementById("message");
     const currentCount = document.getElementById("currentCount");
     const characterCounter = document.querySelector(".character-counter");
-    const submitButton = form?.querySelector('button[type="submit"]');
+    const submitButton = form.querySelector('button[type="submit"]');
     const DEBUG =
       typeof window !== "undefined" &&
       window.location.search.includes("debug=1");
-    let inFlightController = null;
+    let inFlightController: AbortController | null = null;
+    let disposed = false;
+
+    const isCurrentForm = (): boolean =>
+      !disposed && form.isConnected && submitButton?.isConnected === true;
+
+    document.addEventListener(
+      "astro:before-preparation",
+      () => {
+        disposed = true;
+        if (inFlightController) {
+          try {
+            inFlightController.abort("navigation");
+          } catch (_) {}
+          inFlightController = null;
+        }
+      },
+      { once: true },
+    );
 
     // =====================
     // CONFIGURACIÓN ANTI-SPAM
@@ -426,6 +448,7 @@ const TURNSTILE_SITE_KEY = import.meta.env.DEV
     if (form && submitButton) {
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (disposed || !form.isConnected) return;
 
         if (!navigator.onLine) {
           console.warn("Sin conexión a Internet.");
@@ -508,7 +531,8 @@ const TURNSTILE_SITE_KEY = import.meta.env.DEV
             inFlightController.abort("new-submit");
           } catch (_) {}
         }
-        inFlightController = new AbortController();
+        const controller = new AbortController();
+        inFlightController = controller;
 
         try {
           const formData = new FormData(form);
@@ -528,9 +552,10 @@ const TURNSTILE_SITE_KEY = import.meta.env.DEV
 
           await apiClient.post("/api/v1/leads/contact", payload, {
             timeout: REQUEST_TIMEOUT_MS,
-            signal: inFlightController.signal,
+            signal: controller.signal,
             injectTurnstile: true,
           });
+          if (!isCurrentForm()) return;
 
           localStorage.setItem("lastFormSubmit", Date.now().toString());
 
@@ -542,6 +567,8 @@ const TURNSTILE_SITE_KEY = import.meta.env.DEV
             characterCounter.classList.remove("warning", "error");
           if (submitButton) submitButton.disabled = true;
         } catch (err) {
+          if (!isCurrentForm()) return;
+
           let errorMessage =
             "No se pudo enviar el formulario. Inténtalo nuevamente en unos segundos.";
 
@@ -565,11 +592,17 @@ const TURNSTILE_SITE_KEY = import.meta.env.DEV
           updateModalMessage("errorModal", errorMessage);
           openModal("errorModal");
         } finally {
-          submitButton.classList.remove("loading");
-          submitButton.disabled = false;
-          inFlightController = null;
+          if (inFlightController === controller) {
+            inFlightController = null;
+          }
+          if (isCurrentForm()) {
+            submitButton.classList.remove("loading");
+            submitButton.disabled = false;
+          }
         }
       });
     }
-  });
+  }
+
+  document.addEventListener("astro:page-load", initContactForm);
 </script>

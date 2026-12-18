@@ -30,140 +30,206 @@ const modalIcon = icon || defaultIcons[type];
   </div>
 </div>
 
-<script is:inline>
-(function() {
-  function openModalById(modalId) {
-    var modal = document.getElementById(modalId);
+<script>
+  type ModalEventDetail = {
+    modalId?: string;
+    message?: string;
+  };
+
+  const MODAL_TIMEOUT_MS = 10000;
+  const MODAL_TRANSITION_MS = 10;
+  const previousFocusByModal = new WeakMap<HTMLElement, HTMLElement | null>();
+  let modalSystemInitialized = false;
+
+  function isModalElement(element: Element | null): element is HTMLElement {
+    return element instanceof HTMLElement && element.classList.contains('modal-message');
+  }
+
+  function getModalById(modalId: string): HTMLElement | null {
+    const modal = document.getElementById(modalId);
+    return isModalElement(modal) ? modal : null;
+  }
+
+  function getEventDetail(event: Event): ModalEventDetail | null {
+    if (!(event instanceof CustomEvent)) return null;
+    const detail: unknown = event.detail;
+    if (typeof detail !== 'object' || detail === null) return null;
+    return detail as ModalEventDetail;
+  }
+
+  function openModalById(modalId: string): void {
+    const modal = getModalById(modalId);
     if (!modal) return;
-    modal.previouslyFocusedElement = document.activeElement;
+
+    const activeElement = document.activeElement;
+    previousFocusByModal.set(
+      modal,
+      activeElement instanceof HTMLElement ? activeElement : null,
+    );
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
-    var content = modal.querySelector('.modal-message__content');
-    if (content && content.focus) content.focus();
-    setTimeout(function() {
-      if (modal.classList.contains('open')) {
-        document.dispatchEvent(new CustomEvent('modal:close', { detail: { modalId: modalId } }));
-      }
-    }, 10000);
+
+    const content = modal.querySelector<HTMLElement>('.modal-message__content');
+    if (content) content.focus();
+
+    window.setTimeout(() => {
+      // A detached modal belongs to a previous page; its timeout must not
+      // dispatch a close event that could target the re-rendered modal.
+      if (!modal.isConnected || !modal.classList.contains('open')) return;
+      document.dispatchEvent(
+        new CustomEvent<ModalEventDetail>('modal:close', {
+          detail: { modalId },
+        }),
+      );
+    }, MODAL_TIMEOUT_MS);
   }
 
-  function closeModalById(modalId) {
-    var modal = document.getElementById(modalId);
+  function closeModalElement(modal: HTMLElement): void {
+    if (!modal.isConnected) return;
+
+    const focusedElement = document.activeElement;
+    if (focusedElement instanceof HTMLElement && modal.contains(focusedElement)) {
+      focusedElement.blur();
+    }
+
+    window.setTimeout(() => {
+      if (!modal.isConnected) return;
+
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+
+      const previousFocus = previousFocusByModal.get(modal);
+      previousFocusByModal.delete(modal);
+      if (previousFocus?.isConnected) previousFocus.focus();
+    }, MODAL_TRANSITION_MS);
+  }
+
+  function closeModalById(modalId: string): void {
+    const modal = getModalById(modalId);
+    if (modal) closeModalElement(modal);
+  }
+
+  function closeAllModals(): void {
+    document
+      .querySelectorAll<HTMLElement>('.modal-message.open')
+      .forEach((modal) => closeModalElement(modal));
+  }
+
+  function updateModalMessage(modalId: string, newMessage: string): void {
+    const modal = getModalById(modalId);
     if (!modal) return;
-    var focusedElement = document.activeElement;
-    if (focusedElement && modal.contains(focusedElement) && focusedElement.blur) {
-      focusedElement.blur();
-    }
-    setTimeout(function() {
-      modal.classList.remove('open');
-      modal.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-      if (modal.previouslyFocusedElement && modal.previouslyFocusedElement.focus) {
-        modal.previouslyFocusedElement.focus();
-        modal.previouslyFocusedElement = null;
-      }
-    }, 10);
+
+    const textElement = modal.querySelector<HTMLElement>('.modal-message__text');
+    if (textElement) textElement.textContent = newMessage;
   }
 
-  function closeModalElement(modal) {
-    var focusedElement = document.activeElement;
-    if (focusedElement && modal.contains(focusedElement) && focusedElement.blur) {
-      focusedElement.blur();
-    }
-    setTimeout(function() {
-      modal.classList.remove('open');
-      modal.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-      if (modal.previouslyFocusedElement && modal.previouslyFocusedElement.focus) {
-        modal.previouslyFocusedElement.focus();
-        modal.previouslyFocusedElement = null;
-      }
-    }, 10);
+  function handleModalOpen(event: Event): void {
+    const detail = getEventDetail(event);
+    if (detail?.modalId) openModalById(detail.modalId);
   }
 
-  function closeAllModals() {
-    var openModals = document.querySelectorAll('.modal-message.open');
-    for (var i = 0; i < openModals.length; i++) {
-      closeModalElement(openModals[i]);
+  function handleModalClose(event: Event): void {
+    const detail = getEventDetail(event);
+    if (detail?.modalId) closeModalById(detail.modalId);
+  }
+
+  function handleModalUpdate(event: Event): void {
+    const detail = getEventDetail(event);
+    if (detail?.modalId && detail.message) {
+      updateModalMessage(detail.modalId, detail.message);
     }
   }
 
-  function updateModalMessage(modalId, newMessage) {
-    var modal = document.getElementById(modalId);
-    if (modal) {
-      var textElement = modal.querySelector('.modal-message__text');
-      if (textElement) textElement.textContent = newMessage;
+  function handleDocumentClick(event: MouseEvent): void {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    if (target.classList.contains('modal-message__close')) {
+      event.preventDefault();
+      const modal = target.closest<HTMLElement>('.modal-message');
+      if (modal?.id) {
+        document.dispatchEvent(
+          new CustomEvent<ModalEventDetail>('modal:close', {
+            detail: { modalId: modal.id },
+          }),
+        );
+      }
+      return;
+    }
+
+    if (target.classList.contains('modal-btn')) {
+      event.preventDefault();
+      if (target instanceof HTMLElement) target.blur();
+      const modal = target.closest<HTMLElement>('.modal-message');
+      if (modal?.id) {
+        document.dispatchEvent(
+          new CustomEvent<ModalEventDetail>('modal:close', {
+            detail: { modalId: modal.id },
+          }),
+        );
+      }
+      return;
+    }
+
+    if (target.classList.contains('modal-message')) {
+      document.dispatchEvent(
+        new CustomEvent<ModalEventDetail>('modal:close', {
+          detail: { modalId: target.id },
+        }),
+      );
     }
   }
 
-  function initModalSystem() {
-    if (typeof window === 'undefined') return;
+  function handleDocumentKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') closeAllModals();
+  }
 
-    document.addEventListener('modal:open', function(e) {
-      if (e.detail && e.detail.modalId) openModalById(e.detail.modalId);
-    });
-
-    document.addEventListener('modal:close', function(e) {
-      if (e.detail && e.detail.modalId) closeModalById(e.detail.modalId);
-    });
-
-    document.addEventListener('modal:update', function(e) {
-      if (e.detail && e.detail.modalId && e.detail.message) {
-        updateModalMessage(e.detail.modalId, e.detail.message);
-      }
-    });
-
-    document.addEventListener('click', function(e) {
-      var target = e.target;
-      if (!target || !target.classList) return;
-
-      if (target.classList.contains('modal-message__close')) {
-        e.preventDefault();
-        var modal = target.closest('.modal-message');
-        if (modal) document.dispatchEvent(new CustomEvent('modal:close', { detail: { modalId: modal.id } }));
-      }
-
-      if (target.classList.contains('modal-btn')) {
-        e.preventDefault();
-        if (target.blur) target.blur();
-        var modal = target.closest('.modal-message');
-        if (modal) document.dispatchEvent(new CustomEvent('modal:close', { detail: { modalId: modal.id } }));
-      }
-
-      if (target.classList.contains('modal-message') && !target.querySelector('.modal-message__content')?.contains(target)) {
-        document.dispatchEvent(new CustomEvent('modal:close', { detail: { modalId: target.id } }));
-      }
-    });
-
-    document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') closeAllModals();
-    });
-
-    if (!window.modalHelpers) {
-      window.modalHelpers = {
-        openModal: function(modalId) {
-          document.dispatchEvent(new CustomEvent('modal:open', { detail: { modalId: modalId } }));
-        },
-        closeModal: function(modal) {
-          if (modal && modal.id) {
-            document.dispatchEvent(new CustomEvent('modal:close', { detail: { modalId: modal.id } }));
-          }
-        },
-        closeAllModals: function() {
-          closeAllModals();
-        },
-        updateModalMessage: function(modalId, newMessage) {
-          document.dispatchEvent(new CustomEvent('modal:update', { detail: { modalId: modalId, message: newMessage } }));
-        }
-      };
+  function initModalSystem(): void {
+    if (
+      modalSystemInitialized ||
+      typeof window === 'undefined' ||
+      typeof document === 'undefined'
+    ) {
+      return;
     }
+    modalSystemInitialized = true;
+
+    document.addEventListener('modal:open', handleModalOpen);
+    document.addEventListener('modal:close', handleModalClose);
+    document.addEventListener('modal:update', handleModalUpdate);
+    document.addEventListener('click', handleDocumentClick);
+    document.addEventListener('keydown', handleDocumentKeydown);
+
+    window.modalHelpers = {
+      openModal: (modalId: string): void => {
+        document.dispatchEvent(
+          new CustomEvent<ModalEventDetail>('modal:open', {
+            detail: { modalId },
+          }),
+        );
+      },
+      closeModal: (modal: HTMLElement | string): void => {
+        const modalId = typeof modal === 'string' ? modal : modal.id;
+        if (!modalId) return;
+        document.dispatchEvent(
+          new CustomEvent<ModalEventDetail>('modal:close', {
+            detail: { modalId },
+          }),
+        );
+      },
+      closeAllModals,
+      updateModalMessage: (modalId: string, newMessage: string): void => {
+        document.dispatchEvent(
+          new CustomEvent<ModalEventDetail>('modal:update', {
+            detail: { modalId, message: newMessage },
+          }),
+        );
+      },
+    };
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initModalSystem);
-  } else {
-    initModalSystem();
-  }
-})();
+  document.addEventListener('astro:page-load', initModalSystem);
+  initModalSystem();
 </script>

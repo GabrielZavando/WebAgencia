@@ -562,59 +562,48 @@ const plans = plansData.planes.map(plan => ({
 
 <script>
   // Funcionalidad del switch de precios
-  document.addEventListener('DOMContentLoaded', () => {
-    const switchInput = document.querySelector('#period-switch') as HTMLInputElement;
-    const label6 = document.querySelector('.switch__label--6');
-    const label12 = document.querySelector('.switch__label--12');
-    
+  function initPricingSwitch(): void {
+    const switchInput = document.querySelector('#period-switch');
+    if (!(switchInput instanceof HTMLInputElement)) return;
+
+    const label6 = document.querySelector<HTMLElement>('.switch__label--6');
+    const label12 = document.querySelector<HTMLElement>('.switch__label--12');
+
     const priceAmounts = document.querySelectorAll('.price__amount');
     const pricePeriods = document.querySelectorAll('.price__period');
     const priceTotals = document.querySelectorAll('.price__total');
-    const priceSavings = document.querySelectorAll('.price__savings');
+    const priceSavings = document.querySelectorAll<HTMLElement>('.price__savings');
 
-    // Función para actualizar el estado visual de los precios
-    function updatePeriodState(is12Months: boolean) {
-      // Actualizar labels del switch
+    function updatePeriodState(is12Months: boolean): void {
       if (label6 && label12) {
-        if (is12Months) {
-          label6.classList.remove('active');
-          label12.classList.add('active');
-        } else {
-          label6.classList.add('active');
-          label12.classList.remove('active');
-        }
+        label6.classList.toggle('active', !is12Months);
+        label12.classList.toggle('active', is12Months);
       }
 
-      // Actualizar precios en las tarjetas
-      priceAmounts.forEach((el, i) => {
+      priceAmounts.forEach((el) => {
         const amount = is12Months ? el.getAttribute('data-price-12') : el.getAttribute('data-price-6');
         el.textContent = amount;
       });
 
-      // Actualizar periodos
-      pricePeriods.forEach(el => {
+      pricePeriods.forEach((el) => {
         el.textContent = is12Months ? '/12 meses' : '/6 meses';
       });
 
-      // Actualizar totales y ahorros
-      priceTotals.forEach((el, i) => {
+      priceTotals.forEach((el) => {
         const total = is12Months ? el.getAttribute('data-total-12') : el.getAttribute('data-total-6');
         el.textContent = `Total periodo: $${total}`;
       });
 
-      priceSavings.forEach(el => {
-        (el as HTMLElement).style.display = is12Months ? 'block' : 'none';
+      priceSavings.forEach((el) => {
+        el.style.display = is12Months ? 'block' : 'none';
       });
     }
 
-    // Inicializar estado (6 meses por defecto)
-    updatePeriodState(false);
+    updatePeriodState(switchInput.checked);
+    switchInput.onchange = () => {
+      updatePeriodState(switchInput.checked);
+    };
+  }
 
-    // Event listener para el switch
-    if (switchInput) {
-      switchInput.addEventListener('change', () => {
-        updatePeriodState(switchInput.checked);
-      });
-    }
-  });
+  document.addEventListener('astro:page-load', initPricingSwitch);
 </script>

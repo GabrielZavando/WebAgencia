@@ -1,4 +1,104 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+const TURNSTILE_TOKEN = 'mock-turnstile-token';
+const VALID_MESSAGE = 'Hola, necesito una página web profesional';
+const LEAD_ENDPOINT_PATTERN = '**/api/v1/leads/contact';
+
+interface LeadRequestBody {
+  name?: string;
+  email?: string;
+  message?: string;
+  turnstileToken?: string;
+  [key: string]: unknown;
+}
+
+interface TrackedLeadRequest {
+  url: string;
+  method: string;
+  body: LeadRequestBody;
+}
+
+async function installTurnstileMock(page: Page): Promise<void> {
+  await page.addInitScript((token) => {
+    (window as unknown as {
+      turnstile: { getResponse: () => string; render: () => string };
+    }).turnstile = {
+      getResponse: () => token,
+      render: () => 'mock-widget-id',
+    };
+  }, TURNSTILE_TOKEN);
+}
+
+async function trackLeadRequests(page: Page): Promise<TrackedLeadRequest[]> {
+  const requests: TrackedLeadRequest[] = [];
+  await page.route(LEAD_ENDPOINT_PATTERN, async (route) => {
+    const request = route.request();
+    let body: LeadRequestBody = {};
+    try {
+      body = (request.postDataJSON() ?? {}) as LeadRequestBody;
+    } catch {
+      body = {};
+    }
+    requests.push({ url: request.url(), method: request.method(), body });
+    await route.fulfill({
+      status: 201,
+      contentType: 'application/json',
+      body: JSON.stringify({ message: 'Recibido' }),
+    });
+  });
+  return requests;
+}
+
+async function markDocumentContext(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    (window as unknown as { __contactSoftNavSentinel?: string }).__contactSoftNavSentinel = 'alive';
+  });
+}
+
+async function expectSameDocumentContext(page: Page): Promise<void> {
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { __contactSoftNavSentinel?: string }).__contactSoftNavSentinel,
+    ),
+  ).toBe('alive');
+}
+
+async function navigateSoft(page: Page, target: '/' | '/servicios'): Promise<void> {
+  await page.locator(`header a.btn-nav[href="${target}"]`).click();
+  if (target === '/') {
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('#contactForm')).toBeAttached();
+    return;
+  }
+  await expect(page).toHaveURL(/\/servicios$/);
+  await expect(page.locator('#contactForm')).toHaveCount(0);
+}
+
+async function arriveAtLandingFromAnotherPage(page: Page): Promise<void> {
+  await page.goto('/servicios');
+  await markDocumentContext(page);
+  await navigateSoft(page, '/');
+  await expectSameDocumentContext(page);
+}
+
+async function leaveAndReturnToLanding(page: Page): Promise<void> {
+  await navigateSoft(page, '/servicios');
+  await navigateSoft(page, '/');
+  await expectSameDocumentContext(page);
+}
+
+function contactSubmitButton(page: Page) {
+  return page.locator('#contactForm button[type="submit"]');
+}
+
+async function fillValidContactForm(
+  page: Page,
+  overrides: Partial<{ name: string; email: string; message: string }> = {},
+): Promise<void> {
+  await page.fill('#name', overrides.name ?? 'Ana Pérez');
+  await page.fill('#email', overrides.email ?? 'ana@example.com');
+  await page.fill('#message', overrides.message ?? VALID_MESSAGE);
+}
 
 test.describe('Contacto - Validación funcional', () => {
 
@@ -137,5 +237,253 @@ test.describe('Contacto - Validación funcional', () => {
     } catch {
       // If Turnstile blocks the form, the modal won't show. Skip assertion.
     }
+  });
+});
+
+test.describe('Contacto - Navegación suave', () => {
+  test('N.1 Validación, contador y estado del botón funcionan tras soft navigation', async ({ page }) => {
+    await arriveAtLandingFromAnotherPage(page);
+
+    const submitButton = contactSubmitButton(page);
+    await expect(submitButton).toBeDisabled();
+
+    const message = 'Hola, necesito una página web profesional';
+    await page.fill('#message', message);
+    await expect(page.locator('#currentCount')).toHaveText(String(message.length));
+
+    const nameGroup = page.locator('.form-group:has(#name)');
+    await page.locator('#name').focus();
+    await page.locator('#name').blur();
+    await expect(nameGroup).toHaveClass(/\berror\b/);
+    await expect(nameGroup.locator('.error-message')).toHaveText('Este campo es requerido');
+
+    await page.fill('#name', 'Ana Pérez');
+    await expect(nameGroup).not.toHaveClass(/\berror\b/);
+
+    const emailGroup = page.locator('.form-group:has(#email)');
+    await page.fill('#email', 'correo-invalido');
+    await page.locator('#email').blur();
+    await expect(emailGroup).toHaveClass(/\berror\b/);
+    await expect(emailGroup.locator('.error-message')).toHaveText(
+      'Por favor ingresa un correo electrónico válido',
+    );
+
+    await page.fill('#email', 'ana@example.com');
+    await page.locator('#email').blur();
+    await expect(emailGroup).toHaveClass(/\bsuccess\b/);
+    await expect(emailGroup).not.toHaveClass(/\berror\b/);
+    await expect(submitButton).toBeEnabled();
+  });
+
+  test('N.2 El tiempo mínimo de llenado se mide desde la instancia actual del formulario', async ({
+    page,
+  }) => {
+    await installTurnstileMock(page);
+    const requests = await trackLeadRequests(page);
+
+    await page.goto('/');
+    await expect(contactSubmitButton(page)).toBeDisabled();
+    await markDocumentContext(page);
+    await page.waitForTimeout(3200);
+
+    await leaveAndReturnToLanding(page);
+
+    const submitButton = contactSubmitButton(page);
+    await expect(submitButton).toBeDisabled();
+    await fillValidContactForm(page);
+    await expect(submitButton).toBeEnabled();
+
+    await submitButton.click();
+    const errorModal = page.locator('#errorModal');
+    await expect(errorModal).toBeVisible();
+    await expect(errorModal.locator('.modal-message__text')).toContainText('demasiado rápido');
+    expect(requests).toHaveLength(0);
+    await expectSameDocumentContext(page);
+
+    await errorModal.locator('.modal-btn').click();
+    await expect(errorModal).not.toBeVisible();
+
+    await page.waitForTimeout(3500);
+    await submitButton.click();
+    const successModal = page.locator('#successModal');
+    await expect(successModal).toBeVisible();
+    await expect.poll(() => requests.length).toBe(1);
+    await expect(page.locator('.modal-message.open')).toHaveCount(1);
+
+    expect(requests[0]?.url).toContain('/api/v1/leads/contact');
+    expect(requests[0]?.method).toBe('POST');
+    expect(requests[0]?.body).toMatchObject({
+      name: 'Ana Pérez',
+      email: 'ana@example.com',
+      message: VALID_MESSAGE,
+      turnstileToken: TURNSTILE_TOKEN,
+    });
+  });
+
+  test('N.3 Tras visitas repetidas un envío produce un solo POST y un solo resultado', async ({
+    page,
+  }) => {
+    await installTurnstileMock(page);
+    const requests = await trackLeadRequests(page);
+
+    await page.goto('/');
+    await expect(contactSubmitButton(page)).toBeDisabled();
+    await markDocumentContext(page);
+
+    await leaveAndReturnToLanding(page);
+    await leaveAndReturnToLanding(page);
+
+    const submitButton = contactSubmitButton(page);
+    await expect(submitButton).toBeDisabled();
+    await fillValidContactForm(page);
+    await expect(submitButton).toBeEnabled();
+    await page.waitForTimeout(3500);
+
+    await submitButton.click();
+    const successModal = page.locator('#successModal');
+    await expect(successModal).toBeVisible();
+    await expect.poll(() => requests.length).toBe(1);
+    await expect(page.locator('.modal-message.open')).toHaveCount(1);
+    expect(requests).toHaveLength(1);
+    expect(requests[0]?.body).toMatchObject({
+      name: 'Ana Pérez',
+      email: 'ana@example.com',
+      message: VALID_MESSAGE,
+      turnstileToken: TURNSTILE_TOKEN,
+    });
+    await expect(page.locator('#currentCount')).toHaveText('0');
+    await expect(page.locator('#name')).toHaveValue('');
+    await expectSameDocumentContext(page);
+  });
+
+  test('N.4 Honeypot bloquea envíos tras soft navigation sin feedback ni POST', async ({ page }) => {
+    await installTurnstileMock(page);
+    const requests = await trackLeadRequests(page);
+
+    await page.goto('/');
+    await expect(contactSubmitButton(page)).toBeDisabled();
+    await markDocumentContext(page);
+    await leaveAndReturnToLanding(page);
+
+    const submitButton = contactSubmitButton(page);
+    await expect(submitButton).toBeDisabled();
+    await fillValidContactForm(page);
+    await page.locator('input[name="website"]').evaluate((element) => {
+      (element as HTMLInputElement).value = 'https://spam.example.com';
+    });
+    await expect(submitButton).toBeEnabled();
+
+    await submitButton.click();
+    await page.waitForTimeout(300);
+
+    expect(requests).toHaveLength(0);
+    await expect(page.locator('.modal-message.open')).toHaveCount(0);
+    await expectSameDocumentContext(page);
+  });
+
+  test('N.5 Cooldown sigue bloqueando envíos tras soft navigation', async ({ page }) => {
+    await installTurnstileMock(page);
+    const requests = await trackLeadRequests(page);
+
+    await page.goto('/');
+    await expect(contactSubmitButton(page)).toBeDisabled();
+    await markDocumentContext(page);
+    await page.evaluate(() => {
+      localStorage.setItem('lastFormSubmit', Date.now().toString());
+    });
+    await leaveAndReturnToLanding(page);
+
+    const submitButton = contactSubmitButton(page);
+    await expect(submitButton).toBeDisabled();
+    await fillValidContactForm(page);
+    await expect(submitButton).toBeEnabled();
+
+    await submitButton.click();
+    const errorModal = page.locator('#errorModal');
+    await expect(errorModal).toBeVisible();
+    await expect(errorModal.locator('.modal-message__text')).toContainText('Por favor espera');
+
+    expect(requests).toHaveLength(0);
+    await expectSameDocumentContext(page);
+  });
+
+  test('N.6 Análisis de contenido bloquea mensajes spam tras soft navigation', async ({ page }) => {
+    await installTurnstileMock(page);
+    const requests = await trackLeadRequests(page);
+
+    await page.goto('/');
+    await expect(contactSubmitButton(page)).toBeDisabled();
+    await markDocumentContext(page);
+    await leaveAndReturnToLanding(page);
+
+    const submitButton = contactSubmitButton(page);
+    await expect(submitButton).toBeDisabled();
+    await fillValidContactForm(page, {
+      message: 'Visita http://spam.example.com y compra ahora mismo',
+    });
+    await expect(submitButton).toBeEnabled();
+    await page.waitForTimeout(3500);
+
+    await submitButton.click();
+    const errorModal = page.locator('#errorModal');
+    await expect(errorModal).toBeVisible();
+    await expect(errorModal.locator('.modal-message__text')).toHaveText(
+      'El mensaje contiene contenido no permitido',
+    );
+
+    expect(requests).toHaveLength(0);
+    await expectSameDocumentContext(page);
+  });
+
+  test('N.7 Una respuesta en vuelo no actualiza una instancia posterior del formulario', async ({
+    page,
+  }) => {
+    await installTurnstileMock(page);
+    let releaseResponse: () => void = () => {};
+    const responseGate = new Promise<void>((resolve) => {
+      releaseResponse = resolve;
+    });
+    let requestReceived = false;
+    const requestBodies: LeadRequestBody[] = [];
+
+    await page.route(LEAD_ENDPOINT_PATTERN, async (route) => {
+      requestBodies.push((route.request().postDataJSON() ?? {}) as LeadRequestBody);
+      requestReceived = true;
+      await responseGate;
+      try {
+        await route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          body: JSON.stringify({ message: 'Recibido' }),
+        });
+      } catch {
+        // La petición pudo ser abortada por la navegación; es lo esperado.
+      }
+    });
+
+    await page.goto('/');
+    await expect(contactSubmitButton(page)).toBeDisabled();
+    await markDocumentContext(page);
+    await fillValidContactForm(page);
+    await expect(contactSubmitButton(page)).toBeEnabled();
+    await page.waitForTimeout(3500);
+    await contactSubmitButton(page).click();
+    await expect.poll(() => requestReceived).toBe(true);
+
+    await navigateSoft(page, '/servicios');
+    await navigateSoft(page, '/');
+    await expectSameDocumentContext(page);
+
+    const submitButton = contactSubmitButton(page);
+    await expect(submitButton).toBeDisabled();
+    await page.fill('#name', 'Nuevo Usuario');
+
+    releaseResponse();
+    await page.waitForTimeout(500);
+
+    expect(requestBodies).toHaveLength(1);
+    await expect(page.locator('.modal-message.open')).toHaveCount(0);
+    await expect(page.locator('#name')).toHaveValue('Nuevo Usuario');
+    await expectSameDocumentContext(page);
   });
 });
