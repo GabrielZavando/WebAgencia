@@ -1,0 +1,55 @@
+---
+import { classNames } from '../../styles/class-names';
+---
+
+<section id="soberania" aria-labelledby="home-sovereignty-title" class="border-t border-white/10 bg-dark text-white">
+  <div class={classNames.homeSovereigntyContent}>
+    <header class={classNames.homeSovereigntyHeading}>
+      <span class={classNames.homeSovereigntyEyebrow}>Soberanía Digital</span>
+      <h2 id="home-sovereignty-title" class={classNames.homeSovereigntyTitle}>
+        Tu recepcionista es tuya, no un arriendo eterno.
+      </h2>
+    </header>
+
+    <div class={classNames.homeSovereigntyGrid}>
+      <article class={classNames.homeSovereigntyOwnedCard}>
+        <h3 class={classNames.homeSovereigntyCardTitle}>
+          <span class="material-symbols-outlined text-home-aquamarine" aria-hidden="true">lock_open</span>
+          Tuyo desde el día 1
+        </h3>
+        <ul class={classNames.homeSovereigntyList}>
+          <li>Funciona en tu propio número y con tus datos bajo tu control.</li>
+          <li>Si decides continuar solo, te quedas con toda la arquitectura operando.</li>
+          <li>Entrenamiento artesanal adaptado a la voz real de tu negocio.</li>
+        </ul>
+      </article>
+
+      <article class={classNames.homeSovereigntyCard}>
+        <h3 class={classNames.homeSovereigntyCardTitle}>
+          <span class="material-symbols-outlined text-white/60" aria-hidden="true">lock</span>
+          Arriendo tradicional
+        </h3>
+        <ul class={classNames.homeSovereigntyList}>
+          <li>Pagas todos los meses por un sistema que nunca te pertenece.</li>
+          <li>Si dejas de pagar la suscripción, pierdes historial y flujos.</li>
+          <li>Plantillas genéricas que suenan igual a cualquier otro comercio.</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class={classNames.homeGuaranteesGrid}>
+      <article class={classNames.homeGuaranteeCard}>
+        <h3 class={classNames.homeGuaranteeTitle}>Garantía 1 · Firmada</h3>
+        <p class={classNames.homeGuaranteeDescription}>Acuerdo claro por escrito sobre alcance, plazos y entrega de propiedad.</p>
+      </article>
+      <article class={classNames.homeGuaranteeCard}>
+        <h3 class={classNames.homeGuaranteeTitle}>Garantía 2 · 50 pruebas</h3>
+        <p class={classNames.homeGuaranteeDescription}>Validamos 50 conversaciones reales contigo antes de dejarla atendiendo sola.</p>
+      </article>
+      <article class={classNames.homeGuaranteeCard}>
+        <h3 class={classNames.homeGuaranteeTitle}>Garantía 3 · Marcha blanca</h3>
+        <p class={classNames.homeGuaranteeDescription}>Acompañamiento supervisado durante el arranque para ajustar cada detalle.</p>
+      </article>
+    </div>
+  </div>
+</section>

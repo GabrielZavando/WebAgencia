@@ -1,0 +1,156 @@
+---
+import { companyConfig } from '../../config/company.config';
+import { classNames } from '../../styles/class-names';
+import { createWhatsAppHref } from '../../utils/whatsapp';
+
+const whatsappHref = createWhatsAppHref(companyConfig.phone);
+---
+
+<section id="inicio" aria-labelledby="home-hero-title" class="bg-dark text-white">
+  <div class={classNames.homeHeroContent}>
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <div class={classNames.homeHeroDecorationLeft}></div>
+      <div class={classNames.homeHeroDecorationRight}></div>
+    </div>
+
+    <div class={classNames.homeHeroCopy}>
+      <span class={classNames.homeEyebrow}>Recepcionista IA para WhatsApp · 24/7</span>
+      <h1 id="home-hero-title" class={classNames.homeHeroTitle}>
+        Tu negocio <span class={classNames.homeHeroAccent}>nunca cierra.</span>
+      </h1>
+      <p class={classNames.homeHeroText}>
+        Son las 11 de la noche y tu WhatsApp sigue respondiendo con tu tono, cotizando servicios y agendando horas. Sin que tú tengas que soltar la cena ni el descanso.
+      </p>
+    </div>
+
+    <div class={classNames.homeHeroActions}>
+      <a
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Escríbele por WhatsApp a la Recepcionista IA"
+        class={classNames.homePrimaryAction}
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">forum</span>
+        Escríbele por WhatsApp
+      </a>
+      <a href="#contacto" class={classNames.homeSecondaryAction}>
+        Sesión de Diagnóstico
+      </a>
+    </div>
+
+    <div class={classNames.homeHeroDemoGrid}>
+      <div class={classNames.homeSideNotes}>
+        <article class={classNames.homeNoteCard}>
+          <div class={classNames.homeNoteHeading}>
+            <span class="material-symbols-outlined" aria-hidden="true">nights_stay</span>
+            <span>22:14 hrs</span>
+          </div>
+          <p class={classNames.homeNoteText}>Responde en menos de 60 segundos con tus datos reales.</p>
+        </article>
+        <article class={classNames.homeNoteCard}>
+          <div class={classNames.homeNoteHeading}>
+            <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
+            <span>23:40 hrs</span>
+          </div>
+          <p class={classNames.homeNoteText}>Agenda reuniones o visitas directo en tu calendario.</p>
+        </article>
+      </div>
+
+      <div class={classNames.homeChatColumn}>
+        <article
+          id="chat-demo"
+          aria-label="Ejemplo de conversación con la Recepcionista IA"
+          class={classNames.homeChatCard}
+          data-chat-demo
+        >
+          <header class={classNames.homeChatHeader}>
+            <div class={classNames.homeChatIdentity}>
+              <span class={classNames.homeChatAvatar} aria-hidden="true">
+                <span class="material-symbols-outlined">support_agent</span>
+              </span>
+              <div class="min-w-0">
+                <p class={classNames.homeChatName}>Recepcionista IA · Gabriel</p>
+                <p class={classNames.homeChatPresence}>En línea · responde en &lt;60 s</p>
+              </div>
+            </div>
+            <span class={classNames.homeChatStatus}>24/7</span>
+          </header>
+
+          <div class={classNames.homeChatMessages} data-chat-messages>
+            <div class={classNames.homeChatIncomingBubble} data-chat-message="client-1">
+              <p class={classNames.homeChatMessage}>Hola, ¿atienden hoy?</p>
+              <span class={classNames.homeChatTime}>22:10</span>
+            </div>
+            <div
+              class={classNames.homeChatOutgoingBubble}
+              data-chat-message="typing-1"
+              aria-hidden="true"
+              hidden
+            >
+              <div class={classNames.homeTypingDots}>
+                <span class={classNames.homeTypingDotFirst} data-typing-dot></span>
+                <span class={classNames.homeTypingDotSecond} data-typing-dot></span>
+                <span class={classNames.homeTypingDotThird} data-typing-dot></span>
+              </div>
+            </div>
+            <div class={classNames.homeChatOutgoingBubble} data-chat-message="bot-1">
+              <p class={classNames.homeChatMessage}>¡Hola! Soy la recepcionista IA de Gabriel 🤖 Atiendo 24/7. ¿Buscas precios o agendar una demo?</p>
+              <span class={classNames.homeChatTime}>22:10 ✓✓</span>
+            </div>
+            <div class={classNames.homeChatIncomingBubble} data-chat-message="client-2">
+              <p class={classNames.homeChatMessage}>Precios del plan Comercial</p>
+              <span class={classNames.homeChatTime}>22:11</span>
+            </div>
+            <div
+              class={classNames.homeChatOutgoingBubble}
+              data-chat-message="typing-2"
+              aria-hidden="true"
+              hidden
+            >
+              <div class={classNames.homeTypingDots}>
+                <span class={classNames.homeTypingDotFirst} data-typing-dot></span>
+                <span class={classNames.homeTypingDotSecond} data-typing-dot></span>
+                <span class={classNames.homeTypingDotThird} data-typing-dot></span>
+              </div>
+            </div>
+            <div class={classNames.homeChatOutgoingBubble} data-chat-message="bot-2">
+              <p class={classNames.homeChatMessage}>Comercial ⭐: $390.000 en 3 cuotas + $39.000/mes. Responde y cotiza por ti 24/7. ¿Te agendo 30 min gratis? 🗓️</p>
+              <span class={classNames.homeChatTime}>22:11 ✓✓</span>
+            </div>
+          </div>
+
+          <div class={classNames.homeChatFooter}>
+            <span>Escribe un mensaje de prueba...</span>
+            <span class={classNames.homeChatSend} aria-hidden="true">
+              <span class="material-symbols-outlined">send</span>
+            </span>
+          </div>
+        </article>
+      </div>
+
+      <div class={classNames.homeSideNotes}>
+        <article class={classNames.homeNoteCard}>
+          <div class={classNames.homeNoteHeading}>
+            <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+            <span>Entrenada a mano</span>
+          </div>
+          <p class={classNames.homeNoteText}>Habla como tú, sin menús robotizados ni respuestas frías.</p>
+        </article>
+        <article class={classNames.homeNoteCard}>
+          <div class={classNames.homeNoteHeading}>
+            <span class="material-symbols-outlined" aria-hidden="true">lock_open</span>
+            <span>Tuya desde el día 1</span>
+          </div>
+          <p class={classNames.homeNoteText}>Sin arriendo eterno ni dependencia de plataformas ajenas.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initChatDemo } from '../../scripts/chat-demo';
+
+  document.addEventListener('astro:page-load', initChatDemo);
+</script>

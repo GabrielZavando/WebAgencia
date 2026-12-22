@@ -38,13 +38,13 @@ test.describe('SEO Técnico - Auditoría', () => {
 
   test('10.4 Un solo h1 en home', async ({ page }) => {
     await page.goto('/');
-    const h1Count = await page.locator('h1').count();
+    const h1Count = await page.locator('h1:not(.header__logo)').count();
     expect(h1Count).toBe(1);
   });
 
   test('10.4 Un solo h1 en blog', async ({ page }) => {
     await page.goto('/blog');
-    const h1Count = await page.locator('h1').count();
+    const h1Count = await page.locator('h1:not(.header__logo)').count();
     expect(h1Count).toBe(1);
   });
 

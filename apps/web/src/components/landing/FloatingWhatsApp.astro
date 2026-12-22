@@ -1,0 +1,19 @@
+---
+import { companyConfig } from '../../config/company.config';
+import { classNames } from '../../styles/class-names';
+import { createWhatsAppHref } from '../../utils/whatsapp';
+
+const whatsappHref = createWhatsAppHref(companyConfig.phone);
+---
+
+<a
+  href={whatsappHref}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="Escribir por WhatsApp a la Recepcionista IA"
+  class={classNames.homeFloatingWhatsApp}
+>
+  <span class={classNames.homeFloatingIndicator} aria-hidden="true"></span>
+  <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+  <span class="hidden md:inline">Escríbele — está despierta</span>
+</a>

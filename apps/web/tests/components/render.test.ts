@@ -81,7 +81,7 @@ describe('shared components characterization (Container API)', () => {
     },
   );
 
-  it('Header renders the site header with nav links from menu.json', async () => {
+  it('Header renders the site header with Home nav links from menu.json', async () => {
     const container = await experimental_AstroContainer.create();
     const config = await getSystemConfig();
     const html = await container.renderToString(Header, {
@@ -92,7 +92,7 @@ describe('shared components characterization (Container API)', () => {
     expect(html).toContain('class="header');
     expect(html).toContain('aria-label="Abrir menú"');
     expect(html).toContain('class="nav__list"');
-    for (const item of menuData.menuItems) {
+    for (const item of menuData.homeMenuItems) {
       expect(html).toContain(`href="${item.href}"`);
       expect(html).toContain(item.text);
     }

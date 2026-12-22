@@ -18,9 +18,14 @@
 **Propósito**: Navegación principal del sitio, sticky en scroll.
 
 **Props**:
-- `menuItems: { label: string; href: string }[]` — Items del menú (de `src/data/menu.json`).
-- `logoUrl: string` — URL del logo.
-- `logoText: string` — Texto del logo (fallback).
+- `alwaysScrolled: boolean` — Fuerza el estado con fondo sólido (opcional).
+- `config: SystemConfig` — Configuración pública que proporciona el nombre y la URL del logo existente.
+
+**Navegación**:
+- Las páginas distintas de Home usan los enlaces de `src/data/menu.json`.
+- En Home, los enlaces apuntan a `#reporte`, `#metodo`, `#planes`, `#soberania`, `#faq` y `#contacto`; `/servicios` y `/blog` se conservan.
+- Al navegar con Astro View Transitions, los enlaces se actualizan de forma idempotente y se restauran al salir de Home.
+- El markup y asset del logo permanecen compartidos e inalterados.
 
 **Estados**:
 - `scrolled` — Header con fondo sólido tras scroll.
@@ -35,9 +40,8 @@
 - ❌ Modales (usar `Modal.astro`).
 
 **A11y**:
-- `role="navigation"` en `<nav>`.
-- `aria-label="Main navigation"` en `<nav>`.
-- Focus visible en enlaces.
+- `<nav aria-label="Navegación principal">` identifica la navegación.
+- Los enlaces mantienen foco visible y los enlaces de Home conducen a secciones existentes.
 
 ---
 
@@ -232,8 +236,10 @@
 **Props**:
 - `title: string` — Título de la página.
 - `description: string` — Meta description.
-- `canonicalUrl: string` — URL canónica.
-- `ogImage: string` — Imagen Open Graph.
+- `faviconUrl?: string` — URL del favicon.
+- `forcedTheme?: 'light' | 'dark'` — Tema forzado.
+- `ogTitle?: string`, `ogDescription?: string`, `ogImage?: string` — Metadatos Open Graph.
+- `includeOgUrl?: boolean` — Emite `og:url` con la URL canónica; solo Home lo activa.
 
 **Casos de uso**:
 - ✅ `<Head>` de todas las páginas.
@@ -260,6 +266,119 @@
 **A11y**:
 - `aria-label="Hero banner"`.
 - Contraste del texto sobre overlay.
+
+---
+
+### `HomeHero.astro`
+
+**Propósito**: Hero de la página principal con una demostración estática de conversación de la Recepcionista IA para WhatsApp.
+
+**Props**: Ninguna. El enlace de WhatsApp se genera desde el teléfono de `companyConfig`.
+
+**Estructura**:
+- Título y descripción de la propuesta.
+- Acciones de WhatsApp y sesión de diagnóstico.
+- Conversación de ejemplo y tarjetas laterales de valor.
+
+**A11y**:
+- Región identificada por el título `home-hero-title`.
+- Iconos decorativos ocultos a tecnologías de asistencia y enlace de WhatsApp con nombre accesible.
+
+---
+
+### `ProblemReport.astro`
+
+**Propósito**: Explicar el costo de no responder fuera de horario y mostrar un ejemplo del Reporte de la Mañana.
+
+**Props**: Ninguna. El contenido es estático y se renderiza durante el build.
+
+**Estructura**:
+- Problema comercial con dos consecuencias concretas.
+- Tarjeta de reporte con métricas y ejemplos de seguimiento.
+
+**A11y**:
+- Región identificada por su encabezado.
+- Métricas agrupadas en una lista descriptiva y los iconos decorativos marcados como ocultos.
+
+---
+
+### `Method.astro`
+
+**Propósito**: Mostrar el proceso de implementación de la Recepcionista IA en cuatro pasos.
+
+**Props**: Ninguna. Los cuatro pasos son contenido estático del sitio.
+
+**Estructura**:
+- Lista ordenada de diagnóstico, arquitectura, implementación y transferencia.
+- Cada paso muestra su número, título y descripción.
+
+**A11y**:
+- Región identificada por su encabezado y pasos agrupados en una lista ordenada.
+- Los iconos son decorativos y se ocultan a tecnologías de asistencia.
+
+---
+
+### `Sovereignty.astro`
+
+**Propósito**: Comparar la propiedad de la Recepcionista IA con un arriendo tradicional y presentar las tres garantías del servicio.
+
+**Props**: Ninguna. La comparación y las garantías son contenido estático.
+
+**Estructura**:
+- Comparación entre propiedad del cliente y arriendo tradicional.
+- Tres tarjetas de garantía: acuerdo firmado, 50 pruebas y marcha blanca.
+
+**A11y**:
+- Región identificada por su encabezado y contenido organizado en listas semánticas.
+- Los iconos son decorativos y se ocultan a tecnologías de asistencia.
+
+---
+
+### `Faq.astro`
+
+**Propósito**: Responder dudas comunes antes de iniciar la implementación.
+
+**Props**: Ninguna. Las respuestas son contenido estático del sitio.
+
+**Estados**:
+- `open` — Respuesta visible mediante el atributo nativo `open` de `<details>`.
+- `closed` — Solo se muestra la pregunta dentro de `<summary>`.
+
+**A11y**:
+- Usa `<details>` y `<summary>` nativos, operables con teclado y sin framework cliente.
+- Los iconos de expansión son decorativos y se ocultan a tecnologías de asistencia.
+
+---
+
+### `ClosingCTA.astro`
+
+**Propósito**: Presentar la invitación final para conversar con Gabriel y conectar con el formulario de contacto.
+
+**Props**: Ninguna. La foto procede del asset local y el enlace de WhatsApp usa el teléfono de `companyConfig`.
+
+**Estructura**:
+- Foto local de Gabriel, texto de cierre y acciones para agendar o escribir por WhatsApp.
+- El CTA de diagnóstico apunta al formulario existente `#contacto`.
+
+**A11y**:
+- Región identificada por su encabezado y foto con texto alternativo descriptivo.
+- Los enlaces tienen nombres accesibles y el CTA externo usa `rel="noopener noreferrer"`.
+
+---
+
+### `FloatingWhatsApp.astro`
+
+**Propósito**: Mantener disponible un acceso flotante para iniciar una conversación por WhatsApp.
+
+**Props**: Ninguna. El destino `wa.me` se deriva del teléfono configurado de la empresa.
+
+**Responsive**:
+- En móvil se muestra como un control compacto de solo icono (48px de ancho).
+- Desde `md` recupera el indicador y la etiqueta visible.
+
+**A11y**:
+- Enlace con `aria-label` descriptivo; los iconos y el indicador visual se marcan como decorativos.
+- El enlace externo usa `rel="noopener noreferrer"`.
 
 ---
 
@@ -315,19 +434,20 @@
 
 ### `Plans.astro`
 
-**Propósito**: Sección de planes tarifarios (3 packs).
+**Propósito**: Mostrar los tres planes comerciales con presentación de precio, alcance y acciones de contacto.
 
-**Props**:
-- `plans: { name: string; price: string; features: string[]; cta: string }[]` — Lista de planes.
-- `highlighted: number` — Índice del plan destacado.
+**Datos**:
+- Lee los planes desde `src/data/plans.json` durante el build.
+- No consulta la API ni modifica los precios del archivo de datos.
 
 **Estados**:
-- `monthly` — Precio mensual.
-- `annual` — Precio anual (con descuento).
+- `6 meses` — Estado inicial; muestra valor mensual, total del periodo y sin ahorro visible.
+- `12 meses` — Actualiza valor mensual, total del periodo y ahorro en cada tarjeta.
 
 **A11y**:
-- `aria-label="Pricing plans"`.
-- Contraste de precios.
+- El checkbox `#period-switch` tiene nombre accesible y se asocia a su etiqueta visual.
+- El control funciona por teclado y actualiza los importes de los tres planes.
+- Los planes se presentan en tarjetas con títulos y secciones semánticas.
 
 ---
 
