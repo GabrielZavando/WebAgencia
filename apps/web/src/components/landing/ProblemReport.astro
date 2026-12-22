@@ -1,0 +1,64 @@
+---
+import { classNames } from '../../styles/class-names';
+---
+
+<section id="reporte" aria-labelledby="problem-report-title" class="border-t border-white/10 bg-dark text-white">
+  <div class={classNames.homeReportContent}>
+    <div class={classNames.homeProblemCopy}>
+      <span class={classNames.homeProblemLabel}>El costo invisible de cerrar a las 19:00</span>
+      <h2 id="problem-report-title" class={classNames.homeProblemTitle}>
+        Mientras descansas, tus clientes igual escriben.
+      </h2>
+      <p class={classNames.homeProblemText}>
+        Quien cotiza a las diez de la noche suele elegir al primero que le responde claro. Si contestas al día siguiente, muchas veces ya cerró con otro.
+      </p>
+      <ul class={classNames.homeProblemPoints}>
+        <li class={classNames.homeProblemPoint}>
+          <span class="material-symbols-outlined text-home-neon-pink" aria-hidden="true">schedule</span>
+          <span>Consultas nocturnas que se enfrían antes del desayuno</span>
+        </li>
+        <li class={classNames.homeProblemPoint}>
+          <span class="material-symbols-outlined text-home-neon-pink" aria-hidden="true">phone_missed</span>
+          <span>Fines de semana interrumpidos respondiendo lo mismo</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class={classNames.homeReportColumn}>
+      <article class={classNames.homeReportCard}>
+        <header class={classNames.homeReportHeader}>
+          <h3 class={classNames.homeReportTitle}>
+            <span class="material-symbols-outlined text-home-aquamarine" aria-hidden="true">wb_sunny</span>
+            El Reporte de la Mañana
+          </h3>
+          <span class={classNames.homeReportTimestamp}>WhatsApp · 07:30 AM</span>
+        </header>
+
+        <div class={classNames.homeReportMessage}>
+          <p class={classNames.homeReportIntro}>
+            Buenos días, Gabriel. Esto atendimos anoche entre las 21:00 y las 07:00:
+          </p>
+          <dl class={classNames.homeReportMetrics}>
+            <div class={classNames.homeReportMetric}>
+              <dd class={classNames.homeReportMetricValue}>7</dd>
+              <dt class={classNames.homeReportMetricLabel}>consultas resueltas</dt>
+            </div>
+            <div class={classNames.homeReportMetric}>
+              <dd class={classNames.homeReportMetricValue}>3</dd>
+              <dt class={classNames.homeReportMetricLabel}>cotizaciones enviadas</dt>
+            </div>
+            <div class={classNames.homeReportMetric}>
+              <dd class={classNames.homeReportMetricValue}>2</dd>
+              <dt class={classNames.homeReportMetricLabel}>reuniones agendadas</dt>
+            </div>
+          </dl>
+          <p class={classNames.homeReportDetails}>
+            • Camila R. (Clínica Dental) quedó confirmada para hoy a las 11:00 hrs.<br />
+            • Constructora Pacífico pidió propuesta formal; te dejé el resumen listo para revisar.
+          </p>
+          <span class={classNames.homeReportFooter}>07:30 ✓✓</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>

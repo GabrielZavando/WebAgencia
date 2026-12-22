@@ -26,6 +26,18 @@
 | `--color-neutral` | `#2F2F2F` | `47, 47, 47` | Elementos neutros, bordes oscuros |
 | `--color-teal` | `#00A3A3` | `0, 163, 163` | Badges, acentos decorativos, switches |
 
+### Paleta específica de Home
+
+Estos tokens se reservan para la nueva landing de Home. Los tokens existentes
+`--color-white` y `--color-dark` se reutilizan para White y Dark Amethyst; no se
+redefinen los colores globales de marca.
+
+| Token | Hex | RGB | Uso |
+|---|---|---|---|
+| `--color-home-neon-pink` | `#FF0181` | `255, 1, 129` | Énfasis magenta en Home |
+| `--color-home-aquamarine` | `#01FFE1` | `1, 255, 225` | Acentos cian en Home |
+| `--color-home-royal-violet` | `#7C09D8` | `124, 9, 216` | Superficies y acentos violetas en Home |
+
 ### RGB tripletas (para transparencias)
 
 | Token | RGB |
@@ -223,6 +235,22 @@
 | `--padding-section` | `2rem` | Secciones |
 | `--padding-container` | `1.5rem` | Contenedores |
 
+## Radios
+
+Escala extraída de `modelo.html` y aplicada de forma coherente en Home y en los
+componentes compartidos (Header, Modals, Contact, Plans, Workflow, Service
+cards, FAQ, CTA cards, chat demo/bubbles y botón flotante). Los estilos de Blog
+no se modifican.
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--radius` | `12px` | Radio base (`rounded`), campos de formulario y métricas pequeñas |
+| `--radius-sm` | `6px` | Esquina superior izquierda/derecha de burbujas del chat |
+| `--radius-md` | `16px` | Paneles `<details>` de FAQ |
+| `--radius-lg` | `20px` | Tarjetas, burbujas, planes, Workflow y Service cards |
+| `--radius-xl` | `28px` | Paneles principales, modales, chat demo y cierre |
+| `--radius-full` | `9999px` | Pills, botones CTA, círculos y botón flotante |
+
 ## Sombras
 
 | Token | Valor | Uso |
@@ -232,6 +260,18 @@
 | `--shadow-lg` | `0 10px 15px -3px rgba(0, 0, 0, 0.1)` | Sombra grande |
 | `--shadow-xl` | `0 20px 25px -5px rgba(0, 0, 0, 0.1)` | Sombra extra grande |
 | `--shadow-hover` | `0 12px 28px rgba(0, 0, 0, 0.12)` | Hover de tarjetas |
+| `--shadow-home-chat-glow` | `0 0 20px rgba(124, 9, 216, 0.3), 0 0 40px rgba(124, 9, 216, 0.1)` | Glow neón sutil del chat demo de Home |
+
+### Animación de typing del chat de Home
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--animate-home-typing-1` | `home-typing-wave 1s ease-in-out 0s infinite` | Primer dot de typing |
+| `--animate-home-typing-2` | `home-typing-wave 1s ease-in-out 0.2s infinite` | Segundo dot de typing |
+| `--animate-home-typing-3` | `home-typing-wave 1s ease-in-out 0.4s infinite` | Tercer dot de typing |
+
+La animación se aplica con variantes `motion-safe:*` para quedar desactivada
+cuando el usuario prefiere movimiento reducido.
 
 ## Z-index (jerarquía)
 

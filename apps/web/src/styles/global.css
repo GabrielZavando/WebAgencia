@@ -15,6 +15,36 @@
   --color-neutral: #2F2F2F;
   --color-teal: #00A3A3;
 
+  /* === Home-only palette tokens === */
+  --color-home-neon-pink: #FF0181;
+  --color-home-aquamarine: #01FFE1;
+  --color-home-royal-violet: #7C09D8;
+
+  /* === Border radius scale (modelo.html) === */
+  --radius: 12px;
+  --radius-sm: 6px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 9999px;
+
+  /* === Home chat surface tokens === */
+  --shadow-home-chat-glow: 0 0 20px rgba(124, 9, 216, 0.3), 0 0 40px rgba(124, 9, 216, 0.1);
+  --animate-home-typing-1: home-typing-wave 1s ease-in-out 0s infinite;
+  --animate-home-typing-2: home-typing-wave 1s ease-in-out 0.2s infinite;
+  --animate-home-typing-3: home-typing-wave 1s ease-in-out 0.4s infinite;
+
+  @keyframes home-typing-wave {
+    0%, 60%, 100% {
+      transform: translateY(0);
+      opacity: 0.6;
+    }
+    30% {
+      transform: translateY(-0.35rem);
+      opacity: 1;
+    }
+  }
+
   /* === Fuentes === */
   --font-primary: 'Open Sans', system-ui, sans-serif;
   --font-headings: 'Montserrat', system-ui, sans-serif;
@@ -188,8 +218,8 @@
   --border: var(--color-border);
   --input: var(--color-border);
   --ring: var(--color-primary);
-  /* Site design language is squared (btn-cta uses border-radius: 0) */
-  --radius: 0rem;
+  /* Radius scale aligned with modelo.html (see design-tokens.md) */
+  --radius: 12px;
 }
 
 @theme inline {
@@ -227,12 +257,6 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-input: var(--input);
   --color-ring: var(--ring);
-
-  /* Radius scale driven by --radius (squared design language) */
-  --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-xl: calc(var(--radius) + 4px);
 }
 
 body.menu-active {
@@ -659,7 +683,7 @@ footer {
   background: var(--color-primary);
   color: var(--color-white);
   text-transform: uppercase;
-  border-radius: 0;
+  border-radius: var(--radius-full);
   padding: var(--space-sm) var(--space-md);
   border: 2px solid var(--color-primary);
 }
@@ -697,7 +721,7 @@ footer {
   border: 2px solid var(--color-primary);
   color: var(--color-primary);
   text-transform: uppercase;
-  border-radius: 0;
+  border-radius: var(--radius-full);
   padding: var(--space-sm) var(--space-md);
 }
 
@@ -733,7 +757,7 @@ footer {
   border: 2px solid var(--color-accent);
   color: var(--color-accent);
   text-transform: uppercase;
-  border-radius: 0;
+  border-radius: var(--radius-full);
   padding: var(--space-sm) var(--space-md);
 }
 
@@ -777,7 +801,7 @@ footer {
   background-color: var(--color-primary);
   color: var(--color-white);
   border: none;
-  border-radius: 0;
+  border-radius: var(--radius-full);
   box-shadow: none;
   z-index: 440;
   opacity: 0;
@@ -825,6 +849,7 @@ footer {
   text-decoration: none;
   text-align: center;
   border: none;
+  border-radius: var(--radius-full);
   cursor: pointer;
   position: relative;
   overflow: hidden;
@@ -883,7 +908,7 @@ footer {
   height: 1rem;
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-top: 2px solid currentColor;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   animation: spin 1s linear infinite;
   margin-left: 0.5rem;
   vertical-align: middle;
@@ -980,6 +1005,7 @@ html[data-theme="dark"] .header.scrolled {
   align-items: center;
   background: none;
   border: none;
+  border-radius: var(--radius-full);
   padding: var(--space-xs);
   cursor: pointer;
   transition: var(--nav-transition);
@@ -1173,7 +1199,7 @@ textarea {
   background-color: var(--color-surface-secondary);
   border: none;
   box-shadow: inset 0 0 0 2px var(--color-border);
-  border-radius: 0;
+  border-radius: var(--radius);
   color: var(--color-text);
   font-family: var(--font-primary);
   font-size: var(--text-base);
@@ -1604,17 +1630,6 @@ select {
 
 .services-diagnostic__actions .btn-cta { min-width: 250px; }
 
-.services-diagnostic__actions .btn-cta--secondary {
-  background: transparent;
-  border: 1px solid var(--color-border);
-  color: var(--color-text);
-}
-
-.services-diagnostic__actions .btn-cta--secondary:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
-
 .service-details {
   display: flex;
   flex-direction: column;
@@ -1813,6 +1828,7 @@ select {
   overflow-y: auto;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
 }
 
@@ -1823,6 +1839,7 @@ select {
   width: 36px;
   height: 36px;
   border: none;
+  border-radius: var(--radius-full);
   background: transparent;
   color: var(--color-text-secondary);
   cursor: pointer;
@@ -1884,6 +1901,7 @@ select {
 .modal-message__content {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
   max-width: 420px;
   width: 90%;
   padding: 2.5rem 2rem;
@@ -1904,6 +1922,7 @@ select {
   width: 32px;
   height: 32px;
   border: none;
+  border-radius: var(--radius-full);
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;

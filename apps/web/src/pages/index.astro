@@ -1,19 +1,33 @@
 ---
+import { getImage } from "astro:assets";
+import gabriel from "../assets/img/gabriel.jpeg";
 import MainLayout from "../layouts/MainLayout.astro";
-import Banner from "../components/landing/Banner.astro";
-import ServicesLanding from "../components/landing/ServicesLanding.astro";
-import About from "../components/landing/About.astro";
-import Workflow from "../components/landing/Workflow.astro";
+import HomeHero from "../components/landing/HomeHero.astro";
+import ProblemReport from "../components/landing/ProblemReport.astro";
+import Method from "../components/landing/Method.astro";
 import Plans from "../components/landing/Plans.astro";
+import Sovereignty from "../components/landing/Sovereignty.astro";
+import Faq from "../components/landing/Faq.astro";
+import ClosingCTA from "../components/landing/ClosingCTA.astro";
 import Contact from "../components/landing/Contact.astro";
+import FloatingWhatsApp from "../components/landing/FloatingWhatsApp.astro";
+
+const ogImageAsset = await getImage({ src: gabriel, width: 1200, format: "webp" });
+const ogImage = new URL(
+  ogImageAsset.src,
+  Astro.site ?? "https://gabrielzavando.cl",
+).toString();
 ---
 
-<MainLayout>
-  <Banner />
-  <ServicesLanding />
-  <About />
-  <Workflow />
+<MainLayout ogImage={ogImage} includeOgUrl>
+  <HomeHero />
+  <ProblemReport />
+  <Method />
   <Plans />
+  <Sovereignty />
+  <Faq />
+  <ClosingCTA />
   <Contact />
+  <FloatingWhatsApp />
   <!-- Aquí puedes poner el botón scroll-top si es solo para la landing -->
 </MainLayout>

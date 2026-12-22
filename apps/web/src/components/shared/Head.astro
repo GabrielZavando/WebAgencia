@@ -10,6 +10,7 @@ interface Props {
   ogTitle?: string
   ogDescription?: string
   ogImage?: string
+  includeOgUrl?: boolean
 }
 
 const {
@@ -21,7 +22,8 @@ const {
   forcedTheme,
   ogTitle,
   ogDescription,
-  ogImage
+  ogImage,
+  includeOgUrl = false
 } = Astro.props
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://gabrielzavando.cl');
@@ -40,6 +42,7 @@ const gtmId = import.meta.env.PUBLIC_GTM_ID
 <meta property="og:title" content={ogTitle || title} />
 <meta property="og:description" content={ogDescription || description} />
 {ogImage && <meta property="og:image" content={ogImage} />}
+{includeOgUrl && <meta property="og:url" content={canonicalURL} />}
 
 <link
   rel="stylesheet"

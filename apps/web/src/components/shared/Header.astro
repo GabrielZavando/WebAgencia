@@ -4,7 +4,8 @@ import menuData from "../../data/menu.json";
 import type { SystemConfig } from "../../utils/config";
 
 const currentPath = Astro.url.pathname;
-const { menuItems } = menuData;
+const { menuItems, homeMenuItems } = menuData;
+const menuItemsForPage = currentPath === '/' ? homeMenuItems : menuItems;
 
 interface Props {
   alwaysScrolled?: boolean;
@@ -33,9 +34,9 @@ const { alwaysScrolled = false, config } = Astro.props;
             <span class="hamburger"></span>
         </button>
 
-        <nav class="nav">
+        <nav class="nav" aria-label="Navegación principal">
             <ul class="nav__list">
-                {menuItems.map(item => (
+                {menuItemsForPage.map(item => (
                     <li class="nav__item">
                         <a href={item.href}
                            class:list={[
@@ -56,10 +57,50 @@ const { alwaysScrolled = false, config } = Astro.props;
 </header>
 
 <script>
+    import sharedMenuData from '../../data/menu.json';
+
+    declare global {
+        interface Window {
+            __headerScrollHandler?: EventListener;
+        }
+    }
+
+    function synchronizeNavigation(): void {
+        const navList = document.querySelector<HTMLUListElement>('.nav__list');
+        const themeToggle = navList?.querySelector<HTMLLIElement>('.nav__theme-toggle');
+        if (!navList || !themeToggle) return;
+
+        const items = window.location.pathname === '/' ? sharedMenuData.homeMenuItems : sharedMenuData.menuItems;
+        const navItems = Array.from(navList.querySelectorAll<HTMLLIElement>(':scope > .nav__item'));
+
+        while (navItems.length > items.length) {
+            navItems.pop()?.remove();
+        }
+
+        while (navItems.length < items.length) {
+            const listItem = document.createElement('li');
+            listItem.className = 'nav__item';
+            const link = document.createElement('a');
+            link.className = 'btn-nav';
+            listItem.append(link);
+            navList.insertBefore(listItem, themeToggle);
+            navItems.push(listItem);
+        }
+
+        items.forEach((item, index) => {
+            const link = navItems[index]?.querySelector<HTMLAnchorElement>('a');
+            if (!link) return;
+            link.href = item.href;
+            link.textContent = item.text;
+        });
+    }
+
     function initHeader() {
-        const navToggle = document.querySelector('.nav-toggle') as HTMLElement;
-        const nav = document.querySelector('.nav');
-        const hamburger = document.querySelector('.hamburger');
+        synchronizeNavigation();
+
+        const navToggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
+        const nav = document.querySelector<HTMLElement>('.nav');
+        const hamburger = document.querySelector<HTMLElement>('.hamburger');
         const body = document.body;
         
         // Limpiar listeners previos (clonando nodos o removiendo handlers para evitar duplicates)
@@ -79,9 +120,9 @@ const { alwaysScrolled = false, config } = Astro.props;
         }
         
         // Cerrar menú al hacer click en un enlace (móvil)
-        const currentLinks = document.querySelectorAll('.nav__item a');
+        const currentLinks = document.querySelectorAll<HTMLAnchorElement>('.nav__item a');
         currentLinks.forEach(link => {
-            (link as HTMLAnchorElement).onclick = () => {
+            link.onclick = () => {
                 nav?.classList.remove('active');
                 hamburger?.classList.remove('active');
                 body.classList.remove('menu-active');
@@ -89,7 +130,7 @@ const { alwaysScrolled = false, config } = Astro.props;
         });
         
         // Animación de entrada del header
-        const header = document.querySelector('.header');
+        const header = document.querySelector<HTMLElement>('.header');
         if (header) {
             // Activar animación inmediatamente
             setTimeout(() => {
@@ -101,20 +142,23 @@ const { alwaysScrolled = false, config } = Astro.props;
         const isAlwaysScrolled = header?.hasAttribute('data-always-scrolled');
         
         if (!isAlwaysScrolled) {
-            window.removeEventListener('scroll', (window as any)._headerScrollHandler);
-            (window as any)._headerScrollHandler = () => {
+            if (window.__headerScrollHandler) {
+                window.removeEventListener('scroll', window.__headerScrollHandler);
+            }
+            const headerScrollHandler: EventListener = () => {
                 if (window.scrollY > 100) {
                     header?.classList.add('scrolled');
                 } else {
                     header?.classList.remove('scrolled');
                 }
             };
-            window.addEventListener('scroll', (window as any)._headerScrollHandler);
+            window.__headerScrollHandler = headerScrollHandler;
+            window.addEventListener('scroll', headerScrollHandler);
         }
 
         // --- Active State Calculation (Fix for transition:persist) ---
         const currentPath = window.location.pathname;
-        const navLinks = document.querySelectorAll('.btn-nav');
+        const navLinks = document.querySelectorAll<HTMLAnchorElement>('.btn-nav');
         
         // Reset all active states first
         navLinks.forEach(link => link.classList.remove('active'));

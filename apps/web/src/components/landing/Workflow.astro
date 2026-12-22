@@ -184,7 +184,7 @@
   justify-content: center;
   width: var(--circle-size);
   height: var(--circle-size);
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   border: 3px solid var(--step-color);
   background-color: var(--circle-bg);
   margin: 0 auto;
@@ -201,6 +201,7 @@
 
 .workflow-step__content {
   background-color: var(--card-bg);
+  border-radius: var(--radius-lg);
   padding: var(--space-lg);
   box-shadow: none;
   transition: all var(--transition-normal) ease;
@@ -331,7 +332,7 @@
   font-size: var(--text-xs);
   width: 16px;
   height: 16px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   background-color: var(--step-bg);
   display: flex;
   align-items: center;

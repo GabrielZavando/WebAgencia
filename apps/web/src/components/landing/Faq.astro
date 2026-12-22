@@ -1,0 +1,38 @@
+---
+import { classNames } from '../../styles/class-names';
+---
+
+<section id="faq" aria-labelledby="home-faq-title" class="border-t border-white/10 bg-dark text-white">
+  <div class={classNames.homeFaqContent}>
+    <header class={classNames.homeFaqHeading}>
+      <span class={classNames.homeFaqEyebrow}>Preguntas frecuentes</span>
+      <h2 id="home-faq-title" class={classNames.homeFaqTitle}>Dudas comunes antes de partir</h2>
+    </header>
+
+    <div class={classNames.homeFaqList}>
+      <details name="home-faq" open class={classNames.homeFaqItem}>
+        <summary class={classNames.homeFaqSummary}>
+          <span>¿Mis clientes van a notar que hablan con un sistema automático?</span>
+          <span class="material-symbols-outlined text-home-aquamarine transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+        </summary>
+        <p class={classNames.homeFaqAnswer}>No suena a menú de opciones ni a respuestas frías. La entrenamos con tu manera real de explicar tus servicios, tus horarios y tus precios.</p>
+      </details>
+
+      <details name="home-faq" class={classNames.homeFaqItem}>
+        <summary class={classNames.homeFaqSummary}>
+          <span>¿Qué pasa si un cliente pregunta algo muy específico o delicado?</span>
+          <span class="material-symbols-outlined text-home-aquamarine transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+        </summary>
+        <p class={classNames.homeFaqAnswer}>Le toma los datos con amabilidad, le avisa que tú lo verás a primera hora y te deja el caso destacado en el Reporte de la Mañana.</p>
+      </details>
+
+      <details name="home-faq" class={classNames.homeFaqItem}>
+        <summary class={classNames.homeFaqSummary}>
+          <span>¿Por qué solo toman 2 cupos al mes?</span>
+          <span class="material-symbols-outlined text-home-aquamarine transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+        </summary>
+        <p class={classNames.homeFaqAnswer}>Porque cada recepcionista se construye y entrena a mano junto a ti. No vendemos paquetes en serie: preferimos cuidar cada implementación de principio a fin.</p>
+      </details>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,561 @@
+<!DOCTYPE html><html lang="es" class="dark scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Concepto A · Pulso Directo — Gabriel Zavando</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-bg': '#1D0033',
+        'brand-text': '#FEFFFE',
+        'brand-magenta': '#FF0181',
+        'brand-cyan': '#01FFE1',
+        'brand-violet': '#7C09D8',
+        'primary': '#7C09D8',
+        'on-primary': '#FEFFFE',
+        'primary-container': '#480082',
+        'on-primary-container': '#EFDBFF',
+        'secondary': '#C40062',
+        'on-secondary': '#FEFFFE',
+        'secondary-container': '#65002F',
+        'on-secondary-container': '#FFD9E1',
+        'tertiary': '#01FFE1',
+        'on-tertiary': '#00201B',
+        'tertiary-container': '#003730',
+        'on-tertiary-container': '#B5FFEF',
+        'surface': '#1D0033',
+        'on-surface': '#FEFFFE',
+        'surface-container-low': '#24053D',
+        'surface-container': '#2D0A4A',
+        'surface-container-high': '#381259',
+        'surface-container-highest': '#451B6B',
+        'on-surface-variant': '#CDC3D2',
+        'outline': '#655B6D',
+        'outline-variant': '#3D2454',
+        'success': '#01FFE1',
+        'on-success': '#00201B',
+        'error': '#FF5449',
+        'on-error': '#1D0033',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-brand-magenta selection:text-on-surface">
+  <div class="min-h-[1024px] relative overflow-x-clip bg-surface pb-24" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Burbujas decorativas sutiles en el fondo -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden opacity-20">
+      <div class="absolute top-28 left-12 w-24 h-12 rounded-xl border border-outline-variant"></div>
+      <div class="absolute top-64 right-16 w-32 h-14 rounded-xl border border-outline-variant"></div>
+      <div class="absolute bottom-40 left-20 w-28 h-12 rounded-xl border border-outline-variant"></div>
+    </div>
+
+    <!-- Navegación fija -->
+    <header class="fixed top-0 left-0 right-0 z-40 bg-surface-container-low/95 border-b border-outline-variant">
+      <div class="max-w-6xl mx-auto px-gutter-md md:px-gutter-xl h-20 flex items-center justify-between gap-gutter-md">
+        <a href="#inicio" class="flex items-center gap-gutter-md min-w-0">
+          <span class="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center font-headline text-title-lg text-on-primary shadow-[0_0_18px_rgba(124,9,216,0.5)]">GZ</span>
+          
+        </a>
+
+        <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="#reporte" class="font-label text-label-md text-on-surface-variant hover:text-brand-cyan transition-colors duration-state-change">Mientras duermes</a>
+          <a href="#metodo" class="font-label text-label-md text-on-surface-variant hover:text-brand-cyan transition-colors duration-state-change">Método</a>
+          <a href="#planes" class="font-label text-label-md text-on-surface-variant hover:text-brand-cyan transition-colors duration-state-change">Planes</a>
+          <a href="#soberania" class="font-label text-label-md text-on-surface-variant hover:text-brand-cyan transition-colors duration-state-change">Soberanía</a>
+          <a href="#faq" class="font-label text-label-md text-on-surface-variant hover:text-brand-cyan transition-colors duration-state-change">FAQ</a>
+        </nav>
+
+        <a href="#cierre" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm px-4 sm:px-gutter-lg py-2.5 rounded-full bg-secondary text-on-secondary font-label text-label-md border border-brand-magenta shadow-[0_0_20px_rgba(255,1,129,0.35)] hover:bg-brand-magenta hover:text-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Sesión de Diagnóstico</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="pt-20 relative z-10">
+
+      <!-- 1. HERO: Chat como protagonista absoluto -->
+      <section id="inicio" class="max-w-6xl mx-auto px-gutter-xl py-section-lg flex flex-col items-center text-center gap-gutter-xl">
+        
+
+        <div class="max-w-3xl flex flex-col items-center gap-gutter-md">
+          <h1 class="font-display text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+            Tu negocio <span class="text-brand-magenta">nunca cierra.</span>
+          </h1>
+          <p class="font-body text-body-lg text-on-surface-variant max-w-2xl text-pretty" data-design-text-token="body-lg">
+            Son las 11 de la noche y tu WhatsApp sigue respondiendo con tu tono, cotizando servicios y agendando horas. Sin que tú tengas que soltar la cena ni el descanso.
+          </p>
+        </div>
+
+        <!-- 2 CTAs -->
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md">
+          <a href="#cierre" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-4 rounded-full bg-secondary text-on-secondary font-label text-label-lg border border-brand-magenta shadow-[0_0_28px_rgba(255,1,129,0.4)] hover:bg-brand-magenta hover:text-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">forum</span>
+            <span data-design-text-token="label-lg">Escríbele por WhatsApp</span>
+          </a>
+          <a href="#cierre" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-4 rounded-full bg-surface-container text-on-surface font-label text-label-lg border border-outline-variant hover:border-brand-cyan hover:text-brand-cyan transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Sesión de Diagnóstico</span>
+          </a>
+        </div>
+
+        <!-- Teléfono protagonista central con burbujas flotantes alrededor -->
+        <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 items-center gap-gutter-lg pt-gutter-md">
+          <!-- Burbuja lateral izquierda -->
+          <div class="lg:col-span-3 flex flex-col gap-gutter-md text-left">
+            <div class="p-gutter-md rounded-lg bg-surface-container border border-outline-variant shadow-[0_0_20px_rgba(124,9,216,0.2)]">
+              <div class="flex items-center gap-gutter-sm text-brand-cyan mb-1">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">nights_stay</span>
+                <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">22:14 hrs</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Responde en menos de 60 segundos con tus datos reales.</p>
+            </div>
+            <div class="p-gutter-md rounded-lg bg-surface-container border border-outline-variant">
+              <div class="flex items-center gap-gutter-sm text-on-secondary-container mb-1">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">event_available</span>
+                <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">23:40 hrs</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Agenda reuniones o visitas directo en tu calendario.</p>
+            </div>
+          </div>
+
+          <!-- Teléfono central -->
+          <div class="lg:col-span-6 flex justify-center">
+            <div class="w-full max-w-sm rounded-xl bg-surface-container-low border-2 border-primary p-gutter-md shadow-[0_0_48px_rgba(124,9,216,0.35)] text-left">
+              <!-- Cabecera WhatsApp -->
+              <div class="flex items-center justify-between gap-gutter-sm pb-gutter-md mb-gutter-md border-b border-outline-variant">
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center border border-brand-cyan">
+                    <span class="material-symbols-outlined text-brand-cyan text-title-lg" aria-hidden="true">support_agent</span>
+                  </div>
+                  <div>
+                    <p class="font-title text-body-md text-on-surface" data-design-text-token="body-md">Recepcionista IA · Gabriel</p>
+                    <p class="font-label text-label-sm text-brand-cyan" data-design-text-token="label-sm">en línea · responde en &lt;60 s</p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm tabular-nums">24/7</span>
+              </div>
+
+              <!-- Mensajes del chat -->
+              <div class="flex flex-col gap-gutter-md">
+                <div class="self-start max-w-[85%] rounded-lg rounded-tl-sm bg-surface-container-high p-gutter-md border border-outline-variant">
+                  <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Hola, disculpa la hora. ¿Atienden consultas para mañana en la mañana?</p>
+                  <span class="block text-right font-label text-label-sm text-on-surface-variant tabular-nums mt-1">22:10</span>
+                </div>
+
+                <div class="self-end max-w-[90%] rounded-lg rounded-tr-sm bg-primary-container p-gutter-md border border-brand-magenta">
+                  <p class="font-body text-body-sm text-on-primary-container" data-design-text-token="body-sm">¡Hola! Sí, claro. Sigo atendiendo a esta hora. Tengo bloques disponibles mañana a las 10:00 o a las 11:30. ¿Cuál te acomoda más para dejarte agendado?</p>
+                  <span class="block text-right font-label text-label-sm text-brand-cyan tabular-nums mt-1">22:10 ✓✓</span>
+                </div>
+
+                <div class="self-start max-w-[80%] rounded-lg rounded-tl-sm bg-surface-container-high p-gutter-md border border-outline-variant">
+                  <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">A las 10:00 perfecto, muchas gracias.</p>
+                  <span class="block text-right font-label text-label-sm text-on-surface-variant tabular-nums mt-1">22:11</span>
+                </div>
+              </div>
+
+              <!-- Barra inferior de respuesta -->
+              <div class="mt-gutter-md pt-gutter-md border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+                <span class="font-body text-body-sm text-on-surface-variant">Escribe un mensaje de prueba...</span>
+                <span class="w-9 h-9 rounded-full bg-secondary flex items-center justify-center text-on-secondary">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">send</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Burbuja lateral derecha -->
+          <div class="lg:col-span-3 flex flex-col gap-gutter-md text-left">
+            <div class="p-gutter-md rounded-lg bg-surface-container border border-outline-variant">
+              <div class="flex items-center gap-gutter-sm text-brand-cyan mb-1">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">verified_user</span>
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Entrenada a mano</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface text-balance" data-design-text-token="body-sm">Habla como tú, sin menús robotizados ni respuestas frías.</p>
+            </div>
+            <div class="p-gutter-md rounded-lg bg-surface-container border border-outline-variant">
+              <div class="flex items-center gap-gutter-sm text-on-secondary-container mb-1">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">lock_open</span>
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Tuya desde el día 1</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Sin arriendo eterno ni dependencia de plataformas ajenas.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. DOLOR + EL REPORTE DE LA MAÑANA -->
+      <section id="reporte" class="max-w-6xl mx-auto px-gutter-xl py-section-lg border-t border-outline-variant">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <!-- Dolor -->
+          <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+            <span class="self-start px-3 py-1 rounded-full bg-surface-container border border-outline-variant font-label text-label-sm text-on-secondary-container" data-design-text-token="label-sm">El costo invisible de cerrar a las 19:00</span>
+            <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+              Mientras descansas, tus clientes igual escriben.
+            </h2>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Quien cotiza a las diez de la noche suele elegir al primero que le responde claro. Si contestas al día siguiente, muchas veces ya cerró con otro.
+            </p>
+            <div class="flex flex-col gap-gutter-sm pt-gutter-sm">
+              <div class="flex items-center gap-gutter-sm text-on-surface-variant">
+                <span class="material-symbols-outlined text-brand-magenta text-title-lg" aria-hidden="true">schedule</span>
+                <span class="font-body text-body-md" data-design-text-token="body-md">Consultas nocturnas que se enfrían antes del desayuno</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm text-on-surface-variant">
+                <span class="material-symbols-outlined text-brand-magenta text-title-lg" aria-hidden="true">phone_missed</span>
+                <span class="font-body text-body-md" data-design-text-token="body-md">Fines de semana interrumpidos respondiendo lo mismo</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pieza visual firma: El Reporte de la Mañana -->
+          <div class="lg:col-span-7">
+            <div class="rounded-xl bg-surface-container-low border border-brand-cyan p-gutter-xl shadow-[0_0_36px_rgba(1,255,225,0.12)]">
+              <div class="flex items-center justify-between gap-gutter-md pb-gutter-md mb-gutter-md border-b border-outline-variant">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-brand-cyan text-headline-sm" aria-hidden="true">wb_sunny</span>
+                  <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">El Reporte de la Mañana</span>
+                </div>
+                <span class="font-label text-label-sm text-brand-cyan tabular-nums" data-design-text-token="label-sm">WhatsApp · 07:30 AM</span>
+              </div>
+
+              <!-- Burbuja WhatsApp firma -->
+              <div class="rounded-lg rounded-tl-sm bg-surface-container-high border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+                <p class="font-body text-body-md text-on-surface font-semibold" data-design-text-token="body-md">
+                  Buenos días, Gabriel. Esto atendimos anoche entre las 21:00 y las 07:00:
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+                  <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant">
+                    <span class="font-headline text-headline-md text-brand-cyan tabular-nums block" data-design-text-token="headline-md">7</span>
+                    <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">consultas resueltas</span>
+                  </div>
+                  <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant">
+                    <span class="font-headline text-headline-md text-brand-magenta tabular-nums block" data-design-text-token="headline-md">3</span>
+                    <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">cotizaciones enviadas</span>
+                  </div>
+                  <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant">
+                    <span class="font-headline text-headline-md text-on-surface tabular-nums block" data-design-text-token="headline-md">2</span>
+                    <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">reuniones agendadas</span>
+                  </div>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  • Camila R. (Clínica Dental) quedó confirmada para hoy a las 11:00 hrs.<br>
+                  • Constructora Pacífico pidió propuesta formal; te dejé el resumen listo para revisar.
+                </p>
+                <span class="self-end font-label text-label-sm text-brand-cyan tabular-nums">07:30 ✓✓</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. MÉTODO: 4 pasos -->
+      <section id="metodo" class="max-w-6xl mx-auto px-gutter-xl py-section-lg border-t border-outline-variant">
+        <div class="max-w-2xl mb-gutter-xl flex flex-col gap-gutter-sm">
+          <span class="font-label text-label-sm text-brand-cyan uppercase" data-design-text-token="label-sm">Método en 4 pasos</span>
+          <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+            De tu forma real de atender a una recepcionista propia en marcha.
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-gutter-lg items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-surface-container border border-outline-variant">
+            <span class="self-start px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">Paso 1</span>
+            <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Diagnóstico</h3>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Revisamos tus conversaciones reales, horarios críticos y qué preguntas frenan tus ventas.</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-surface-container border border-outline-variant">
+            <span class="self-start px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">Paso 2</span>
+            <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Arquitectura</h3>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Diseñamos el guion vivo, reglas de agenda, precios y derivación a tu WhatsApp personal.</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-surface-container border border-outline-variant">
+            <span class="self-start px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">Paso 3</span>
+            <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Implementación</h3>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Activamos la marcha blanca supervisada con 50 conversaciones de prueba antes de abrir al público.</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-surface-container border border-brand-cyan">
+            <span class="self-start px-3 py-1 rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm tabular-nums">Paso 4</span>
+            <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Transferencia</h3>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Te entregamos el control total de tu recepcionista y quedas recibiendo el Reporte de la Mañana.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. PLANES: 3 tarjetas, la del medio destacada "El más elegido", con bloque de precio editable -->
+      <section id="planes" class="max-w-6xl mx-auto px-gutter-xl py-section-lg border-t border-outline-variant">
+        <div class="text-center max-w-2xl mx-auto mb-gutter-xl flex flex-col gap-gutter-sm">
+          <span class="font-label text-label-sm text-brand-magenta uppercase" data-design-text-token="label-sm">Planes de implementación</span>
+          <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+            Elige el nivel de acompañamiento para tu negocio.
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- Plan 1 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full flex flex-col justify-between gap-gutter-lg p-gutter-xl rounded-lg bg-surface-container border border-outline-variant">
+            <div class="flex flex-col gap-gutter-md">
+              <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Esencial</h3>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Ideal para profesionales independientes que necesitan responder y agendar sin interrupciones.</p>
+              <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant">
+                <span class="font-headline text-headline-md text-on-surface tabular-nums block" data-design-text-token="headline-md">[Precio editable]</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">[Inversión única o mensual editable]</span>
+              </div>
+              <ul class="flex flex-col gap-gutter-sm font-body text-body-sm text-on-surface-variant">
+                <li class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-brand-cyan text-body-md" aria-hidden="true">check_circle</span>Atención 24/7 en tu número de WhatsApp</li>
+                <li class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-brand-cyan text-body-md" aria-hidden="true">check_circle</span>Agenda automática de reuniones</li>
+                <li class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-brand-cyan text-body-md" aria-hidden="true">check_circle</span>Reporte de la Mañana a las 07:30</li>
+              </ul>
+            </div>
+            <a href="#cierre" class="w-full inline-flex items-center justify-center px-gutter-lg py-3 rounded-full bg-surface-container-high text-on-surface font-label text-label-lg border border-outline-variant hover:border-brand-cyan transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Solicitar Diagnóstico</span>
+            </a>
+          </article>
+
+          <!-- Plan 2 (Destacado: El más elegido) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full flex flex-col justify-between gap-gutter-lg p-gutter-xl rounded-lg bg-surface-container-high border-2 border-brand-magenta shadow-[0_0_36px_rgba(255,1,129,0.22)]">
+            <div class="flex flex-col gap-gutter-md">
+              <span class="self-start px-3.5 py-1 rounded-full bg-secondary text-on-secondary font-label text-label-sm" data-design-text-token="label-sm">El más elegido</span>
+              <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Comercial</h3>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Para pymes con flujo constante de cotizaciones, preguntas de precios y seguimiento nocturno.</p>
+              <div class="p-gutter-md rounded bg-surface-container-low border border-brand-magenta">
+                <span class="font-headline text-headline-md text-on-surface tabular-nums block" data-design-text-token="headline-md">[Precio editable]</span>
+                <span class="font-body text-body-sm text-brand-cyan" data-design-text-token="body-sm">[Inversión editable · Propiedad desde el día 1]</span>
+              </div>
+              <ul class="flex flex-col gap-gutter-sm font-body text-body-sm text-on-surface">
+                <li class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-brand-cyan text-body-md" aria-hidden="true">check_circle</span>Todo lo del plan Esencial</li>
+                <li class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-brand-cyan text-body-md" aria-hidden="true">check_circle</span>Cotización guiada según tus tarifas</li>
+                <li class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-brand-cyan text-body-md" aria-hidden="true">check_circle</span>50 conversaciones de prueba supervisadas</li>
+                <li class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-brand-cyan text-body-md" aria-hidden="true">check_circle</span>Dirección mensual directa con Gabriel</li>
+              </ul>
+            </div>
+            <a href="#cierre" class="w-full inline-flex items-center justify-center px-gutter-lg py-3.5 rounded-full bg-secondary text-on-secondary font-label text-label-lg border border-brand-magenta shadow-[0_0_24px_rgba(255,1,129,0.35)] hover:bg-brand-magenta hover:text-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Agendar Sesión de Diagnóstico</span>
+            </a>
+          </article>
+
+          <!-- Plan 3 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full flex flex-col justify-between gap-gutter-lg p-gutter-xl rounded-lg bg-surface-container border border-outline-variant">
+            <div class="flex flex-col gap-gutter-md">
+              <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">A Medida</h3>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Para empresas con múltiples sucursales, equipos de venta o flujos especiales de atención.</p>
+              <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant">
+                <span class="font-headline text-headline-md text-on-surface tabular-nums block" data-design-text-token="headline-md">[Precio editable]</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">[Presupuesto según alcance]</span>
+              </div>
+              <ul class="flex flex-col gap-gutter-sm font-body text-body-sm text-on-surface-variant">
+                <li class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-brand-cyan text-body-md" aria-hidden="true">check_circle</span>Todo lo del plan Comercial</li>
+                <li class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-brand-cyan text-body-md" aria-hidden="true">check_circle</span>Derivación inteligente por área o vendedor</li>
+                <li class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-brand-cyan text-body-md" aria-hidden="true">check_circle</span>Transferencia completa al equipo interno</li>
+              </ul>
+            </div>
+            <a href="#cierre" class="w-full inline-flex items-center justify-center px-gutter-lg py-3 rounded-full bg-surface-container-high text-on-surface font-label text-label-lg border border-outline-variant hover:border-brand-cyan transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Conversar alcance</span>
+            </a>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5. SOBERANÍA: Tuyo vs Arriendo + 3 garantías + 2 cupos al mes -->
+      <section id="soberania" class="max-w-6xl mx-auto px-gutter-xl py-section-lg border-t border-outline-variant flex flex-col gap-gutter-xl">
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div class="max-w-2xl flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-sm text-brand-cyan uppercase" data-design-text-token="label-sm">Soberanía Digital</span>
+            <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+              Tu recepcionista es tuya, no un arriendo eterno.
+            </h2>
+          </div>
+          
+        </div>
+
+        <!-- Comparativa Tuyo vs Arriendo -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+          <div class="p-gutter-xl rounded-lg bg-surface-container-high border border-brand-cyan flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm text-brand-cyan">
+              <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">lock_open</span>
+              <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Tuyo desde el día 1</h3>
+            </div>
+            <ul class="flex flex-col gap-gutter-sm font-body text-body-md text-on-surface">
+              <li>• Funciona en tu propio número y con tus datos bajo tu control.</li>
+              <li>• Si decides continuar solo, te quedas con toda la arquitectura operando.</li>
+              <li>• Entrenamiento artesanal adaptado a la voz real de tu negocio.</li>
+            </ul>
+          </div>
+
+          <div class="p-gutter-xl rounded-lg bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm text-on-surface-variant">
+              <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">lock</span>
+              <h3 class="font-headline text-headline-sm text-on-surface-variant" data-design-text-token="headline-sm">Arriendo tradicional</h3>
+            </div>
+            <ul class="flex flex-col gap-gutter-sm font-body text-body-md text-on-surface-variant">
+              <li>• Pagas todos los meses por un sistema que nunca te pertenece.</li>
+              <li>• Si dejas de pagar la suscripción, pierdes historial y flujos.</li>
+              <li>• Plantillas genéricas que suenan igual a cualquier otro comercio.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 3 Garantías -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+          <div class="p-gutter-lg rounded-lg bg-surface-container border border-outline-variant flex flex-col gap-gutter-xs">
+            <span class="font-title text-title-lg text-brand-cyan" data-design-text-token="title-lg">Garantía 1 · Firmada</span>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Acuerdo claro por escrito sobre alcance, plazos y entrega de propiedad.</p>
+          </div>
+          <div class="p-gutter-lg rounded-lg bg-surface-container border border-outline-variant flex flex-col gap-gutter-xs">
+            <span class="font-title text-title-lg text-brand-cyan" data-design-text-token="title-lg">Garantía 2 · 50 pruebas</span>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Validamos 50 conversaciones reales contigo antes de dejarla atendiendo sola.</p>
+          </div>
+          <div class="p-gutter-lg rounded-lg bg-surface-container border border-outline-variant flex flex-col gap-gutter-xs">
+            <span class="font-title text-title-lg text-brand-cyan" data-design-text-token="title-lg">Garantía 3 · Marcha blanca</span>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Acompañamiento supervisado durante el arranque para ajustar cada detalle.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. FAQ EN ACORDEÓN -->
+      <section id="faq" class="max-w-4xl mx-auto px-gutter-xl py-section-lg border-t border-outline-variant flex flex-col gap-gutter-xl">
+        <div class="text-center flex flex-col gap-gutter-sm">
+          <span class="font-label text-label-sm text-brand-cyan uppercase" data-design-text-token="label-sm">Preguntas frecuentes</span>
+          <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Dudas comunes antes de partir</h2>
+        </div>
+
+        <div data-component-id="accordion-group" data-component-type="accordion" data-component-variant="group" class="flex flex-col gap-gutter-md">
+          <details name="faq-a" class="group rounded-md bg-surface-container border border-outline-variant p-gutter-lg" open="">
+            <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none font-title text-title-lg text-on-surface">
+              <span data-design-text-token="title-lg">¿Mis clientes van a notar que hablan con un sistema automático?</span>
+              <span class="material-symbols-outlined text-brand-cyan transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="pt-gutter-md">
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">No suena a menú de opciones ni a respuestas frías. La entrenamos con tu manera real de explicar tus servicios, tus horarios y tus precios.</p>
+            </div>
+          </details>
+
+          <details name="faq-a" class="group rounded-md bg-surface-container border border-outline-variant p-gutter-lg">
+            <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none font-title text-title-lg text-on-surface">
+              <span data-design-text-token="title-lg">¿Qué pasa si un cliente pregunta algo muy específico o delicado?</span>
+              <span class="material-symbols-outlined text-brand-cyan transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="pt-gutter-md">
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Le toma los datos con amabilidad, le avisa que tú lo verás a primera hora y te deja el caso destacado en el Reporte de la Mañana.</p>
+            </div>
+          </details>
+
+          <details name="faq-a" class="group rounded-md bg-surface-container border border-outline-variant p-gutter-lg">
+            <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none font-title text-title-lg text-on-surface">
+              <span data-design-text-token="title-lg">¿Por qué solo toman 2 cupos al mes?</span>
+              <span class="material-symbols-outlined text-brand-cyan transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="pt-gutter-md">
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Porque cada recepcionista se construye y entrena a mano junto a ti. No vendemos paquetes en serie: preferimos cuidar cada implementación de principio a fin.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- 7. CIERRE: Foto real de Gabriel + Valparaíso + CTA final -->
+      <section id="cierre" class="max-w-6xl mx-auto px-gutter-xl py-section-lg border-t border-outline-variant">
+        <div class="rounded-xl bg-surface-container-low border border-outline-variant p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBNVFSRMrfoUyM7hkw-sRnm_ExAyAoceSeoWfYC-PHdHEAlx-c3B7eA-RkQD8XSGo2QEg8FH5rZLohwUyMsA-8U0FSsnXDkGTZjdTxH0M7r61Jy0KuIR-l3FWqlM0YSoPMwV6ATe7wEr1MZzgZidaYg9d-udLsk2vJzcD3BJNJ57l3vv5mcgblkTgJ4N7MgOZaRjA7zxxJI-42QRWPidwUXfzrkyxWRkns_vJD_hSuiVH_PKlCYpMAVGDzA" alt="Gabriel Zavando en Valparaíso" class="w-full aspect-[4/3] object-cover rounded-lg border border-outline-variant">
+          </div>
+          <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-brand-cyan uppercase" data-design-text-token="label-sm">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">location_on</span>
+              Desde Valparaíso para todo Chile
+            </span>
+            <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+              Conversa directo conmigo y veamos cómo duerme tranquilo tu negocio.
+            </h2>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Soy Gabriel Zavando. En 20 minutos revisamos cómo llegan hoy tus mensajes y si tiene sentido implementar tu recepcionista este mes. Sin presiones ni letra chica.
+            </p>
+            <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
+              <a href="#inicio" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-4 rounded-full bg-secondary text-on-secondary font-label text-label-lg border border-brand-magenta shadow-[0_0_24px_rgba(255,1,129,0.4)] hover:bg-brand-magenta hover:text-surface transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Agendar Sesión de Diagnóstico</span>
+              </a>
+              <a href="#inicio" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-4 rounded-full bg-surface-container text-on-surface font-label text-label-lg border border-outline-variant hover:border-brand-cyan transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Escríbele por WhatsApp</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Burbuja flotante de WhatsApp -->
+    <a href="#inicio" aria-label="Escribir por WhatsApp a la Recepcionista IA" class="fixed bottom-6 right-6 z-50 inline-flex items-center gap-gutter-sm px-gutter-lg py-3.5 rounded-full bg-secondary text-on-secondary font-label text-label-md border border-brand-magenta shadow-[0_0_28px_rgba(255,1,129,0.5)] hover:bg-brand-magenta hover:text-surface transition-colors duration-state-change">
+      <span class="w-2.5 h-2.5 rounded-full bg-brand-cyan" aria-hidden="true"></span>
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chat</span>
+      <span data-design-text-token="label-md">Escríbele — está despierta</span>
+    </a>
+
+  </div>
+
+
+<div data-snapdom-internal="" id="snapdom-sandbox" data-snapdom-sandbox="true" aria-hidden="true" style="position: absolute; left: -9999px; top: -9999px; width: 0px; height: 0px; overflow: hidden;"></div></body></html>

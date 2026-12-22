@@ -1,0 +1,44 @@
+---
+import { Image } from 'astro:assets';
+import gabriel from '../../assets/img/gabriel.jpeg';
+import { companyConfig } from '../../config/company.config';
+import { classNames } from '../../styles/class-names';
+import { createWhatsAppHref } from '../../utils/whatsapp';
+
+const whatsappHref = createWhatsAppHref(companyConfig.phone);
+---
+
+<section id="cierre" aria-labelledby="home-closing-title" class="border-t border-white/10 bg-dark text-white">
+  <div class={classNames.homeClosingCard}>
+    <div class={classNames.homeClosingImageColumn}>
+      <Image
+        src={gabriel}
+        alt="Gabriel Zavando en Valparaíso"
+        width={400}
+        height={500}
+        loading="lazy"
+        class={classNames.homeClosingImage}
+      />
+    </div>
+    <div class={classNames.homeClosingCopy}>
+      <span class={classNames.homeClosingEyebrow}>
+        <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+        Desde Valparaíso para todo Chile
+      </span>
+      <h2 id="home-closing-title" class={classNames.homeClosingTitle}>
+        Conversa directo conmigo y veamos cómo duerme tranquilo tu negocio.
+      </h2>
+      <p class={classNames.homeClosingText}>
+        Soy Gabriel Zavando. En 20 minutos revisamos cómo llegan hoy tus mensajes y si tiene sentido implementar tu recepcionista este mes. Sin presiones ni letra chica.
+      </p>
+      <div class={classNames.homeClosingActions}>
+        <a href="#contacto" class={classNames.homePlanPrimaryAction}>
+          Agendar Sesión de Diagnóstico
+        </a>
+        <a href={whatsappHref} target="_blank" rel="noopener noreferrer" class={classNames.homePlanSecondaryAction}>
+          Escríbeme por WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

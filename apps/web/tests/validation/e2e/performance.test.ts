@@ -11,8 +11,9 @@ test.describe('Auditoría de rendimiento', () => {
 
     for (const route of routes) {
       const start = Date.now();
-      await page.goto(route.path);
-      await page.waitForLoadState('networkidle');
+      await page.goto(route.path, { waitUntil: 'domcontentloaded' });
+      // Third-party fonts and Turnstile requests are not required for static document readiness.
+      await expect(page.locator('body')).toBeVisible();
       const loadTime = Date.now() - start;
 
       console.log(`[${route.label}] Load time: ${loadTime}ms`);
