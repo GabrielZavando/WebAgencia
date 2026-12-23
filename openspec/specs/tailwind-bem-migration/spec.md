@@ -39,35 +39,6 @@ The system **SHALL** que todos los componentes admin usen tokens del sistema de 
 - **WHEN** se propaga el tema
 - **THEN** los colores del admin cambian automáticamente (porque usan tokens CSS temáticos)
 
-### Requirement: Orphan components get Tailwind styles
-
-The system **SHALL** que componentes sin `<style>` block que usan clases no definidas reciban estilos Tailwind.
-
-#### Scenario: PackSistemas has styles
-- **GIVEN** `PackSistemas.astro` usa clases `.pack-section`, `.pack-content`, etc.
-- **WHEN** se renderiza en `/servicios`
-- **THEN** tiene estilos visibles (Tailwind en markup o CSS dedicado)
-
-#### Scenario: SolucionesModulares has styles
-- **GIVEN** `SolucionesModulares.astro` usa clases `.modulares-section`, `.modular-card`, etc.
-- **WHEN** se renderiza en `/servicios`
-- **THEN** tiene estilos visibles
-
-#### Scenario: PackWebProfesional has styles
-- **GIVEN** `PackWebProfesional.astro` usa clases `.pack-section`, `.pack-grid`, etc.
-- **WHEN** se renderiza en `/servicios`
-- **THEN** tiene estilos visibles
-
-#### Scenario: MetodologiaCTP has styles
-- **GIVEN** `MetodologiaCTP.astro` usa clases `.metodologia-section`, `.step-card`, etc.
-- **WHEN** se renderiza en `/servicios`
-- **THEN** tiene estilos visibles
-
-#### Scenario: GeneralVision has styles
-- **GIVEN** `GeneralVision.astro` usa clases `.methodology-vision`, `.transversal-layer`, etc.
-- **WHEN** se renderiza en `/metodologia`
-- **THEN** tiene estilos visibles
-
 ### Requirement: Login page uses pure Tailwind
 
 The system **SHALL** que la página de login use Tailwind utility-first sin valores arbitrarios que no usen tokens.

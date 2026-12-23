@@ -147,6 +147,6 @@ The system SHALL define the `modelo.html` radius scale as global CSS custom prop
 - **AND** no `--radius-home-*` tokens or custom radius utility names remain in the radius implementation
 
 #### Scenario: Shared and Home components consume radius tokens
-- **WHEN** Home, Header, Modals, Contact, Plans, Workflow, Service cards, FAQ, CTA cards, floating WhatsApp, chat demo, chat bubbles, side cards, and form controls are styled
+- **WHEN** Home, Header, Contact, Plans, FAQ, CTA cards, floating WhatsApp, chat demo, chat bubbles, side cards, and form controls are styled
 - **THEN** their rounded corners use the documented radius tokens rather than hardcoded zeros/pixels where a token exists
 - **AND** Blog components, routes, and styles remain untouched
