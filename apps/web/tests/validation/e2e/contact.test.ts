@@ -63,27 +63,27 @@ async function expectSameDocumentContext(page: Page): Promise<void> {
   ).toBe('alive');
 }
 
-async function navigateSoft(page: Page, target: '/' | '/servicios'): Promise<void> {
+async function navigateSoft(page: Page, target: '/contacto' | '/blog'): Promise<void> {
   await page.locator(`header a.btn-nav[href="${target}"]`).click();
-  if (target === '/') {
-    await expect(page).toHaveURL(/\/$/);
+  if (target === '/contacto') {
+    await expect(page).toHaveURL(/\/contacto$/);
     await expect(page.locator('#contactForm')).toBeAttached();
     return;
   }
-  await expect(page).toHaveURL(/\/servicios$/);
+  await expect(page).toHaveURL(/\/blog$/);
   await expect(page.locator('#contactForm')).toHaveCount(0);
 }
 
-async function arriveAtLandingFromAnotherPage(page: Page): Promise<void> {
-  await page.goto('/servicios');
+async function arriveAtContactFromAnotherPage(page: Page): Promise<void> {
+  await page.goto('/blog');
   await markDocumentContext(page);
-  await navigateSoft(page, '/');
+  await navigateSoft(page, '/contacto');
   await expectSameDocumentContext(page);
 }
 
-async function leaveAndReturnToLanding(page: Page): Promise<void> {
-  await navigateSoft(page, '/servicios');
-  await navigateSoft(page, '/');
+async function leaveAndReturnToContact(page: Page): Promise<void> {
+  await navigateSoft(page, '/blog');
+  await navigateSoft(page, '/contacto');
   await expectSameDocumentContext(page);
 }
 
@@ -119,7 +119,7 @@ test.describe('Contacto - Validación funcional', () => {
       };
     });
 
-    await page.goto('/');
+    await page.goto('/contacto');
 
     await page.fill('#name', 'Juan Pérez');
     await page.fill('#email', 'juan@example.com');
@@ -153,7 +153,7 @@ test.describe('Contacto - Validación funcional', () => {
       };
     });
 
-    await page.goto('/');
+    await page.goto('/contacto');
     await page.fill('#name', 'Test');
     await page.fill('#email', 'test@example.com');
     await page.fill('#message', 'Test message');
@@ -184,7 +184,7 @@ test.describe('Contacto - Validación funcional', () => {
       };
     });
 
-    await page.goto('/');
+    await page.goto('/contacto');
     // Mensaje >= 20 chars y con >= 3 palabras válidas: cumple todas las
     // heurísticas anti-spam del formulario (MIN_MESSAGE_LENGTH, ratio de
     // mayúsculas, vocales) para que el submit realmente se despache.
@@ -203,7 +203,7 @@ test.describe('Contacto - Validación funcional', () => {
       await route.fulfill({ status: 500, body: 'Server error' });
     });
 
-    await page.goto('/');
+    await page.goto('/contacto');
     await page.fill('#name', 'Test');
     await page.fill('#email', 'test@example.com');
     await page.fill('#message', 'Test message');
@@ -222,7 +222,7 @@ test.describe('Contacto - Validación funcional', () => {
       await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ message: 'Recibido' }) });
     });
 
-    await page.goto('/');
+    await page.goto('/contacto');
     await page.fill('#name', 'Test');
     await page.fill('#email', 'test@example.com');
     await page.fill('#message', 'Test message');
@@ -242,7 +242,7 @@ test.describe('Contacto - Validación funcional', () => {
 
 test.describe('Contacto - Navegación suave', () => {
   test('N.1 Validación, contador y estado del botón funcionan tras soft navigation', async ({ page }) => {
-    await arriveAtLandingFromAnotherPage(page);
+    await arriveAtContactFromAnotherPage(page);
 
     const submitButton = contactSubmitButton(page);
     await expect(submitButton).toBeDisabled();
@@ -281,12 +281,12 @@ test.describe('Contacto - Navegación suave', () => {
     await installTurnstileMock(page);
     const requests = await trackLeadRequests(page);
 
-    await page.goto('/');
+    await page.goto('/contacto');
     await expect(contactSubmitButton(page)).toBeDisabled();
     await markDocumentContext(page);
     await page.waitForTimeout(3200);
 
-    await leaveAndReturnToLanding(page);
+    await leaveAndReturnToContact(page);
 
     const submitButton = contactSubmitButton(page);
     await expect(submitButton).toBeDisabled();
@@ -326,12 +326,12 @@ test.describe('Contacto - Navegación suave', () => {
     await installTurnstileMock(page);
     const requests = await trackLeadRequests(page);
 
-    await page.goto('/');
+    await page.goto('/contacto');
     await expect(contactSubmitButton(page)).toBeDisabled();
     await markDocumentContext(page);
 
-    await leaveAndReturnToLanding(page);
-    await leaveAndReturnToLanding(page);
+    await leaveAndReturnToContact(page);
+    await leaveAndReturnToContact(page);
 
     const submitButton = contactSubmitButton(page);
     await expect(submitButton).toBeDisabled();
@@ -360,10 +360,10 @@ test.describe('Contacto - Navegación suave', () => {
     await installTurnstileMock(page);
     const requests = await trackLeadRequests(page);
 
-    await page.goto('/');
+    await page.goto('/contacto');
     await expect(contactSubmitButton(page)).toBeDisabled();
     await markDocumentContext(page);
-    await leaveAndReturnToLanding(page);
+    await leaveAndReturnToContact(page);
 
     const submitButton = contactSubmitButton(page);
     await expect(submitButton).toBeDisabled();
@@ -385,13 +385,13 @@ test.describe('Contacto - Navegación suave', () => {
     await installTurnstileMock(page);
     const requests = await trackLeadRequests(page);
 
-    await page.goto('/');
+    await page.goto('/contacto');
     await expect(contactSubmitButton(page)).toBeDisabled();
     await markDocumentContext(page);
     await page.evaluate(() => {
       localStorage.setItem('lastFormSubmit', Date.now().toString());
     });
-    await leaveAndReturnToLanding(page);
+    await leaveAndReturnToContact(page);
 
     const submitButton = contactSubmitButton(page);
     await expect(submitButton).toBeDisabled();
@@ -411,10 +411,10 @@ test.describe('Contacto - Navegación suave', () => {
     await installTurnstileMock(page);
     const requests = await trackLeadRequests(page);
 
-    await page.goto('/');
+    await page.goto('/contacto');
     await expect(contactSubmitButton(page)).toBeDisabled();
     await markDocumentContext(page);
-    await leaveAndReturnToLanding(page);
+    await leaveAndReturnToContact(page);
 
     const submitButton = contactSubmitButton(page);
     await expect(submitButton).toBeDisabled();
@@ -461,7 +461,7 @@ test.describe('Contacto - Navegación suave', () => {
       }
     });
 
-    await page.goto('/');
+    await page.goto('/contacto');
     await expect(contactSubmitButton(page)).toBeDisabled();
     await markDocumentContext(page);
     await fillValidContactForm(page);
@@ -470,8 +470,8 @@ test.describe('Contacto - Navegación suave', () => {
     await contactSubmitButton(page).click();
     await expect.poll(() => requestReceived).toBe(true);
 
-    await navigateSoft(page, '/servicios');
-    await navigateSoft(page, '/');
+    await navigateSoft(page, '/blog');
+    await navigateSoft(page, '/contacto');
     await expectSameDocumentContext(page);
 
     const submitButton = contactSubmitButton(page);

@@ -22,9 +22,10 @@
 - `config: SystemConfig` — Configuración pública que proporciona el nombre y la URL del logo existente.
 
 **Navegación**:
-- Las páginas distintas de Home usan los enlaces de `src/data/menu.json`.
-- En Home, los enlaces apuntan a `#reporte`, `#metodo`, `#planes`, `#soberania`, `#faq` y `#contacto`; `/servicios` y `/blog` se conservan.
-- Al navegar con Astro View Transitions, los enlaces se actualizan de forma idempotente y se restauran al salir de Home.
+- Todas las páginas públicas usan el menú objetivo de `src/data/menu.json`: Inicio `/`, Método `/#metodo`, Planes `/#planes`, FAQ `/#faq`, Blog `/blog` y Contacto `/contacto`.
+- Las anclas `/` apuntan a secciones existentes de Home; Contacto navega a la página standalone `/contacto`.
+- El sitemap estático (`src/lib/sitemap-builder.ts`) incluye `/`, `/blog`, `/contacto` y `/politica-de-privacidad`; no publica rutas retiradas.
+- Al navegar con Astro View Transitions, los estados activos y el scroll-spy se actualizan de forma idempotente sin duplicar listeners.
 - El markup y asset del logo permanecen compartidos e inalterados.
 
 **Estados**:
@@ -37,7 +38,7 @@
 
 **No usar para**:
 - ❌ Páginas de login (usar `LoginForm` en `/login`).
-- ❌ Modales (usar `Modal.astro`).
+- ❌ Mensajes de estado (usar `ModalMessage.astro`).
 
 **A11y**:
 - `<nav aria-label="Navegación principal">` identifica la navegación.
@@ -64,36 +65,6 @@
 **A11y**:
 - `role="contentinfo"` en `<footer>`.
 - `aria-label="Footer"` en `<footer>`.
-
----
-
-### `Modal.astro`
-
-**Propósito**: Modal genérico con backdrop, cierre por Escape y click fuera.
-
-**Props**:
-- `title: string` — Título del modal.
-- `isOpen: boolean` — Estado de apertura.
-- `onClose: () => void` — Callback al cerrar.
-- `size: "sm" | "md" | "lg"` — Tamaño (default: `"md"`).
-
-**Estados**:
-- `open` — Modal visible.
-- `closed` — Modal oculto.
-- `loading` — Estado de carga (opcional).
-
-**Casos de uso**:
-- ✅ Confirmaciones, formularios cortos, mensajes informativos.
-
-**No usar para**:
-- ❌ Formularios complejos (usar página dedicada).
-- ❌ Contenido que requiere scroll largo (usar página dedicada).
-
-**A11y**:
-- Focus trap dentro del modal.
-- `role="dialog"`, `aria-modal="true"`.
-- Cerrar con Escape.
-- Devolver foco al elemento que abrió al cerrar.
 
 ---
 
@@ -208,7 +179,7 @@
 
 **Casos de uso**:
 - ✅ `<Head>` de páginas principales.
-- ✅ SEO de marca, blog, servicios.
+- ✅ SEO de marca, blog y contacto; la navegación JSON-LD se deriva de `src/data/menu.json`.
 
 **No usar para**:
 - ❌ Contenido dinámico no estructurado.
@@ -358,7 +329,7 @@
 
 **Estructura**:
 - Foto local de Gabriel, texto de cierre y acciones para agendar o escribir por WhatsApp.
-- El CTA de diagnóstico apunta al formulario existente `#contacto`.
+- El CTA de diagnóstico apunta a la página standalone `/contacto`.
 
 **A11y**:
 - Región identificada por su encabezado y foto con texto alternativo descriptivo.
@@ -382,56 +353,6 @@
 
 ---
 
-### `ServiceCard.astro`
-
-**Propósito**: Tarjeta de servicio individual.
-
-**Props**:
-- `title: string` — Título del servicio.
-- `description: string` — Descripción corta.
-- `icon: string` — Icono (SVG o emoji).
-- `href: string` — URL al detalle (opcional).
-- `features: string[]` — Lista de features (opcional).
-
-**Estados**:
-- `default` — Estado normal.
-- `hover` — Hover con shadow.
-- `linked` — Con enlace (clicable).
-
-**A11y**:
-- `role="button"` si es clicable.
-- `tabindex="0"` si es clicable.
-
----
-
-### `Services.astro`
-
-**Propósito**: Sección de lista de servicios (grid de `ServiceCard`).
-
-**Props**:
-- `services: { title: string; description: string; icon: string }[]` — Lista de servicios.
-- `title: string` — Título de la sección.
-- `subtitle: string` — Subtítulo.
-
-**Casos de uso**:
-- ✅ Página principal, sección `/servicios`.
-
----
-
-### `ServicesLanding.astro`
-
-**Propósito**: Página completa de servicios (con filtros, categorías).
-
-**Props**:
-- `services: Service[]` — Lista completa de servicios.
-- `categories: string[]` — Filtros por categoría.
-
-**Estados**:
-- `all` — Mostrar todos.
-- `filtered` — Mostrar por categoría.
-
----
-
 ### `Plans.astro`
 
 **Propósito**: Mostrar los tres planes comerciales con presentación de precio, alcance y acciones de contacto.
@@ -451,31 +372,11 @@
 
 ---
 
-### `PackWebProfesional.astro`
-
-**Propósito**: Componente específico del pack "Web Profesional".
-
-**Props**:
-- `features: string[]` — Features del pack.
-- `price: string` — Precio.
-- `ctaText: string` — Texto del CTA.
-
----
-
-### `PackSistemas.astro`
-
-**Propósito**: Componente específico del pack "Sistemas".
-
-**Props**:
-- `features: string[]` — Features del pack.
-- `price: string` — Precio.
-- `ctaText: string` — Texto del CTA.
-
----
-
 ### `Contact.astro`
 
 **Propósito**: Formulario de contacto con anti-spam (honeypot, Turnstile, cooldown).
+
+**Página**: Se renderiza exclusivamente en la página standalone `/contacto` (`src/pages/contacto.astro`); Home ya no incrusta el formulario.
 
 **Props**:
 - `onSubmit: (data: ContactForm) => Promise<void>` — Callback de envío.
@@ -497,48 +398,6 @@
 - Honeypot (campo oculto).
 - Cooldown 2min en localStorage.
 - Turnstile token (inyectado por `apiClient`).
-
----
-
-### `About.astro`
-
-**Propósito**: Sección "Sobre mí" / "Sobre la empresa".
-
-**Props**:
-- `title: string` — Título.
-- `content: string` — Contenido (HTML o markdown).
-- `imageUrl: string` — Imagen del autor/empresa.
-
----
-
-### `Workflow.astro`
-
-**Propósito**: Sección de workflow / metodología de trabajo.
-
-**Props**:
-- `steps: { title: string; description: string; icon: string }[]` — Pasos del workflow.
-
-**A11y**:
-- `aria-label="Workflow"`.
-- Secuencia numerada con `aria-setpos`.
-
----
-
-### `MetodologiaCTP.astro`
-
-**Propósito**: Sección de metodología CTP (Construir, Transformar, Proteger).
-
-**Props**:
-- `phases: { name: string; description: string; icon: string }[]` — Fases de la metodología.
-
----
-
-### `SolucionesModulares.astro`
-
-**Propósito**: Sección de soluciones modulares.
-
-**Props**:
-- `solutions: { title: string; description: string; features: string[] }[]` — Soluciones.
 
 ---
 
@@ -655,48 +514,9 @@
 
 ---
 
-## Componentes de metodología (`src/components/metodologia/`)
-
-### `GeneralVision.astro`
-
-**Propósito**: Visión general de la metodología.
-
-**Props**:
-- `title: string` — Título.
-- `content: string` — Contenido.
-
----
-
-### `MaturitySpiral.astro`
-
-**Propósito**: Gráfico de espiral de madurez.
-
-**Props**:
-- `levels: { name: string; description: string }[]` — Niveles de madurez.
-
----
-
-### `ChangeManagement.astro`
-
-**Propósito**: Sección de change management.
-
-**Props**:
-- `process: { step: string; description: string }[]` — Pasos del proceso.
-
----
-
-### `DetailedPipeline.astro`
-
-**Propósito**: Pipeline detallado de desarrollo.
-
-**Props**:
-- `stages: { name: string; tasks: string[] }[]` — Etapas del pipeline.
-
----
-
 ## Reglas para nuevos componentes
 
-1. **Nombre en PascalCase**: `ServiceCard`, no `service-card`.
+1. **Nombre en PascalCase**: `PlanCard`, no `plan-card`.
 2. **Archivo `.astro` por defecto**: solo `.tsx` si requiere estado React complejo.
 3. **Props tipadas explícitamente**: no usar `any`.
 4. **Test pareja**: cada componente debe tener test (Vitest o Playwright).

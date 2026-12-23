@@ -275,7 +275,6 @@ Viven en `src/data/*.json` como datos estáticos del sitio.
 
 | Archivo | Contenido |
 |---------|-----------|
-| `src/data/services.json` | Lista de servicios / packs (3 paquetes) |
 | `src/data/plans.json` | Planes tarifarios |
 | `src/data/menu.json` | Items del menú de navegación |
 
@@ -317,18 +316,6 @@ Respuesta real de `POST /api/v1/auth/login` (la API no emite token; verifica el 
 - El rol de cada request lo resuelve la API en este orden: custom claim `role` del ID token → perfil Firestore `users/{uid}.role` → `'user'` (deny-by-default)
 - Frontend NO guarda el token en localStorage para evitar XSS
 - Refresh token fuera de alcance (el client SDK renueva el ID token automáticamente)
-
-### DiagnosticSubmission (futuro)
-
-| Campo | Tipo | Descripción |
-|-------|------|-------------|
-| id | string | Identificador |
-| answers | object | Respuestas del wizard |
-| contact | object | Datos de contacto |
-| submittedAt | timestamp | Cuándo se envió |
-
-**Origen:** Formulario dinámico en `src/scripts/diagnostico-form.ts`.
-**Reglas:** Validación local antes de POST a `/diagnostico` (endpoint aún no documentado).
 
 ## Reglas de negocio del dominio
 

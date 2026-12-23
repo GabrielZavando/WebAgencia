@@ -15,10 +15,8 @@ interface StaticPage {
 
 const STATIC_PAGES: StaticPage[] = [
   { path: '', priority: '1.0' },
-  { path: '/servicios', priority: '0.9' },
-  { path: '/metodologia', priority: '0.9' },
-  { path: '/diagnostico', priority: '0.9' },
   { path: '/blog', priority: '0.8' },
+  { path: '/contacto', priority: '0.8' },
   { path: '/politica-de-privacidad', priority: '0.5' },
 ];
 

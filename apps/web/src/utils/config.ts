@@ -9,7 +9,6 @@ export interface SystemConfig {
   address: string;
   phone: string;
   email: string;
-  servicesUrl: string;
   social: {
     linkedinUrl: string;
     instagramUrl: string;
@@ -33,7 +32,6 @@ export async function getSystemConfig(): Promise<SystemConfig> {
     address: companyConfig.address,
     phone: companyConfig.phone,
     email: companyConfig.email,
-    servicesUrl: companyConfig.servicesUrl,
     social: { ...companyConfig.social }
   } as SystemConfig;
 }

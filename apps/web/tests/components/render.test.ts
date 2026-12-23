@@ -8,11 +8,20 @@
 import { describe, it, expect } from 'vitest';
 import { experimental_AstroContainer } from 'astro/container';
 import ThemeSwitcher from '../../src/components/shared/ThemeSwitcher.astro';
-import Modal from '../../src/components/shared/Modal.astro';
 import ModalMessage from '../../src/components/shared/ModalMessage.astro';
 import Header from '../../src/components/shared/Header.astro';
+import Schema from '../../src/components/shared/Schema.astro';
 import { getSystemConfig } from '../../src/utils/config';
 import menuData from '../../src/data/menu.json';
+
+const TARGET_MENU = [
+  { text: 'Inicio', href: '/' },
+  { text: 'Método', href: '/#metodo' },
+  { text: 'Planes', href: '/#planes' },
+  { text: 'FAQ', href: '/#faq' },
+  { text: 'Blog', href: '/blog' },
+  { text: 'Contacto', href: '/contacto' },
+];
 
 describe('shared components characterization (Container API)', () => {
   it('ThemeSwitcher renders the theme toggle button', async () => {
@@ -24,26 +33,6 @@ describe('shared components characterization (Container API)', () => {
     expect(html).toContain('aria-label="Cambiar tema"');
     expect(html).toContain('light_mode');
     expect(html).toContain('dark_mode');
-  });
-
-  it('Modal renders a content dialog shell with slot content', async () => {
-    const container = await experimental_AstroContainer.create();
-    const html = await container.renderToString(Modal, {
-      props: { id: 'modal-web-profesional', title: 'Pack Web Profesional' },
-      slots: { default: '<p>Detalle del servicio</p>' },
-    });
-
-    // Dialog contract (design.md D4): .modal shell, dialog role, close button.
-    expect(html).toContain('id="modal-web-profesional"');
-    expect(html).toContain('class="modal"');
-    expect(html).toContain('role="dialog"');
-    expect(html).toContain('aria-modal="true"');
-    expect(html).toContain('class="modal__close"');
-    expect(html).toContain('aria-label="Cerrar modal"');
-    expect(html).toContain('class="modal__title"');
-    expect(html).toContain('Pack Web Profesional');
-    expect(html).toContain('class="modal__body"');
-    expect(html).toContain('<p>Detalle del servicio</p>');
   });
 
   it.each(['success', 'error', 'info'] as const)(
@@ -81,7 +70,12 @@ describe('shared components characterization (Container API)', () => {
     },
   );
 
-  it('Header renders the site header with Home nav links from menu.json', async () => {
+  it('menu.json exposes the target menu in menuItems and homeMenuItems', () => {
+    expect(menuData.menuItems).toEqual(TARGET_MENU);
+    expect(menuData.homeMenuItems).toEqual(TARGET_MENU);
+  });
+
+  it('Header renders the site header with target nav links from menu.json', async () => {
     const container = await experimental_AstroContainer.create();
     const config = await getSystemConfig();
     const html = await container.renderToString(Header, {
@@ -92,11 +86,28 @@ describe('shared components characterization (Container API)', () => {
     expect(html).toContain('class="header');
     expect(html).toContain('aria-label="Abrir menú"');
     expect(html).toContain('class="nav__list"');
-    for (const item of menuData.homeMenuItems) {
+    for (const item of TARGET_MENU) {
       expect(html).toContain(`href="${item.href}"`);
       expect(html).toContain(item.text);
     }
+    expect(html).not.toContain('href="/servicios"');
+    expect(html).not.toContain('href="/metodologia"');
+    expect(html).not.toContain('href="/diagnostico"');
     // The theme toggle is embedded in the nav list.
     expect(html).toContain('class="nav__theme-toggle"');
+  });
+
+  it('Schema renders navigation JSON-LD with live destinations only', async () => {
+    const container = await experimental_AstroContainer.create();
+    const config = await getSystemConfig();
+    const html = await container.renderToString(Schema, {
+      props: { config },
+    });
+
+    expect(html).toContain(`${config.websiteUrl}/blog`);
+    expect(html).toContain(`${config.websiteUrl}/contacto`);
+    expect(html).not.toContain(`${config.websiteUrl}/servicios`);
+    expect(html).not.toContain(`${config.websiteUrl}/metodologia`);
+    expect(html).not.toContain(`${config.websiteUrl}/diagnostico`);
   });
 });

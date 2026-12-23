@@ -9,7 +9,6 @@ import Plans from "../components/landing/Plans.astro";
 import Sovereignty from "../components/landing/Sovereignty.astro";
 import Faq from "../components/landing/Faq.astro";
 import ClosingCTA from "../components/landing/ClosingCTA.astro";
-import Contact from "../components/landing/Contact.astro";
 import FloatingWhatsApp from "../components/landing/FloatingWhatsApp.astro";
 
 const ogImageAsset = await getImage({ src: gabriel, width: 1200, format: "webp" });
@@ -27,7 +26,6 @@ const ogImage = new URL(
   <Sovereignty />
   <Faq />
   <ClosingCTA />
-  <Contact />
   <FloatingWhatsApp />
   <!-- Aquí puedes poner el botón scroll-top si es solo para la landing -->
 </MainLayout>

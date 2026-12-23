@@ -82,7 +82,7 @@ El cliente ha rechazado propuestas que se sintieron "templado genérico". Este s
 
 - **Idioma del código**: inglés (variables, funciones, comentarios técnicos).
 - **Idioma de la UI**: español (todos los textos visibles).
-- **Nombres de componentes**: PascalCase (`ServiceCard`, not `service-card`).
+- **Nombres de componentes**: PascalCase (`PlanCard`, not `plan-card`).
 - **Fuentes**: nunca añadir nuevas sin propuesta OpenSpec.
 - **Colores**: siempre usar `var(--color-primary)`, nunca `#FF0080` en componentes.
 

@@ -9,8 +9,6 @@ function readFile(relativePath: string): string {
 const globalStyles = readFile('src/styles/global.css');
 const designTokens = readFile('../../docs/design/design-tokens.md');
 const classNames = readFile('src/styles/class-names.ts');
-const serviceCardStyles = readFile('src/components/landing/ServiceCard.astro');
-const workflowStyles = readFile('src/components/landing/Workflow.astro');
 
 describe('Global radius scale from modelo.html', () => {
   it('declares and documents the reference radius tokens', () => {
@@ -38,16 +36,8 @@ describe('Global radius scale from modelo.html', () => {
     expect(globalStyles).toMatch(
       /\.form-input,\s*\.form-select,\s*\.form-textarea,[\s\S]*?border-radius:\s*var\(--radius\);/,
     );
-    expect(globalStyles).toMatch(/\.modal\s*\{[\s\S]*?border-radius:\s*var\(--radius-xl\);/);
     expect(globalStyles).toMatch(
       /\.modal-message__content\s*\{[\s\S]*?border-radius:\s*var\(--radius-xl\);/,
     );
-
-    expect(serviceCardStyles).toContain('border-radius: var(--radius-lg);');
-    expect(serviceCardStyles).not.toContain('border-radius: 0;');
-
-    expect(workflowStyles).toContain('border-radius: var(--radius-lg);');
-    expect(workflowStyles).toContain('border-radius: var(--radius-full);');
-    expect(workflowStyles).not.toContain('border-radius: 50%;');
   });
 });

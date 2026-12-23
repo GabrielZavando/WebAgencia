@@ -27,7 +27,7 @@
       ],
       "garantia": "Si no está listo en 14 días, -20% automático.",
       "cta_calendly": "https://calendly.com/gabrielzavando/30min",
-      "cta_contratar": "/#contacto",
+      "cta_contratar": "/contacto",
       "cta_contratar_text": "Contratar ahora"
     },
     {
@@ -66,7 +66,7 @@
       ],
       "garantia": "Si no está listo en 21 días, -15% automático.",
       "cta_calendly": "https://calendly.com/gabrielzavando/30min",
-      "cta_contratar": "/#contacto",
+      "cta_contratar": "/contacto",
       "cta_contratar_text": "Contratar ahora",
       "destacado": true
     },
@@ -108,7 +108,7 @@
       "garantia": "Si no está listo en 30 días, -20% automático.",
       "disponibilidad": "Solo 4 cupos mensuales para garantizar calidad.",
       "cta_calendly": "https://calendly.com/gabrielzavando/30min",
-      "cta_contratar": "/#contacto",
+      "cta_contratar": "/contacto",
       "cta_contratar_text": "Contratar ahora"
     }
   ]

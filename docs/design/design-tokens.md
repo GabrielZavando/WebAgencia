@@ -238,8 +238,8 @@ redefinen los colores globales de marca.
 ## Radios
 
 Escala extraída de `modelo.html` y aplicada de forma coherente en Home y en los
-componentes compartidos (Header, Modals, Contact, Plans, Workflow, Service
-cards, FAQ, CTA cards, chat demo/bubbles y botón flotante). Los estilos de Blog
+componentes compartidos (Header, Contact, Plans, FAQ, CTA cards, chat
+demo/bubbles y botón flotante). Los estilos de Blog
 no se modifican.
 
 | Token | Valor | Uso |
@@ -247,8 +247,8 @@ no se modifican.
 | `--radius` | `12px` | Radio base (`rounded`), campos de formulario y métricas pequeñas |
 | `--radius-sm` | `6px` | Esquina superior izquierda/derecha de burbujas del chat |
 | `--radius-md` | `16px` | Paneles `<details>` de FAQ |
-| `--radius-lg` | `20px` | Tarjetas, burbujas, planes, Workflow y Service cards |
-| `--radius-xl` | `28px` | Paneles principales, modales, chat demo y cierre |
+| `--radius-lg` | `20px` | Tarjetas, burbujas y planes |
+| `--radius-xl` | `28px` | Paneles principales, modal-message, chat demo y cierre |
 | `--radius-full` | `9999px` | Pills, botones CTA, círculos y botón flotante |
 
 ## Sombras
