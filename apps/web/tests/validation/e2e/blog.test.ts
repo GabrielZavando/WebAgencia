@@ -381,8 +381,8 @@ test.describe('Blog - Navegación suave y aislamiento asíncrono', () => {
     await listRequest;
 
     // Leave while the list request is still pending.
-    await page.locator('header a.btn-nav[href="/servicios"]').click();
-    await expect(page).toHaveURL(/\/servicios$/);
+    await page.locator('header a.btn-nav[href="/contacto"]').click();
+    await expect(page).toHaveURL(/\/contacto$/);
 
     // Let the delayed response settle; the current page must stay untouched.
     await page.waitForTimeout(2000);
@@ -456,8 +456,8 @@ test.describe('Blog - Navegación suave y aislamiento asíncrono', () => {
     await firstRequest;
 
     // Leave and come back before the first visit's response settles.
-    await page.locator('header a.btn-nav[href="/servicios"]').click();
-    await expect(page).toHaveURL(/\/servicios$/);
+    await page.locator('header a.btn-nav[href="/contacto"]').click();
+    await expect(page).toHaveURL(/\/contacto$/);
     const secondRequest = page.waitForRequest(
       (request) => new URL(request.url()).pathname === '/api/v1/articles',
     );
@@ -492,16 +492,17 @@ test.describe('Blog - Navegación suave y aislamiento asíncrono', () => {
     await expect(page.locator('.post-card')).toHaveCount(2, { timeout: 10000 });
     await markDocumentContext(page);
 
-    await page.locator('.post-card__title a').first().click();
-    await expect(page).toHaveURL(/\/blog\/como-optimizar-tu-sitio-web-para-seo$/);
-    await page.waitForRequest(
+    const detailRequest = page.waitForRequest(
       (request) => new URL(request.url()).pathname.startsWith('/api/v1/articles/slug/'),
       { timeout: 5000 },
     );
+    await page.locator('.post-card__title a').first().click();
+    await expect(page).toHaveURL(/\/blog\/como-optimizar-tu-sitio-web-para-seo$/);
+    await detailRequest;
 
     // Leave before the detail response is released.
-    await page.locator('header a.btn-nav[href="/servicios"]').click();
-    await expect(page).toHaveURL(/\/servicios$/);
+    await page.locator('header a.btn-nav[href="/contacto"]').click();
+    await expect(page).toHaveURL(/\/contacto$/);
     releaseDetailResponse();
 
     await page.waitForTimeout(1500);

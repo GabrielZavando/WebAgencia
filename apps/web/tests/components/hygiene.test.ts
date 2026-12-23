@@ -303,7 +303,7 @@ describe('hygiene guard: single component per dialog contract', () => {
       .map((p) => ({ path: p, content: readFileSync(p, 'utf-8') }))
       .sort((a, b) => a.path.localeCompare(b.path));
 
-  it('exactly one component implements the content dialog (Modal)', () => {
+  it('the content dialog (Modal) is retired with the removed services UI', () => {
     const withShell = componentFiles().filter((f) =>
       f.content.includes(CONTENT_SHELL),
     );
@@ -311,12 +311,8 @@ describe('hygiene guard: single component per dialog contract', () => {
       f.content.includes(CONTENT_TRIGGER_BINDER),
     );
 
-    expect(withShell.map((f) => relToWebRoot(f.path))).toEqual([
-      'src/components/shared/Modal.astro',
-    ]);
-    expect(withBinder.map((f) => relToWebRoot(f.path))).toEqual([
-      'src/components/shared/Modal.astro',
-    ]);
+    expect(withShell.map((f) => relToWebRoot(f.path))).toEqual([]);
+    expect(withBinder.map((f) => relToWebRoot(f.path))).toEqual([]);
   });
 
   it('exactly one component implements the status dialog (ModalMessage)', () => {

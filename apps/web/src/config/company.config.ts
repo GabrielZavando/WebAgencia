@@ -7,7 +7,6 @@ export const companyConfig = {
   address: 'Viña del Mar, Chile',
   phone: '+56 9 641 65 631',
   email: 'contacto@gabrielzavando.cl',
-  servicesUrl: '#servicios',
   social: {
     linkedinUrl: 'https://linkedin.com/in/gabrielzavando',
     instagramUrl: 'https://instagram.com/gabrielzavando',

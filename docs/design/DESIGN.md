@@ -120,6 +120,6 @@ Estas tareas quedan registradas como deuda documentada:
 
 ## Referencias cruzadas
 
-- **Código fuente**: `src/styles/global.css` (tokens + componentes legacy BEM en migración a Tailwind), `src/components/shared/`, `src/components/landing/`, `src/components/metodologia/`.
+- **Código fuente**: `src/styles/global.css` (tokens + componentes legacy BEM en migración a Tailwind), `src/components/shared/`, `src/components/landing/`.
 - **Stack**: Astro 5 + Tailwind 4 + React Islands (opcional).
 - **Workflow**: Spec-Driven con OpenSpec (`/opsx:propose`, `/opsx:apply`, `/opsx:verify`, `/opsx:archive`).

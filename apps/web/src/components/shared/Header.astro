@@ -4,8 +4,7 @@ import menuData from "../../data/menu.json";
 import type { SystemConfig } from "../../utils/config";
 
 const currentPath = Astro.url.pathname;
-const { menuItems, homeMenuItems } = menuData;
-const menuItemsForPage = currentPath === '/' ? homeMenuItems : menuItems;
+const { menuItems } = menuData;
 
 interface Props {
   alwaysScrolled?: boolean;
@@ -36,7 +35,7 @@ const { alwaysScrolled = false, config } = Astro.props;
 
         <nav class="nav" aria-label="Navegación principal">
             <ul class="nav__list">
-                {menuItemsForPage.map(item => (
+                {menuItems.map(item => (
                     <li class="nav__item">
                         <a href={item.href}
                            class:list={[
@@ -57,47 +56,14 @@ const { alwaysScrolled = false, config } = Astro.props;
 </header>
 
 <script>
-    import sharedMenuData from '../../data/menu.json';
-
     declare global {
         interface Window {
             __headerScrollHandler?: EventListener;
+            __headerScrollObserver?: IntersectionObserver;
         }
-    }
-
-    function synchronizeNavigation(): void {
-        const navList = document.querySelector<HTMLUListElement>('.nav__list');
-        const themeToggle = navList?.querySelector<HTMLLIElement>('.nav__theme-toggle');
-        if (!navList || !themeToggle) return;
-
-        const items = window.location.pathname === '/' ? sharedMenuData.homeMenuItems : sharedMenuData.menuItems;
-        const navItems = Array.from(navList.querySelectorAll<HTMLLIElement>(':scope > .nav__item'));
-
-        while (navItems.length > items.length) {
-            navItems.pop()?.remove();
-        }
-
-        while (navItems.length < items.length) {
-            const listItem = document.createElement('li');
-            listItem.className = 'nav__item';
-            const link = document.createElement('a');
-            link.className = 'btn-nav';
-            listItem.append(link);
-            navList.insertBefore(listItem, themeToggle);
-            navItems.push(listItem);
-        }
-
-        items.forEach((item, index) => {
-            const link = navItems[index]?.querySelector<HTMLAnchorElement>('a');
-            if (!link) return;
-            link.href = item.href;
-            link.textContent = item.text;
-        });
     }
 
     function initHeader() {
-        synchronizeNavigation();
-
         const navToggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
         const nav = document.querySelector<HTMLElement>('.nav');
         const hamburger = document.querySelector<HTMLElement>('.hamburger');
@@ -179,6 +145,18 @@ const { alwaysScrolled = false, config } = Astro.props;
         const isLandingPage = currentPath === '/';
         
         if (isLandingPage) {
+            window.__headerScrollObserver?.disconnect();
+
+            const targetBySection = new Map<string, HTMLAnchorElement>();
+            navLinks.forEach(link => {
+                const href = link.getAttribute('href');
+                if (href === '/') {
+                    targetBySection.set('inicio', link);
+                } else if (href?.startsWith('/#')) {
+                    targetBySection.set(href.slice(2), link);
+                }
+            });
+
             const observerOptions = {
                 root: null,
                 rootMargin: '-20% 0px -70% 0px', 
@@ -187,34 +165,33 @@ const { alwaysScrolled = false, config } = Astro.props;
 
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        const id = entry.target.getAttribute('id');
-                        if (!id) return;
+                    if (!entry.isIntersecting) return;
+                    const id = entry.target.getAttribute('id');
+                    if (!id) return;
 
-                        navLinks.forEach(link => {
-                            const href = link.getAttribute('href');
-                            if (href === `/#${id}` || (id === 'inicio' && href === '/')) {
-                                // Limpiar otros antes de marcar el observado (scroll-spy priority)
-                                navLinks.forEach(l => l.classList.remove('active'));
-                                link.classList.add('active');
-                            }
-                        });
-                    }
+                    const targetLink = targetBySection.get(id);
+                    if (!targetLink) return;
+
+                    navLinks.forEach(link => link.classList.remove('active'));
+                    targetLink.classList.add('active');
                 });
             }, observerOptions);
 
-            // Observar todas las secciones que tengan un ID
-            const sections = document.querySelectorAll('section[id]');
-            sections.forEach(section => observer.observe(section));
-            
-            // También observar el hero/inicio si tiene ID o es el tope
-            const hero = document.querySelector('#inicio') || document.querySelector('section');
-            if (hero) observer.observe(hero);
+            targetBySection.forEach((_link, id) => {
+                const section = document.getElementById(id);
+                if (section) observer.observe(section);
+            });
+
+            window.__headerScrollObserver = observer;
 
             // Limpiar observer al cambiar de página (Astro View Transitions)
             document.addEventListener('astro:before-preparation', () => {
                 observer.disconnect();
+                window.__headerScrollObserver = undefined;
             }, { once: true });
+        } else {
+            window.__headerScrollObserver?.disconnect();
+            window.__headerScrollObserver = undefined;
         }
     }
 

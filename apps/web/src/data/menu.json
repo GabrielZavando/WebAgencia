@@ -5,16 +5,16 @@
       "href": "/"
     },
     {
-      "text": "Servicios",
-      "href": "/servicios"
-    },
-    {
-      "text": "Metodología",
-      "href": "/metodologia"
+      "text": "Método",
+      "href": "/#metodo"
     },
     {
       "text": "Planes",
       "href": "/#planes"
+    },
+    {
+      "text": "FAQ",
+      "href": "/#faq"
     },
     {
       "text": "Blog",
@@ -22,13 +22,13 @@
     },
     {
       "text": "Contacto",
-      "href": "/#contacto"
+      "href": "/contacto"
     }
   ],
   "homeMenuItems": [
     {
-      "text": "Mientras duermes",
-      "href": "/#reporte"
+      "text": "Inicio",
+      "href": "/"
     },
     {
       "text": "Método",
@@ -39,24 +39,16 @@
       "href": "/#planes"
     },
     {
-      "text": "Soberanía",
-      "href": "/#soberania"
-    },
-    {
       "text": "FAQ",
       "href": "/#faq"
-    },
-    {
-      "text": "Servicios",
-      "href": "/servicios"
     },
     {
       "text": "Blog",
       "href": "/blog"
     },
     {
-      "text": "Sesión de Diagnóstico",
-      "href": "/#contacto"
+      "text": "Contacto",
+      "href": "/contacto"
     }
   ]
 }

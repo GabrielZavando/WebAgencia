@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Modal Message Component', () => {
   test('debe abrir modal via window.modalHelpers', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/contacto');
 
     const hasHelpers = await page.evaluate(() => typeof window.modalHelpers !== 'undefined');
     expect(hasHelpers).toBe(true);
@@ -17,7 +17,7 @@ test.describe('Modal Message Component', () => {
   });
 
   test('debe cerrar modal via window.modalHelpers', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/contacto');
 
     await page.evaluate(() => window.modalHelpers?.openModal('errorModal'));
     await page.waitForTimeout(300);
@@ -36,7 +36,7 @@ test.describe('Modal Message Component', () => {
   });
 
   test('debe actualizar mensaje via modal:update event', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/contacto');
 
     const newMessage = 'Mensaje actualizado desde el test';
     await page.evaluate((msg) => {
@@ -66,7 +66,7 @@ test.describe('Modal Message Component', () => {
       });
     });
 
-    await page.goto('/');
+    await page.goto('/contacto');
     await page.waitForTimeout(1000);
 
     for (const l of logs) console.log('[' + l.type + ']', l.text);

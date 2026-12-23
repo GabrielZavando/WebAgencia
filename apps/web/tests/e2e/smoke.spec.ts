@@ -7,11 +7,10 @@ test.describe('Smoke Tests @smoke', () => {
     await expect(page).toHaveTitle(/Desarrollador Freelance/);
   });
 
-  test('debe cargar la página de metodología', async ({ page }) => {
-    await page.goto('/metodologia');
-    // Usamos un selector más específico para evitar ambigüedad con el logo del header
-    const heading = page.locator('.banner__title');
+  test('debe cargar la página de contacto', async ({ page }) => {
+    await page.goto('/contacto');
+    const heading = page.locator('h2.title-section');
     await expect(heading).toBeVisible();
-    await expect(heading).toContainText('Metodología');
+    await expect(heading).toContainText('Contacto');
   });
 });

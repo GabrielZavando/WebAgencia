@@ -199,7 +199,7 @@ test.describe('Home plans presentation and pricing', () => {
 });
 
 test.describe('Home closing contact and WhatsApp actions', () => {
-  test('links the closing CTA to the existing contact form and uses the configured WhatsApp phone', async ({
+  test('links the closing CTA to the standalone contact page and uses the configured WhatsApp phone', async ({
     page,
   }) => {
     await page.goto('/');
@@ -208,13 +208,17 @@ test.describe('Home closing contact and WhatsApp actions', () => {
     await expect(closing.getByRole('heading', { level: 2 })).toHaveText(
       'Conversa directo conmigo y veamos cómo duerme tranquilo tu negocio.',
     );
-    await expect(
-      closing.getByRole('link', { name: 'Agendar Sesión de Diagnóstico' }),
-    ).toHaveAttribute('href', '#contacto');
+    const contactLink = closing.getByRole('link', { name: 'Agendar Sesión de Diagnóstico' });
+    await expect(contactLink).toHaveAttribute('href', '/contacto');
 
     await expect(
       page.getByRole('link', { name: 'Escribir por WhatsApp a la Recepcionista IA' }),
     ).toHaveAttribute('href', whatsappHref);
+    await expect(page.locator('#contactForm')).toHaveCount(0);
+    await expect(page.locator('#contacto')).toHaveCount(0);
+
+    await contactLink.click();
+    await expect(page).toHaveURL(/\/contacto$/);
     await expect(page.locator('#contactForm')).toBeAttached();
     await expect(page.locator('#name')).toBeAttached();
     await expect(page.locator('#email')).toBeAttached();
@@ -226,7 +230,7 @@ test.describe('Home navigation and protected header elements', () => {
   test('uses Home anchors, keeps Blog and logo, and restores shared navigation after soft navigation', async ({
     page,
   }) => {
-    await page.goto('/servicios');
+    await page.goto('/blog');
     await page.evaluate(() => {
       window.__homeHeaderSentinel = 'alive';
     });
@@ -237,27 +241,27 @@ test.describe('Home navigation and protected header elements', () => {
       'src',
       companyConfig.logoUrl,
     );
-    await expect(page.locator('header .nav__item a[href="/#reporte"]')).toHaveText(
-      'Mientras duermes',
-    );
+    await expect(page.locator('header .nav__item a[href="/"]')).toHaveText('Inicio');
     await expect(page.locator('header .nav__item a[href="/#metodo"]')).toHaveText('Método');
-    await expect(page.locator('header .nav__item a[href="/#soberania"]')).toHaveText('Soberanía');
+    await expect(page.locator('header .nav__item a[href="/#planes"]')).toHaveText('Planes');
     await expect(page.locator('header .nav__item a[href="/#faq"]')).toHaveText('FAQ');
-    await expect(page.locator('header .nav__item a[href="/blog"]')).toHaveCount(1);
-    await expect(page.locator('header .nav__item a[href="/servicios"]')).toHaveText('Servicios');
+    await expect(page.locator('header .nav__item a[href="/blog"]')).toHaveText('Blog');
+    await expect(page.locator('header .nav__item a[href="/contacto"]')).toHaveText('Contacto');
+    await expect(page.locator('header .nav__item a[href="/servicios"]')).toHaveCount(0);
+    await expect(page.locator('header .nav__item a[href="/metodologia"]')).toHaveCount(0);
     expect(await page.evaluate(() => window.__homeHeaderSentinel)).toBe('alive');
 
     await page.locator('header .nav__item a[href="/blog"]').click();
     await expect(page).toHaveURL(/\/blog\/?$/);
-    await expect(page.locator('header .nav__item a[href="/servicios"]')).toHaveText('Servicios');
-    await expect(page.locator('header .nav__item a[href="/metodologia"]')).toHaveText('Metodología');
+    await expect(page.locator('header .nav__item a[href="/contacto"]')).toHaveText('Contacto');
+    await expect(page.locator('header .nav__item a[href="/#metodo"]')).toHaveText('Método');
+    await expect(page.locator('header .nav__item a[href="/servicios"]')).toHaveCount(0);
     expect(await page.evaluate(() => window.__homeHeaderSentinel)).toBe('alive');
 
     await page.locator('header .header__logo a').click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('header .nav__item a[href="/#reporte"]')).toHaveText(
-      'Mientras duermes',
-    );
+    await expect(page.locator('header .nav__item a[href="/"]')).toHaveText('Inicio');
+    await expect(page.locator('header .nav__item a[href="/contacto"]')).toHaveText('Contacto');
     expect(await page.evaluate(() => window.__homeHeaderSentinel)).toBe('alive');
   });
 });
@@ -308,12 +312,15 @@ test.describe('Home border radii', () => {
     const incomingBubbles = page.locator('#chat-demo .self-start');
     const outgoingBubbles = page.locator('#chat-demo .self-end');
     await expect(incomingBubbles).toHaveCount(2);
-    await expect(outgoingBubbles).toHaveCount(1);
+    await expect(outgoingBubbles).toHaveCount(4);
     expect(await computedBorderRadii(incomingBubbles)).toEqual([
       ['6px', '20px', '20px', '20px'],
       ['6px', '20px', '20px', '20px'],
     ]);
     expect(await computedBorderRadii(outgoingBubbles)).toEqual([
+      ['20px', '6px', '20px', '20px'],
+      ['20px', '6px', '20px', '20px'],
+      ['20px', '6px', '20px', '20px'],
       ['20px', '6px', '20px', '20px'],
     ]);
 
@@ -393,6 +400,9 @@ test.describe('Home border radii', () => {
     expect(await computedBorderRadii(page.locator('#cierre img'))).toEqual([
       equalCorners('20px'),
     ]);
+
+    await page.goto('/contacto');
+    await expect(page.locator('#contactForm')).toBeAttached();
 
     expect(await computedBorderRadii(page.locator('#contacto #name'))).toEqual([
       equalCorners('12px'),

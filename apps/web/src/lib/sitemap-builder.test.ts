@@ -25,11 +25,12 @@ describe('buildSitemapXml', () => {
 
     expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
     expect(xml).toContain(`<loc>${SITE_URL}</loc>`);
-    expect(xml).toContain(`<loc>${SITE_URL}/servicios</loc>`);
-    expect(xml).toContain(`<loc>${SITE_URL}/metodologia</loc>`);
-    expect(xml).toContain(`<loc>${SITE_URL}/diagnostico</loc>`);
+    expect(xml).toContain(`<loc>${SITE_URL}/contacto</loc>`);
     expect(xml).toContain(`<loc>${SITE_URL}/blog</loc>`);
     expect(xml).toContain(`<loc>${SITE_URL}/politica-de-privacidad</loc>`);
+    expect(xml).not.toContain(`${SITE_URL}/servicios`);
+    expect(xml).not.toContain(`${SITE_URL}/metodologia`);
+    expect(xml).not.toContain(`${SITE_URL}/diagnostico`);
     expect(xml).toContain('<priority>1.0</priority>');
   });
 
