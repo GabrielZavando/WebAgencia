@@ -15,22 +15,31 @@
 
 ### `Header.astro`
 
-**Propósito**: Navegación principal del sitio, sticky en scroll.
+**Propósito**: Navegación principal fija del sitio con fondo oscuro fijo, menú de cinco ítems centrado en el viewport y CTA de diagnóstico.
 
 **Props**:
-- `alwaysScrolled: boolean` — Fuerza el estado con fondo sólido (opcional).
 - `config: SystemConfig` — Configuración pública que proporciona el nombre y la URL del logo existente.
+- `alwaysScrolled: boolean` — Prop legacy opcional, conservada por compatibilidad; el Header es siempre oscuro y fijo.
 
 **Navegación**:
-- Todas las páginas públicas usan el menú objetivo de `src/data/menu.json`: Inicio `/`, Método `/#metodo`, Planes `/#planes`, FAQ `/#faq`, Blog `/blog` y Contacto `/contacto`.
-- Las anclas `/` apuntan a secciones existentes de Home; Contacto navega a la página standalone `/contacto`.
-- El sitemap estático (`src/lib/sitemap-builder.ts`) incluye `/`, `/blog`, `/contacto` y `/politica-de-privacidad`; no publica rutas retiradas.
-- Al navegar con Astro View Transitions, los estados activos y el scroll-spy se actualizan de forma idempotente sin duplicar listeners.
+- Todas las páginas públicas usan el menú objetivo de `src/data/menu.json`: Inicio `/`, Método `/#metodo`, Planes `/#planes`, Blog `/blog` y Contacto `/contacto` (5 ítems).
+- FAQ no se renderiza en el menú del Header; la sección `#faq` de Home y el ancla `/#faq` siguen disponibles.
+- El menú se centra matemáticamente en el viewport (grid de 3 columnas `1fr auto 1fr`) independientemente del logo y del CTA.
+- El CTA `Sesión de diagnóstico` enlaza a `/contacto`.
+- El Header mantiene breakpoint de escritorio en `1200px`; bajo ese ancho usa menú móvil con hamburguesa que incluye los 5 enlaces y el CTA.
+- Al navegar con Astro View Transitions, los estados activos y el scroll-spy (`/`, `#metodo`, `#planes`) se actualizan de forma idempotente sin duplicar listeners.
 - El markup y asset del logo permanecen compartidos e inalterados.
+- No renderiza ningún control de cambio de tema.
 
 **Estados**:
-- `scrolled` — Header con fondo sólido tras scroll.
-- `menu-active` — Menú móvil abierto (clase en `body`).
+- `active` — Enlace de navegación activo según ruta o sección visible (scroll-spy en Home).
+- `active` en `.nav` — Menú móvil abierto.
+- `menu-active` — Clase en `body` mientras el menú móvil está abierto.
+
+**Estilos**:
+- Superficie fija `--color-header-bg` con borde inferior `--color-header-divider`.
+- Enlaces Montserrat `--text-sm`, CTA pill con `--color-cta` y `--radius-full`.
+- Implementado con Tailwind utility-first y constantes tipadas en `src/styles/class-names.ts`.
 
 **Casos de uso**:
 - ✅ Página principal, todas las páginas públicas.
@@ -42,29 +51,33 @@
 
 **A11y**:
 - `<nav aria-label="Navegación principal">` identifica la navegación.
-- Los enlaces mantienen foco visible y los enlaces de Home conducen a secciones existentes.
+- El botón hamburguesa expone `aria-label="Abrir menú"`, `aria-expanded` y `aria-controls`.
+- Los enlaces y el CTA mantienen foco visible y los enlaces de Home conducen a secciones existentes.
 
 ---
 
 ### `Footer.astro`
 
-**Propósito**: Footer del sitio con enlaces legales y redes sociales.
+**Propósito**: Footer del sitio con navegación, enlaces legales y redes sociales.
 
 **Props**:
-- `socialLinks: { platform: string; url: string; icon: string }[]` — Redes sociales.
-- `legalLinks: { label: string; href: string }[]` — Enlaces legales (privacidad, términos).
-- `copyright: string` — Texto de copyright.
+- `config: SystemConfig` — Configuración pública con nombre, teléfono, email y URLs sociales.
+
+**Navegación**:
+- La lista de navegación consume el mismo `menuItems` de `src/data/menu.json` que el Header y renderiza exactamente los mismos 5 ítems: Inicio `/`, Método `/#metodo`, Planes `/#planes`, Blog `/blog` y Contacto `/contacto`.
+- FAQ no se renderiza en el Footer.
+- La estructura visual del Footer se mantiene sin cambios.
 
 **Estados**:
-- `dark` — Fondo oscuro (por defecto).
-- `light` — Fondo claro (opcional, para secciones específicas).
+- Fondo oscuro fijo (`--color-dark`) con texto blanco.
 
 **Casos de uso**:
 - ✅ Todas las páginas públicas.
 
 **A11y**:
-- `role="contentinfo"` en `<footer>`.
-- `aria-label="Footer"` en `<footer>`.
+- `<footer>` actúa como landmark de contenido.
+- Los enlaces sociales exponen `aria-label` y `title` con el nombre de la red.
+- El enlace de Política de privacidad mantiene foco visible.
 
 ---
 
@@ -93,54 +106,36 @@
 
 ---
 
-### `ThemeSwitcher.astro`
-
-**Propósito**: Switcher de tema claro/oscuro con persistencia en localStorage.
-
-**Props**:
-- `initialTheme: "light" | "dark" | "system"` — Tema inicial.
-
-**Estados**:
-- `light` — Modo claro.
-- `dark` — Modo oscuro.
-- `system` — Seguir preferencia del sistema.
-
-**Casos de uso**:
-- ✅ Header, footer.
-- ✅ Páginas donde el usuario puede cambiar tema.
-
-**No usar para**:
-- ❌ Páginas donde el tema está forzado (ej. `/login` con `forcedTheme`).
-
-**A11y**:
-- `role="switch"`, `aria-checked` en el toggle.
-- `aria-label="Toggle dark mode"`.
-
----
-
 ### `Search.astro`
 
-**Propósito**: Buscador con autocompletado y atajos de teclado.
+**Propósito**: Buscador del blog con dos variantes visuales: `default`/`outlined` (artículo) y `pill` (banner del índice de Blog).
 
 **Props**:
-- `placeholder: string` — Texto de placeholder.
-- `onSearch: (query: string) => void` — Callback de búsqueda.
-- `debounceMs: number` — Debounce (default: `300`).
+- `placeholder?: string` — Texto de placeholder (default `"Buscar artículos..."`).
+- `actionUrl?: string` — URL del formulario GET (default `/blog`).
+- `outlined?: boolean` — Variante transparente sobre fondo oscuro para artículos.
+- `variant?: 'default' | 'pill'` — Variante visual (default `'default'`).
 
-**Estados**:
+**Variantes y estados**:
+- `default` / `outlined` — Marcado y estilos existentes; el botón `Buscar` muestra solo texto.
+- `pill` — Contenedor pill `--color-search-bg` con borde `--color-search-border` y glow `--shadow-search-glow`; botón pill `--color-cta`; icono de lupa dentro del botón `Buscar` (nunca dentro del input).
 - `idle` — Input vacío.
-- `loading` — Búsqueda en curso.
-- `results` — Resultados mostrados.
-- `empty` — Sin resultados.
+- `filtering` — En `/blog` filtra cards por título/categoría y sincroniza `q` en la URL; soporta `?category=`.
+- `empty` — Muestra `#noResultsMsg` cuando no hay coincidencias.
+
+**Comportamiento**:
+- El formulario mantiene `action="/blog"`, `method="GET"`, input `name="q"`, y las clases hook `.global-search-form` / `.global-search-input`.
+- En `/blog` los cards se insertan en runtime; el filtro consulta los `.post-card` presentes al momento de filtrar (soporta carga asíncrona y `?q=`/`?category=` iniciales).
+- En artículos, el submit navega a `/blog?q=...` sin alterar el marcado del buscador `outlined`.
 
 **Casos de uso**:
-- ✅ Blog, documentación, catálogo de servicios.
+- ✅ Banner del índice `/blog` (`variant="pill"`).
+- ✅ Buscador del detalle de artículo (`outlined`).
 
 **A11y**:
-- `role="search"` en el formulario.
-- `aria-label="Search"`.
-- Navegación con flechas en resultados.
-- `aria-activedescendant` en items.
+- En `pill`, el formulario expone `role="search"` y `aria-label="Buscar artículos"`; el input tiene `aria-label="Buscar en el blog"`.
+- El icono de lupa es decorativo (`aria-hidden="true"`).
+- Foco visible en input y botón; envío con teclado Enter.
 
 ---
 
@@ -217,22 +212,56 @@
 
 ---
 
+## Componentes de Blog (`src/components/blog/`)
+
+### `BlogBanner.astro`
+
+**Propósito**: Banner compacto del índice `/blog` con el título de la bitácora y el buscador pill.
+
+**Props**: Ninguna. El contenido es fijo y se renderiza en build.
+
+**Estructura**:
+- `<section id="blog-banner">` con fondo plano `bg-banner-bg` (`#24053D`), sin imagen de fondo ni altura `70vh`.
+- `<h1 id="blog-banner-title" class="blog-page-title fade-in">Bitácora para negocios que nunca cierran.</h1>` con el énfasis `nunca cierran.` en `--color-home-neon-pink`.
+- Sin subtítulo.
+- `<Search variant="pill" placeholder="Busca por tema, rubro o palabra clave…" />`.
+
+**Estados**:
+- `fade-in` / `animate` — Revelado compartido con el resto del sitio; respeta `prefers-reduced-motion`.
+
+**Casos de uso**:
+- ✅ Únicamente `src/pages/blog/index.astro`.
+
+**No usar para**:
+- ❌ Detalle de artículo (`/blog/[slug]`), que mantiene `Banner.astro` con imagen de portada default/cover.
+
+**A11y**:
+- `aria-labelledby="blog-banner-title"` en la sección.
+- Un único `<h1>` de contenido por página (el logo del Header queda fuera del conteo).
+
+---
+
 ## Componentes de landing (`src/components/landing/`)
 
 ### `Banner.astro`
 
-**Propósito**: Banner hero con overlay gradiente y CTA.
+**Propósito**: Banner hero compartido del detalle de artículo y contenido con overlay gradiente.
 
 **Props**:
-- `title: string` — Título principal.
-- `subtitle: string` — Subtítulo.
-- `ctaText: string` — Texto del CTA.
-- `ctaHref: string` — URL del CTA.
-- `backgroundImage: string` — Imagen de fondo (opcional).
+- `image?: ImageMetadata | string` — Imagen de fondo (default: asset del banner del blog).
+- `size?: 'full' | 'half'` — Altura del banner (default `'full'`).
+- `align?: 'center' | 'end'` — Alineación vertical del contenido (default `'center'`).
 
 **Estados**:
-- `with-image` — Con imagen de fondo.
-- `solid` — Fondo sólido (sin imagen).
+- `with-image` — Con imagen de fondo y overlay.
+- `half` — Variante `70vh` usada por el detalle de artículo.
+
+**Slot**:
+- Contenido proyectado (título/subtítulo/búsqueda o skeleton del detalle); sin slot usa el copy y CTA por defecto.
+
+**Casos de uso**:
+- ✅ Detalle de artículo `/blog/[slug]` (portada resuelta o banner por defecto).
+- ❌ Índice `/blog` (usa `BlogBanner.astro`).
 
 **A11y**:
 - `aria-label="Hero banner"`.

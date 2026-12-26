@@ -38,6 +38,23 @@ redefinen los colores globales de marca.
 | `--color-home-aquamarine` | `#01FFE1` | `1, 255, 225` | Acentos cian en Home |
 | `--color-home-royal-violet` | `#7C09D8` | `124, 9, 216` | Superficies y acentos violetas en Home |
 
+### Header and Blog banner tokens
+
+Tokens para el Header compartido y el banner del índice de Blog. Son superficies
+oscuras fijas: no cambian con `data-theme` y usan siempre estos tokens
+semánticos. Los acentos `#FF0181` y `#01FFE1` pueden reutilizarse en el Header
+y el banner de Blog mediante `--color-home-neon-pink` y
+`--color-home-aquamarine`; el resto de la paleta compartida no cambia.
+
+| Token | Hex | Uso |
+|---|---|---|
+| `--color-header-bg` | `#23053D` | Fondo fijo del Header compartido |
+| `--color-header-divider` | `#34194C` | Borde inferior del Header |
+| `--color-banner-bg` | `#24053D` | Fondo plano del banner del índice de Blog |
+| `--color-search-bg` | `#2D0A4A` | Superficie del buscador pill del Blog |
+| `--color-search-border` | `#351451` | Borde del buscador pill del Blog |
+| `--color-cta` | `#C40062` | CTA de Header y botón `Buscar` del Blog |
+
 ### RGB tripletas (para transparencias)
 
 | Token | RGB |
@@ -239,8 +256,9 @@ redefinen los colores globales de marca.
 
 Escala extraída de `modelo.html` y aplicada de forma coherente en Home y en los
 componentes compartidos (Header, Contact, Plans, FAQ, CTA cards, chat
-demo/bubbles y botón flotante). Los estilos de Blog
-no se modifican.
+demo/bubbles y botón flotante). El Header y el banner del índice de Blog usan
+`--radius-full` para CTA y buscador pill; el listado, las tarjetas y el detalle
+de Blog no se modifican.
 
 | Token | Valor | Uso |
 |---|---|---|
@@ -261,6 +279,7 @@ no se modifican.
 | `--shadow-xl` | `0 20px 25px -5px rgba(0, 0, 0, 0.1)` | Sombra extra grande |
 | `--shadow-hover` | `0 12px 28px rgba(0, 0, 0, 0.12)` | Hover de tarjetas |
 | `--shadow-home-chat-glow` | `0 0 20px rgba(124, 9, 216, 0.3), 0 0 40px rgba(124, 9, 216, 0.1)` | Glow neón sutil del chat demo de Home |
+| `--shadow-search-glow` | `0 0 28px rgba(124, 9, 216, 0.3), 0 16px 48px rgba(45, 10, 74, 0.55)` | Glow suave del buscador pill del índice de Blog |
 
 ### Animación de typing del chat de Home
 
