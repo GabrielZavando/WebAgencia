@@ -244,11 +244,13 @@ test.describe('Home navigation and protected header elements', () => {
     await expect(page.locator('header .nav__item a[href="/"]')).toHaveText('Inicio');
     await expect(page.locator('header .nav__item a[href="/#metodo"]')).toHaveText('Método');
     await expect(page.locator('header .nav__item a[href="/#planes"]')).toHaveText('Planes');
-    await expect(page.locator('header .nav__item a[href="/#faq"]')).toHaveText('FAQ');
+    await expect(page.locator('header .nav__item a[href="/#faq"]')).toHaveCount(0);
     await expect(page.locator('header .nav__item a[href="/blog"]')).toHaveText('Blog');
     await expect(page.locator('header .nav__item a[href="/contacto"]')).toHaveText('Contacto');
     await expect(page.locator('header .nav__item a[href="/servicios"]')).toHaveCount(0);
     await expect(page.locator('header .nav__item a[href="/metodologia"]')).toHaveCount(0);
+    await expect(page.locator('header').getByRole('link', { name: 'Sesión de diagnóstico', exact: true }))
+      .toHaveAttribute('href', '/contacto');
     expect(await page.evaluate(() => window.__homeHeaderSentinel)).toBe('alive');
 
     await page.locator('header .nav__item a[href="/blog"]').click();

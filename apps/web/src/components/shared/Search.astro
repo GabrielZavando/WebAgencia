@@ -1,29 +1,65 @@
 ---
+import { classNames } from "../../styles/class-names";
+
 interface Props {
     placeholder?: string;
     actionUrl?: string;
     outlined?: boolean;
+    variant?: 'default' | 'pill';
 }
 
-const { placeholder = "Buscar artículos...", actionUrl = "/blog", outlined = false } = Astro.props;
+const {
+    placeholder = "Buscar artículos...",
+    actionUrl = "/blog",
+    outlined = false,
+    variant = "default"
+} = Astro.props;
 
-// Componente de buscador reutilizable. 
+const isPill = variant === "pill";
+
+// Componente de buscador reutilizable.
 // - Si se usa en la página principal del blog (index.astro), el script interceptará el submit y filtrará los posts vía JS.
-// - Si se usa en un artículo individiual o en otro lado, su actionUrl dirigirá a "/blog?q=termino"
+// - Si se usa en un artículo individual o en otro lado, su actionUrl dirigirá a "/blog?q=termino"
+// - variant="pill" aplica el estilo del banner del índice de Blog; "default" conserva el buscador de artículos.
 ---
 
-<div class="search-container fade-in">
-    <form action={actionUrl} method="GET" class="search-form global-search-form">
-        <input 
-            type="text" 
-            name="q"
-            class={`search-input global-search-input ${outlined ? 'is-outlined' : ''}`} 
-            placeholder={placeholder} 
-            autocomplete="off"
-        />
-        <button type="submit" class="search-btn">Buscar</button>
-    </form>
-</div>
+{isPill ? (
+    <div class:list={["fade-in", classNames.searchPillContainer]}>
+        <form
+            action={actionUrl}
+            method="GET"
+            role="search"
+            aria-label="Buscar artículos"
+            class:list={["global-search-form", classNames.searchPillForm]}
+        >
+            <input
+                type="text"
+                name="q"
+                class:list={["global-search-input", classNames.searchPillInput]}
+                placeholder={placeholder}
+                autocomplete="off"
+                aria-label="Buscar en el blog"
+            />
+            <button type="submit" class:list={["global-search-button", classNames.searchPillButton]}>
+                <span class={classNames.searchPillIcon} aria-hidden="true">search</span>
+                Buscar
+            </button>
+        </form>
+    </div>
+) : (
+    <div class="search-container fade-in">
+        <form action={actionUrl} method="GET" class="search-form global-search-form">
+            <input
+                type="text"
+                name="q"
+                class:list={["search-input", "global-search-input", { "is-outlined": outlined }]}
+                placeholder={placeholder}
+                autocomplete="off"
+            />
+            <button type="submit" class="search-btn">Buscar</button>
+        </form>
+    </div>
+)}
 
 <style>
 .search-container {
@@ -90,60 +126,79 @@ const { placeholder = "Buscar artículos...", actionUrl = "/blog", outlined = fa
 
 <script>
   function initializeSearchComponent() {
-    const searchForms = document.querySelectorAll('.global-search-form');
-    const postCards = document.querySelectorAll('.post-card');
+    const searchForms = document.querySelectorAll<HTMLFormElement>('.global-search-form');
     const noResultsMsg = document.getElementById('noResultsMsg');
+    const postsGrid = document.getElementById('postsGrid');
 
-    // Si estamos en la página del índice del blog (donde existen '.post-card'), interceptamos la búsqueda en este componente.
-    const isBlogIndex = postCards.length > 0;
+    // En el índice del blog los cards se insertan de forma asíncrona; por eso
+    // consultamos los cards en cada filtro en lugar de capturarlos al iniciar.
+    const getPostCards = (): NodeListOf<HTMLElement> =>
+      document.querySelectorAll<HTMLElement>('.post-card');
+
+    const isBlogIndex = postsGrid !== null;
 
     searchForms.forEach(form => {
-        const searchInput = form.querySelector('.global-search-input') as HTMLInputElement;
+        const searchInput = form.querySelector<HTMLInputElement>('.global-search-input');
         if (!searchInput) return;
 
-        // Detectar query params iniciales en caso de venir de otra vista o por URL compartida
-        if (isBlogIndex) {
-            const urlParams = new URLSearchParams(window.location.search);
-            const initialQuery = urlParams.get('q');
-            const initialCategory = urlParams.get('category');
+        if (!isBlogIndex) return;
 
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialQuery = urlParams.get('q');
+        const initialCategory = urlParams.get('category');
+
+        const applyInitialFilter = () => {
             if (initialCategory) {
                 filterByCategory(initialCategory);
             } else if (initialQuery) {
                 searchInput.value = initialQuery;
                 filterPosts(initialQuery);
             }
+        };
 
-            form.addEventListener('submit', (e) => {
-                e.preventDefault();
-                filterPosts(searchInput.value);
-                updateUrlParam('q', searchInput.value);
-            });
-
-            searchInput.addEventListener('input', () => {
-                filterPosts(searchInput.value);
-                updateUrlParam('q', searchInput.value);
-            });
+        if (initialCategory || initialQuery) {
+            if (getPostCards().length > 0) {
+                applyInitialFilter();
+            } else if (postsGrid) {
+                const observer = new MutationObserver(() => {
+                    if (getPostCards().length > 0) {
+                        observer.disconnect();
+                        applyInitialFilter();
+                    }
+                });
+                observer.observe(postsGrid, { childList: true });
+            }
         }
+
+        form.onsubmit = (e) => {
+            e.preventDefault();
+            filterPosts(searchInput.value);
+            updateUrlParam('q', searchInput.value);
+        };
+
+        searchInput.oninput = () => {
+            filterPosts(searchInput.value);
+            updateUrlParam('q', searchInput.value);
+        };
     });
 
-    // Funciones Helper    
+    // Funciones Helper
     function filterPosts(query: string) {
       if (!isBlogIndex) return;
 
       const term = query.toLowerCase().trim();
       let visibleCount = 0;
 
-      postCards.forEach((card) => {
+      getPostCards().forEach((card) => {
         const title = card.getAttribute('data-title') || '';
         // Extendemos la búsqueda de texto base para que también abarque categorías
         const category = card.getAttribute('data-category') || '';
-        
+
         if (title.includes(term) || category.includes(term)) {
-          (card as HTMLElement).style.display = 'flex';
+          card.style.display = 'flex';
           visibleCount++;
         } else {
-          (card as HTMLElement).style.display = 'none';
+          card.style.display = 'none';
         }
       });
 
@@ -156,14 +211,14 @@ const { placeholder = "Buscar artículos...", actionUrl = "/blog", outlined = fa
       const term = category.toLowerCase().trim();
       let visibleCount = 0;
 
-      postCards.forEach((card) => {
+      getPostCards().forEach((card) => {
         const cat = card.getAttribute('data-category') || '';
-        
+
         if (cat === term) {
-          (card as HTMLElement).style.display = 'flex';
+          card.style.display = 'flex';
           visibleCount++;
         } else {
-          (card as HTMLElement).style.display = 'none';
+          card.style.display = 'none';
         }
       });
 
@@ -173,9 +228,9 @@ const { placeholder = "Buscar artículos...", actionUrl = "/blog", outlined = fa
     function toggleNoResults(visibleCount: number) {
       if (noResultsMsg) {
         if (visibleCount === 0) {
-          (noResultsMsg as HTMLElement).style.display = 'flex';
+          noResultsMsg.style.display = 'flex';
         } else {
-          (noResultsMsg as HTMLElement).style.display = 'none';
+          noResultsMsg.style.display = 'none';
         }
       }
     }
@@ -183,8 +238,8 @@ const { placeholder = "Buscar artículos...", actionUrl = "/blog", outlined = fa
     function updateUrlParam(key: string, value: string) {
        const newUrl = new URL(window.location.href);
        // Si el usuario empieza a buscar, borramos la categoria inicial para no estancarlo
-       newUrl.searchParams.delete('category'); 
-       
+       newUrl.searchParams.delete('category');
+
        if (value.trim()) {
            newUrl.searchParams.set(key, value.trim());
        } else {

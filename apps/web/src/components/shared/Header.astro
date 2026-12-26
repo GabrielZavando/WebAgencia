@@ -1,6 +1,6 @@
 ---
-import ThemeSwitcher from "./ThemeSwitcher.astro";
 import menuData from "../../data/menu.json";
+import { classNames } from "../../styles/class-names";
 import type { SystemConfig } from "../../utils/config";
 
 const currentPath = Astro.url.pathname;
@@ -11,11 +11,11 @@ interface Props {
   config: SystemConfig;
 }
 
-const { alwaysScrolled = false, config } = Astro.props;
+const { config } = Astro.props;
 ---
 
-<header class:list={["header fade-in-down", { "scrolled": alwaysScrolled }]} data-always-scrolled={alwaysScrolled ? "true" : undefined} transition:persist="header">
-    <div class="header__container">
+<header class:list={["header fade-in-down", classNames.siteHeader]} transition:persist="header">
+    <div class:list={["header__container", classNames.siteHeaderContainer]}>
         <h1 class="header__logo" transition:name="site-logo">
             <a href="/">
                 <img
@@ -28,29 +28,41 @@ const { alwaysScrolled = false, config } = Astro.props;
                 />
             </a>
         </h1>
-        
-        <button class="nav-toggle" aria-label="Abrir menú">
-            <span class="hamburger"></span>
+
+        <button
+            type="button"
+            class:list={["nav-toggle", classNames.siteNavToggle]}
+            aria-label="Abrir menú"
+            aria-expanded="false"
+            aria-controls="site-nav"
+        >
+            <span class:list={["hamburger", classNames.siteHamburger]} aria-hidden="true"></span>
         </button>
 
-        <nav class="nav" aria-label="Navegación principal">
-            <ul class="nav__list">
+        <nav id="site-nav" class:list={["nav", classNames.siteNav]} aria-label="Navegación principal">
+            <ul class:list={["nav__list", classNames.siteNavList]}>
                 {menuItems.map(item => (
-                    <li class="nav__item">
-                        <a href={item.href}
-                           class:list={[
-                            'btn-nav',
-                            { 'active': currentPath === item.href
-                             || (item.href === '/' && currentPath === '/')}
-                           ]}>
+                    <li class:list={["nav__item", classNames.siteNavItem]}>
+                        <a
+                            href={item.href}
+                            class:list={[
+                                'btn-nav',
+                                classNames.siteNavLink,
+                                {
+                                    'active': currentPath === item.href
+                                        || (item.href !== '/' && currentPath.startsWith(item.href))
+                                        || (item.href === '/' && currentPath === '/')
+                                }
+                            ]}
+                        >
                             {item.text}
                         </a>
                     </li>
                 ))}
-                <li class="nav__theme-toggle">
-                    <ThemeSwitcher />
-                </li>
             </ul>
+            <a href="/contacto" class:list={["header__cta", classNames.siteHeaderCta]}>
+                Sesión de diagnóstico
+            </a>
         </nav>
     </div>
 </header>
@@ -58,7 +70,6 @@ const { alwaysScrolled = false, config } = Astro.props;
 <script>
     declare global {
         interface Window {
-            __headerScrollHandler?: EventListener;
             __headerScrollObserver?: IntersectionObserver;
         }
     }
@@ -68,15 +79,20 @@ const { alwaysScrolled = false, config } = Astro.props;
         const nav = document.querySelector<HTMLElement>('.nav');
         const hamburger = document.querySelector<HTMLElement>('.hamburger');
         const body = document.body;
-        
-        // Limpiar listeners previos (clonando nodos o removiendo handlers para evitar duplicates)
-        // Para simplicidad, podemos usar onclick si no necesitamos múltiples listeners
+
+        const closeMenu = () => {
+            nav?.classList.remove('active');
+            hamburger?.classList.remove('active');
+            body.classList.remove('menu-active');
+            navToggle?.setAttribute('aria-expanded', 'false');
+        };
+
         if (navToggle) {
             navToggle.onclick = () => {
-                const isActive = nav?.classList.toggle('active');
-                hamburger?.classList.toggle('active');
-                
-                // Añadir/quitar clase al body para cambiar variables contextuales
+                const isActive = nav?.classList.toggle('active') ?? false;
+                hamburger?.classList.toggle('active', isActive);
+                navToggle.setAttribute('aria-expanded', String(isActive));
+
                 if (isActive) {
                     body.classList.add('menu-active');
                 } else {
@@ -84,48 +100,24 @@ const { alwaysScrolled = false, config } = Astro.props;
                 }
             };
         }
-        
-        // Cerrar menú al hacer click en un enlace (móvil)
-        const currentLinks = document.querySelectorAll<HTMLAnchorElement>('.nav__item a');
-        currentLinks.forEach(link => {
-            link.onclick = () => {
-                nav?.classList.remove('active');
-                hamburger?.classList.remove('active');
-                body.classList.remove('menu-active');
-            };
+
+        const menuAnchors = nav?.querySelectorAll<HTMLAnchorElement>('a') ?? [];
+        menuAnchors.forEach(link => {
+            link.onclick = closeMenu;
         });
-        
+
         // Animación de entrada del header
         const header = document.querySelector<HTMLElement>('.header');
         if (header) {
-            // Activar animación inmediatamente
             setTimeout(() => {
                 header.classList.add('animate');
             }, 100);
-        }
-        
-        // Cambiar color del header al hacer scroll
-        const isAlwaysScrolled = header?.hasAttribute('data-always-scrolled');
-        
-        if (!isAlwaysScrolled) {
-            if (window.__headerScrollHandler) {
-                window.removeEventListener('scroll', window.__headerScrollHandler);
-            }
-            const headerScrollHandler: EventListener = () => {
-                if (window.scrollY > 100) {
-                    header?.classList.add('scrolled');
-                } else {
-                    header?.classList.remove('scrolled');
-                }
-            };
-            window.__headerScrollHandler = headerScrollHandler;
-            window.addEventListener('scroll', headerScrollHandler);
         }
 
         // --- Active State Calculation (Fix for transition:persist) ---
         const currentPath = window.location.pathname;
         const navLinks = document.querySelectorAll<HTMLAnchorElement>('.btn-nav');
-        
+
         // Reset all active states first
         navLinks.forEach(link => link.classList.remove('active'));
 
@@ -133,17 +125,16 @@ const { alwaysScrolled = false, config } = Astro.props;
         navLinks.forEach(link => {
             const href = link.getAttribute('href');
             if (!href) return;
-            // Match exact path or sub-paths (for blog posts)
-            if (currentPath === href || 
-               (href !== '/' && currentPath.startsWith(href)) ||
-               (href === '/' && currentPath === '/')) {
+            if (currentPath === href ||
+                (href !== '/' && currentPath.startsWith(href)) ||
+                (href === '/' && currentPath === '/')) {
                 link.classList.add('active');
             }
         });
 
         // --- Intersection Observer for Scroll-Spy (Only on Landing Page) ---
         const isLandingPage = currentPath === '/';
-        
+
         if (isLandingPage) {
             window.__headerScrollObserver?.disconnect();
 
@@ -159,7 +150,7 @@ const { alwaysScrolled = false, config } = Astro.props;
 
             const observerOptions = {
                 root: null,
-                rootMargin: '-20% 0px -70% 0px', 
+                rootMargin: '-20% 0px -70% 0px',
                 threshold: 0
             };
 

@@ -7,9 +7,9 @@
 // must stay green through the refactor (design.md, decision D3).
 import { describe, it, expect } from 'vitest';
 import { experimental_AstroContainer } from 'astro/container';
-import ThemeSwitcher from '../../src/components/shared/ThemeSwitcher.astro';
 import ModalMessage from '../../src/components/shared/ModalMessage.astro';
 import Header from '../../src/components/shared/Header.astro';
+import Footer from '../../src/components/shared/Footer.astro';
 import Schema from '../../src/components/shared/Schema.astro';
 import { getSystemConfig } from '../../src/utils/config';
 import menuData from '../../src/data/menu.json';
@@ -18,23 +18,11 @@ const TARGET_MENU = [
   { text: 'Inicio', href: '/' },
   { text: 'Método', href: '/#metodo' },
   { text: 'Planes', href: '/#planes' },
-  { text: 'FAQ', href: '/#faq' },
   { text: 'Blog', href: '/blog' },
   { text: 'Contacto', href: '/contacto' },
 ];
 
 describe('shared components characterization (Container API)', () => {
-  it('ThemeSwitcher renders the theme toggle button', async () => {
-    const container = await experimental_AstroContainer.create();
-    const html = await container.renderToString(ThemeSwitcher);
-
-    expect(html).toContain('id="theme-toggle"');
-    expect(html).toContain('class="theme-switcher"');
-    expect(html).toContain('aria-label="Cambiar tema"');
-    expect(html).toContain('light_mode');
-    expect(html).toContain('dark_mode');
-  });
-
   it.each(['success', 'error', 'info'] as const)(
     'ModalMessage renders the %s status dialog with its default icon',
     async (type) => {
@@ -85,7 +73,7 @@ describe('shared components characterization (Container API)', () => {
     expect(html).toContain('<header');
     expect(html).toContain('class="header');
     expect(html).toContain('aria-label="Abrir menú"');
-    expect(html).toContain('class="nav__list"');
+    expect(html).toContain('nav__list');
     for (const item of TARGET_MENU) {
       expect(html).toContain(`href="${item.href}"`);
       expect(html).toContain(item.text);
@@ -93,8 +81,32 @@ describe('shared components characterization (Container API)', () => {
     expect(html).not.toContain('href="/servicios"');
     expect(html).not.toContain('href="/metodologia"');
     expect(html).not.toContain('href="/diagnostico"');
-    // The theme toggle is embedded in the nav list.
-    expect(html).toContain('class="nav__theme-toggle"');
+    expect(html).not.toContain('href="/#faq"');
+    expect(html).not.toContain('FAQ');
+    expect(html).toContain('Sesión de diagnóstico');
+    expect(html).toContain('href="/contacto"');
+    expect(html).not.toContain('id="theme-toggle"');
+    expect(html).not.toContain('theme-switcher');
+    expect(html).not.toContain('nav__theme-toggle');
+  });
+
+  it('Footer renders the same five-item menu as the Header', async () => {
+    const container = await experimental_AstroContainer.create();
+    const config = await getSystemConfig();
+    const html = await container.renderToString(Footer, {
+      props: { config },
+    });
+
+    expect(html).toContain('<footer');
+    for (const item of TARGET_MENU) {
+      expect(html).toContain(`href="${item.href}"`);
+      expect(html).toContain(item.text);
+    }
+    expect(html).not.toContain('FAQ');
+    expect(html).not.toContain('href="/#faq"');
+    expect(html).not.toContain('href="/servicios"');
+    expect(html).not.toContain('href="/metodologia"');
+    expect(html).not.toContain('href="/diagnostico"');
   });
 
   it('Schema renders navigation JSON-LD with live destinations only', async () => {
@@ -104,8 +116,15 @@ describe('shared components characterization (Container API)', () => {
       props: { config },
     });
 
-    expect(html).toContain(`${config.websiteUrl}/blog`);
-    expect(html).toContain(`${config.websiteUrl}/contacto`);
+    for (const item of TARGET_MENU) {
+      const expectedUrl = item.href === '/'
+        ? config.websiteUrl
+        : `${config.websiteUrl}${item.href}`;
+      expect(html).toContain(expectedUrl);
+      expect(html).toContain(item.text);
+    }
+    expect(html).not.toContain(`${config.websiteUrl}/#faq`);
+    expect(html).not.toContain('FAQ');
     expect(html).not.toContain(`${config.websiteUrl}/servicios`);
     expect(html).not.toContain(`${config.websiteUrl}/metodologia`);
     expect(html).not.toContain(`${config.websiteUrl}/diagnostico`);

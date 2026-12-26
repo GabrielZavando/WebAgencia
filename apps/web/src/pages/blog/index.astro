@@ -1,17 +1,11 @@
 
 ---
 import Layout from '../../layouts/MainLayout.astro';
-import Banner from '../../components/landing/Banner.astro';
-import Search from '../../components/shared/Search.astro';
-import bannerBlogImg from '../../assets/img/banner-blog.jpg';
+import BlogBanner from '../../components/blog/BlogBanner.astro';
 ---
 
 <Layout title="Blog | Agencia Digital">
-  <Banner image={bannerBlogImg} size="half" align="center">
-      <h1 class="blog-page-title fade-in">Blog</h1>
-      <p class="blog-page-subtitle fade-in">Noticias, consejos y estrategias digitales.</p>
-      <Search />
-  </Banner>
+  <BlogBanner />
 
   <section class="blog-section">
     <div class="mx-auto w-full max-w-[1440px] px-4">

@@ -1,0 +1,16 @@
+---
+import Search from "../shared/Search.astro";
+import { classNames } from "../../styles/class-names";
+---
+
+<section id="blog-banner" aria-labelledby="blog-banner-title" class={classNames.blogBanner}>
+    <div class={classNames.blogBannerInner}>
+        <h1
+            id="blog-banner-title"
+            class="blog-page-title fade-in !m-0 max-w-3xl !text-2xl !font-bold !leading-tight !text-white"
+        >
+            Bitácora para negocios que <span class={classNames.blogBannerAccent}>nunca cierran.</span>
+        </h1>
+        <Search variant="pill" placeholder="Busca por tema, rubro o palabra clave…" />
+    </div>
+</section>
