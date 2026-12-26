@@ -91,13 +91,17 @@ The redesigned closing flow SHALL route visitors to the standalone `/contacto` p
 - **THEN** its existing validation, anti-spam protections, Turnstile integration, and modal feedback remain operational without duplicate requests
 
 ### Requirement: Home and shared components use the reference radius scale
-The Home page and shared components SHALL apply the `modelo.html` border-radius scale through global tokens to every rounded surface and control, without changing Blog styles.
+The Home page and shared components SHALL apply the `modelo.html` border-radius scale through global tokens to every rounded surface and control. Blog listing/card and article-detail styles remain unchanged; the Blog index banner and Header redesign use the documented radius tokens.
 
 #### Scenario: Home and shared elements expose scale radii
 - **WHEN** a visitor loads `/` or `/contacto`
 - **THEN** chat demo/closing CTA panels use 28px, side cards, chat bubble bodies, plan/method/sovereignty/guarantee cards and shared cards use 20px, FAQ panels use 16px, incoming bubble top-left and outgoing bubble top-right corners use 6px, form fields and small metric surfaces use 12px, and CTAs/buttons/floating WhatsApp use 9999px
 - **AND** Header, Contact, Plans, FAQ details, CTA cards, chat demo, chat bubbles, and side cards consume the documented radius tokens instead of zero or hardcoded values
-- **AND** Blog components, routes, and styles remain unchanged
+
+#### Scenario: Blog banner and Header use the radius scale without altering Blog listing styles
+- **WHEN** the Blog index banner and Header are rendered with the redesign
+- **THEN** the Blog index search pill and Header CTA/search controls use the documented `--radius-full` token
+- **AND** Blog listing cards, status states, and article-detail styles remain unchanged
 
 ## REMOVED Requirements
 
