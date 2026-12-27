@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import gabriel from '../../assets/img/gabriel.jpeg';
+import { classNames } from '../../styles/class-names';
+---
+
+<section id="blog-cta" aria-labelledby="blog-cta-title">
+  <div class={classNames.blogCtaContainer}>
+    <div id="blogCtaCard" class={classNames.blogCtaCard}>
+      <Image
+        src={gabriel}
+        alt="Gabriel Zavando en Valparaíso"
+        width={192}
+        height={192}
+        loading="lazy"
+        class={classNames.blogCtaPortrait}
+      />
+      <div class={classNames.blogCtaCopy}>
+        <span data-blog-cta-eyebrow class={classNames.blogCtaEyebrow}>VALPARAÍSO · CHILE</span>
+        <h2 id="blog-cta-title" class={classNames.blogCtaTitle}>¿Conversamos sobre tu WhatsApp en 20 minutos?</h2>
+      </div>
+      <a href="/contacto" class={classNames.blogCtaButton}>Agendar Sesión de Diagnóstico</a>
+    </div>
+  </div>
+</section>
