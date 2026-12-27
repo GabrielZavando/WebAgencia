@@ -144,8 +144,11 @@ test.describe('Blog - Validación del contract real (/api/v1/articles)', () => {
     await expect(cards.first()).toContainText('Tendencias de desarrollo web');
     // Categoría resuelta por nombre desde /api/v1/categories
     await expect(cards.first()).toContainText('Tecnología');
-    // Byline constante del sitio
+    // Byline constante del sitio y fecha corta de publicación
     await expect(cards.first().locator('.post-card__meta')).toContainText('Gabriel Zavando');
+    await expect(cards.first().locator('.post-card__meta')).toContainText('1 dic 2026');
+    // CTA del card rediseñado
+    await expect(cards.first().locator('.post-card__cta')).toContainText('Leer artículo');
 
     await expect(cards.first().locator('.post-card__image')).toHaveCount(0);
     const latest = page.locator('#latestArticleCard');

@@ -1,88 +1,68 @@
-
 ---
 import Layout from '../../layouts/MainLayout.astro';
 import BlogBanner from '../../components/blog/BlogBanner.astro';
 import LatestArticle from '../../components/blog/LatestArticle.astro';
+import BlogCta from '../../components/blog/BlogCta.astro';
+import { classNames } from '../../styles/class-names';
 ---
 
 <Layout title="Blog | Agencia Digital">
-  <BlogBanner />
-  <LatestArticle />
+  <div id="blog-listing" class={classNames.blogListingShell}>
+    <BlogBanner />
+    <LatestArticle />
 
-  <section class="blog-section">
-    <div class="mx-auto w-full max-w-[1440px] px-4">
-      <div id="blogStatus" class="blog-status"></div>
-      <div id="noResultsMsg" class="no-results-message hidden">
-        <span class="material-symbols-outlined">search</span>
-        <p>No hay coincidencias con la búsqueda.</p>
-      </div>
+    <section aria-labelledby="blog-listing-title">
+      <div class={classNames.blogListingContainer}>
+        <div class={classNames.blogListingHeader}>
+          <h2 id="blog-listing-title" class={classNames.blogListingTitle}>Artículos recientes</h2>
+          <span id="blogCount" class:list={[classNames.blogListingCount, 'hidden']} aria-live="polite"></span>
+        </div>
+        <div id="blogStatus" class="blog-status"></div>
+        <div id="noResultsMsg" class="no-results-message hidden">
+          <span class="material-symbols-outlined">search</span>
+          <p>No hay coincidencias con la búsqueda.</p>
+        </div>
 
-      <div class="posts-grid" id="postsGrid">
-        <div class="skeleton-card">
-          <div class="skeleton-image"></div>
-          <div class="skeleton-content">
-            <div class="skeleton-line skeleton-line--title"></div>
-            <div class="skeleton-line skeleton-line--short"></div>
-            <div class="skeleton-line skeleton-line--full"></div>
-            <div class="skeleton-line skeleton-line--medium"></div>
+        <div class:list={['posts-grid', classNames.blogPostsGrid]} id="postsGrid">
+          <div class:list={['skeleton-card', classNames.blogSkeletonCard]}>
+            <div class:list={['skeleton-image', classNames.blogSkeletonImage]}></div>
+            <div class:list={['skeleton-content', classNames.blogSkeletonContent]}>
+              <div class:list={['skeleton-line', 'skeleton-line--title', classNames.blogSkeletonLineTitle]}></div>
+              <div class:list={['skeleton-line', 'skeleton-line--short', classNames.blogSkeletonLineShort]}></div>
+              <div class:list={['skeleton-line', 'skeleton-line--full', classNames.blogSkeletonLine]}></div>
+              <div class:list={['skeleton-line', 'skeleton-line--medium', classNames.blogSkeletonLineMedium]}></div>
+            </div>
           </div>
-        </div>
-        <div class="skeleton-card">
-          <div class="skeleton-image"></div>
-          <div class="skeleton-content">
-            <div class="skeleton-line skeleton-line--title"></div>
-            <div class="skeleton-line skeleton-line--short"></div>
-            <div class="skeleton-line skeleton-line--full"></div>
-            <div class="skeleton-line skeleton-line--medium"></div>
+          <div class:list={['skeleton-card', classNames.blogSkeletonCard]}>
+            <div class:list={['skeleton-image', classNames.blogSkeletonImage]}></div>
+            <div class:list={['skeleton-content', classNames.blogSkeletonContent]}>
+              <div class:list={['skeleton-line', 'skeleton-line--title', classNames.blogSkeletonLineTitle]}></div>
+              <div class:list={['skeleton-line', 'skeleton-line--short', classNames.blogSkeletonLineShort]}></div>
+              <div class:list={['skeleton-line', 'skeleton-line--full', classNames.blogSkeletonLine]}></div>
+              <div class:list={['skeleton-line', 'skeleton-line--medium', classNames.blogSkeletonLineMedium]}></div>
+            </div>
           </div>
-        </div>
-        <div class="skeleton-card">
-          <div class="skeleton-image"></div>
-          <div class="skeleton-content">
-            <div class="skeleton-line skeleton-line--title"></div>
-            <div class="skeleton-line skeleton-line--short"></div>
-            <div class="skeleton-line skeleton-line--full"></div>
-            <div class="skeleton-line skeleton-line--medium"></div>
+          <div class:list={['skeleton-card', classNames.blogSkeletonCard]}>
+            <div class:list={['skeleton-image', classNames.blogSkeletonImage]}></div>
+            <div class:list={['skeleton-content', classNames.blogSkeletonContent]}>
+              <div class:list={['skeleton-line', 'skeleton-line--title', classNames.blogSkeletonLineTitle]}></div>
+              <div class:list={['skeleton-line', 'skeleton-line--short', classNames.blogSkeletonLineShort]}></div>
+              <div class:list={['skeleton-line', 'skeleton-line--full', classNames.blogSkeletonLine]}></div>
+              <div class:list={['skeleton-line', 'skeleton-line--medium', classNames.blogSkeletonLineMedium]}></div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <BlogCta />
+  </div>
 </Layout>
 
 <script>
   import { fetchBlogPosts, type BlogPost } from '../../scripts/blog-fetch';
   import { selectLatestPost } from '../../scripts/blog-latest';
-  import { escapeHtml } from '../../lib/escape-html';
-
-  function renderPost(post: BlogPost): string {
-    const title = escapeHtml(post.title);
-    const excerpt = escapeHtml(post.excerpt);
-    const author = escapeHtml(post.author);
-    const category = post.category ? escapeHtml(post.category) : '';
-    const dataCategory = post.category ? escapeHtml(post.category.toLowerCase()) : '';
-
-    return `
-      <article class="post-card fade-in" data-title="${title.toLowerCase()}" data-category="${dataCategory}">
-        ${post.coverImage ? `
-          <div class="post-card__image">
-            <img src="${escapeHtml(post.coverImage)}" alt="${title}" loading="lazy" decoding="async" width="800" height="450" />
-          </div>
-        ` : ''}
-        <div class="post-card__content">
-          <h2 class="post-card__title">
-            <a href="/blog/${encodeURIComponent(post.slug)}">${title}</a>
-          </h2>
-          <div class="post-card__meta">
-            <span><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>${author}</span>
-            ${category ? `<a href="/blog?category=${encodeURIComponent(post.category)}" class="post-card__category"><span class="material-symbols-outlined" aria-hidden="true">label</span>${category}</a>` : ''}
-          </div>
-          <p class="post-card__excerpt">${excerpt}</p>
-          <a href="/blog/${encodeURIComponent(post.slug)}" class="btn-cta">Leer más</a>
-        </div>
-      </article>
-    `;
-  }
+  import { formatArticleCount, renderPostCard } from '../../scripts/blog-listing';
 
   const MIN_LOAD_DELAY_MS = 800;
   const MIN_ERROR_DELAY_MS = 1200;
@@ -93,7 +73,20 @@ import LatestArticle from '../../components/blog/LatestArticle.astro';
     const grid = document.getElementById('postsGrid');
     const status = document.getElementById('blogStatus');
     const noResults = document.getElementById('noResultsMsg');
+    const counter = document.getElementById('blogCount');
     if (!grid || !status) return;
+
+    const hideCounter = (): void => {
+      if (!counter) return;
+      counter.textContent = '';
+      counter.classList.add('hidden');
+    };
+
+    const showCounter = (count: number): void => {
+      if (!counter) return;
+      counter.textContent = formatArticleCount(count);
+      counter.classList.remove('hidden');
+    };
 
     const generation = ++listGeneration;
     const isCurrent = (): boolean =>
@@ -103,6 +96,7 @@ import LatestArticle from '../../components/blog/LatestArticle.astro';
       if (!isCurrent()) return;
 
       status.innerHTML = '';
+      hideCounter();
       grid.querySelectorAll('.skeleton-card').forEach(el => {
         (el as HTMLElement).style.display = '';
       });
@@ -136,7 +130,8 @@ import LatestArticle from '../../components/blog/LatestArticle.astro';
         const gridPosts = latest
           ? posts.filter(post => post.slug !== latest.slug)
           : posts;
-        grid.innerHTML = gridPosts.map(renderPost).join('');
+        grid.innerHTML = gridPosts.map(renderPostCard).join('');
+        showCounter(gridPosts.length);
 
         // Aplicar categoría desde URL si existe
         const params = new URLSearchParams(window.location.search);
@@ -159,6 +154,7 @@ import LatestArticle from '../../components/blog/LatestArticle.astro';
         if (!isCurrent()) return;
 
         grid.querySelectorAll('.skeleton-card').forEach(el => el.remove());
+        hideCounter();
         document.dispatchEvent(new CustomEvent('blog:posts-failed'));
         status.innerHTML = `
           <div class="blog-error-message">
@@ -184,4 +180,3 @@ import LatestArticle from '../../components/blog/LatestArticle.astro';
   });
   document.addEventListener('astro:page-load', initBlogList);
 </script>
-

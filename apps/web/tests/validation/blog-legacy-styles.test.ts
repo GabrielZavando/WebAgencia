@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const CSS_PATH = join(process.cwd(), 'src', 'styles', 'global.css');
+const CLASS_NAMES_PATH = join(process.cwd(), 'src', 'styles', 'class-names.ts');
 
 interface CssRule {
   selector: string;
@@ -103,16 +104,10 @@ function splitDeclarations(declarations: string): Array<{ property: string; valu
     .filter((declaration) => declaration.property.length > 0);
 }
 
-const BLOG_REQUIRED_CLASSES = [
-  'posts-grid',
-  'post-card',
-  'post-card__image',
-  'post-card__content',
-  'post-card__title',
-  'post-card__meta',
-  'post-card__excerpt',
-  'post-card__category',
-  'blog-section',
+// After the listing redesign, card/grid/section visuals live in literal
+// Tailwind constants (class-names.ts). global.css keeps only the shared blog
+// status/empty/error/retry states (also used by the article detail page).
+const REMAINING_LEGACY_CLASSES = [
   'blog-status',
   'no-results-message',
   'blog-empty-message',
@@ -120,23 +115,16 @@ const BLOG_REQUIRED_CLASSES = [
   'blog-error-retry',
 ] as const;
 
-// Existing utility classes already present in the public blog markup. The
-// exception covers the enumerated legacy blog BEM classes only; utilities
-// remain allowed because templates already apply them.
-const EXISTING_UTILITY_CLASSES = [
-  'btn-cta',
+const ALLOWED_LEGACY_CLASSES = new Set<string>([
+  ...REMAINING_LEGACY_CLASSES,
   'material-symbols-outlined',
-  'fade-in',
-  'hidden',
-] as const;
-
-const ALLOWED_BLOG_CLASSES = new Set<string>([
-  ...BLOG_REQUIRED_CLASSES,
-  ...EXISTING_UTILITY_CLASSES,
 ]);
 
-const BLOG_SCOPE_SELECTOR =
-  /\.(posts-grid|post-card|post-card__[a-z-]+|blog-section|blog-status|no-results-message|blog-empty-message|blog-error-message|blog-error-retry)\b/;
+const MIGRATED_LEGACY_SELECTOR =
+  /\.(posts-grid|post-card|post-card__[a-z-]+|blog-section)\b/;
+
+const REMAINING_SCOPE_SELECTOR =
+  /\.(blog-status|no-results-message|blog-empty-message|blog-error-message|blog-error-retry)\b/;
 
 const RAW_COLOR_LITERAL = /#[0-9a-fA-F]{3,8}\b|\brgba?\s*\(|\bhsla?\s*\(/;
 
@@ -167,13 +155,22 @@ const css = readFileSync(CSS_PATH, 'utf-8');
 const sanitizedCss = sanitizeCss(css);
 const rules = parseCssRules(css);
 const allSelectors = rules.flatMap(splitSelectors);
-const blogScopedRules = rules.filter((rule) =>
-  splitSelectors(rule).some((selector) => BLOG_SCOPE_SELECTOR.test(selector)),
+const remainingScopedRules = rules.filter((rule) =>
+  splitSelectors(rule).some((selector) => REMAINING_SCOPE_SELECTOR.test(selector)),
 );
+const classNamesSource = readFileSync(CLASS_NAMES_PATH, 'utf-8');
 
-describe('global.css - excepción acotada de estilos legacy del blog', () => {
-  it('define reglas para todos los selectores enumerados del blog', () => {
-    const missing = BLOG_REQUIRED_CLASSES.filter((className) => {
+describe('blog listing visual migration guard', () => {
+  it('removes migrated card, grid, and section rules from global.css', () => {
+    const migratedOffenders = allSelectors.filter((selector) =>
+      MIGRATED_LEGACY_SELECTOR.test(selector),
+    );
+
+    expect(migratedOffenders).toEqual([]);
+  });
+
+  it('keeps the shared remaining legacy status selectors defined', () => {
+    const missing = REMAINING_LEGACY_CLASSES.filter((className) => {
       const pattern = new RegExp(`\\.${className}(?![\\w-])`);
       return !allSelectors.some((selector) => pattern.test(selector));
     });
@@ -181,25 +178,25 @@ describe('global.css - excepción acotada de estilos legacy del blog', () => {
     expect(missing).toEqual([]);
   });
 
-  it('no expande clases BEM fuera del allowlist en reglas del scope blog', () => {
+  it('does not expand BEM classes outside the remaining allowlist in scoped rules', () => {
     const offenders: string[] = [];
 
-    for (const rule of blogScopedRules) {
+    for (const rule of remainingScopedRules) {
       for (const selector of splitSelectors(rule)) {
         for (const match of selector.matchAll(/\.([a-zA-Z_][\w-]*)/g)) {
           const className = match[1];
-          if (!ALLOWED_BLOG_CLASSES.has(className)) {
+          if (!ALLOWED_LEGACY_CLASSES.has(className)) {
             offenders.push(`${selector} -> .${className}`);
           }
         }
       }
     }
 
-    expect(blogScopedRules.length).toBeGreaterThan(0);
+    expect(remainingScopedRules.length).toBeGreaterThan(0);
     expect(offenders).toEqual([]);
   });
 
-  it('usa solo tokens existentes y ningún literal de color o custom property nuevo', () => {
+  it('uses only defined tokens and no raw color literals in remaining legacy rules', () => {
     const definedTokens = new Set<string>();
     for (const match of sanitizedCss.matchAll(/(--[a-z0-9-]+)\s*:/gi)) {
       definedTokens.add(match[1]);
@@ -208,7 +205,7 @@ describe('global.css - excepción acotada de estilos legacy del blog', () => {
     const usedTokens = new Set<string>();
     const offenders: string[] = [];
 
-    for (const rule of blogScopedRules) {
+    for (const rule of remainingScopedRules) {
       for (const { property, value } of splitDeclarations(rule.declarations)) {
         if (property.startsWith('--')) {
           offenders.push(`${rule.selector}: custom property ${property}`);
@@ -236,54 +233,25 @@ describe('global.css - excepción acotada de estilos legacy del blog', () => {
     expect(usedTokens.size).toBeGreaterThan(0);
   });
 
-  it('usa grid mobile-first de una columna y columnas múltiples en breakpoints', () => {
-    const baseGridRules = rules.filter(
-      (rule) =>
-        !rule.ancestors.some((ancestor) => ancestor.startsWith('@media')) &&
-        splitSelectors(rule).includes('.posts-grid'),
-    );
-    const baseDeclarations = baseGridRules.map((rule) => rule.declarations).join(';');
-
-    expect(baseDeclarations).toMatch(/display\s*:\s*grid/);
-    expect(baseDeclarations).toMatch(/grid-template-columns\s*:\s*(minmax\(0,\s*1fr\)|1fr)/);
-
-    const responsiveGridRules = rules.filter(
-      (rule) =>
-        rule.ancestors.some((ancestor) => /^@media\s*\(min-width\s*:/.test(ancestor)) &&
-        splitSelectors(rule).includes('.posts-grid') &&
-        /grid-template-columns\s*:\s*repeat\(/.test(rule.declarations),
-    );
-
-    expect(responsiveGridRules.length).toBeGreaterThan(0);
+  it('declares the responsive grid with literal mobile-first Tailwind classes', () => {
+    expect(classNamesSource).toMatch(/grid-cols-1/);
+    expect(classNamesSource).toMatch(/md:grid-cols-2/);
+    expect(classNamesSource).toMatch(/min-\[1200px\]:!?grid-cols-3/);
+    expect(classNamesSource).not.toMatch(/`[^`]*\$\{[^`]*grid-cols/);
   });
 
-  it('expone estados hover y focus-within del card con tokens', () => {
-    const hoverRule = rules.find((rule) =>
-      splitSelectors(rule).includes('.post-card:hover'),
-    );
-    const focusRule = rules.find((rule) =>
-      splitSelectors(rule).includes('.post-card:focus-within'),
-    );
-
-    expect(hoverRule).toBeDefined();
-    expect(focusRule).toBeDefined();
-    expect(hoverRule?.declarations ?? '').toMatch(/(box-shadow|border-color)\s*:/);
-    expect(focusRule?.declarations ?? '').toMatch(/(box-shadow|border-color)\s*:/);
+  it('declares card hover/focus affordance and reduced-motion handling in literal classes', () => {
+    expect(classNamesSource).toMatch(/hover:border-home-aquamarine/);
+    expect(classNamesSource).toMatch(/focus-within:border-home-aquamarine/);
+    expect(classNamesSource).toMatch(/motion-reduce:transition-none/);
   });
 
-  it('respeta prefers-reduced-motion en las transiciones del blog', () => {
-    const reducedMotionRules = rules.filter(
-      (rule) =>
-        rule.ancestors.some((ancestor) =>
-          /@media\s*\(prefers-reduced-motion\s*:\s*reduce\)/.test(ancestor),
-        ) && splitSelectors(rule).some((selector) => selector.includes('.post-card')),
-    );
-
-    expect(reducedMotionRules.length).toBeGreaterThan(0);
-    expect(
-      reducedMotionRules.some((rule) =>
-        /(transition|animation)\s*:\s*none/.test(rule.declarations),
-      ),
-    ).toBe(true);
+  it('declares the redesigned card and CTA tokens through literal utility classes', () => {
+    expect(classNamesSource).toMatch(/bg-search-bg/);
+    expect(classNamesSource).toMatch(/border-search-border/);
+    expect(classNamesSource).toMatch(/rounded-md/);
+    expect(classNamesSource).toMatch(/bg-cta/);
+    expect(classNamesSource).toMatch(/bg-banner-bg/);
+    expect(classNamesSource).toMatch(/ring-home-aquamarine/);
   });
 });

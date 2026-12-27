@@ -271,6 +271,55 @@
 
 ---
 
+### Listado del índice `/blog` (`src/pages/blog/index.astro`)
+
+**Propósito**: Galería de artículos recientes debajo de `LatestArticle`, con superficie fija oscura (`bg-dark`, texto blanco) independiente de `data-theme`, según `reference/blog-lista.png`.
+
+**Estructura**:
+- Contenedor `#blog-listing` con `flex-1 bg-dark text-white`.
+- Fila de encabezado con `<h2>Artículos recientes</h2>` a la izquierda y contador `#blogCount` a la derecha (`N artículos` / `1 artículo`), también en `text-home-aquamarine`; el contador refleja solo las tarjetas del grid (excluye el destacado) y se oculta durante carga/error/vacío.
+- Grid `#postsGrid.posts-grid` mobile-first: 1 columna (`<768px`), 2 columnas (`md`), 3 columnas (`min-[1200px]`).
+- Tarjetas runtime generadas por `renderPostCard()` (`src/scripts/blog-listing.ts`): `bg-search-bg`, borde `border-search-border`, `rounded-md` (`--radius-md`), portada `aspect-video`, fila meta con badge de categoría (paleta determinística `home-aquamarine` o `home-royal-violet` según el nombre), autor `Gabriel Zavando` y fecha corta `<time>` (`formatShortArticleDate`), título `<h3>` blanco, excerpt `text-white/75` y CTA pill `Leer artículo` de ancho completo en `bg-cta`.
+
+**Estados**:
+- Cargando: skeletons oscuros (`.skeleton-card`) con las mismas dimensiones de tarjeta.
+- Vacío/error: mensajes compartidos `.blog-empty-message` / `.blog-error-message`; el contador permanece oculto.
+- Filtros `q` / `category`: aplicados por `Search.astro` sin cambios; se preservan los hooks `.post-card`, `data-title`, `data-category`, `.post-card__title a`, `.post-card__meta`, `.post-card__image`, `.post-card__category`, `.post-card__excerpt` y `.post-card__cta`.
+- El contador no se recalcula al filtrar tarjetas.
+
+**A11y**:
+- Un único `<h1>` de contenido (banner); el resto usa `<h2>`/`<h3>`.
+- Contraste WCAG AA en títulos, excerpt, meta, badges y CTA; foco visible en enlaces; `motion-reduce:transition-none` en tarjetas.
+
+---
+
+### `BlogCta.astro`
+
+**Propósito**: Tarjeta CTA de cierre debajo del grid del índice `/blog`, con retrato circular de Gabriel Zavando y enlace a la página de contacto.
+
+**Props**: Ninguna. Contenido estático renderizado en build.
+
+**Estructura**:
+- `<section id="blog-cta" aria-labelledby="blog-cta-title">` con contenedor centrado `max-w-6xl`.
+- Tarjeta `#blogCtaCard`: `bg-banner-bg`, `border-search-border`, `rounded-md`; columna en móvil y fila (`md:flex-row`) en escritorio.
+- Retrato circular con `astro:assets` `<Image>` sobre `src/assets/img/gabriel.jpeg` (192×192 de salida, `aspect-square object-cover`, `rounded-full`, anillo `ring-2 ring-home-aquamarine`).
+- Eyebrow `VALPARAÍSO · CHILE` en `text-home-aquamarine` mayúsculas.
+- `<h2 id="blog-cta-title">¿Conversamos sobre tu WhatsApp en 20 minutos?</h2>` blanco.
+- Enlace pill `Agendar Sesión de Diagnóstico` con `bg-cta` destino `/contacto` (consistente con Header y ClosingCTA).
+
+**Estados**:
+- Estático; siempre visible debajo del grid (también con filtros activos).
+- Responsive: apilado sin desborde horizontal en 320/375px; botón de ancho completo en móvil.
+
+**Casos de uso**:
+- ✅ Únicamente `src/pages/blog/index.astro`, después de la sección del listado.
+
+**A11y**:
+- Sección etiquetada por el `<h2>` del titular; no introduce un segundo `<h1>`.
+- Imagen con `alt="Gabriel Zavando en Valparaíso"` y dimensiones explícitas (sin CLS); foco visible y contraste AA en texto y botón.
+
+---
+
 ## Componentes de landing (`src/components/landing/`)
 
 ### `Banner.astro`
