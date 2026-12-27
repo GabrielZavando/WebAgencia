@@ -2,10 +2,12 @@
 ---
 import Layout from '../../layouts/MainLayout.astro';
 import BlogBanner from '../../components/blog/BlogBanner.astro';
+import LatestArticle from '../../components/blog/LatestArticle.astro';
 ---
 
 <Layout title="Blog | Agencia Digital">
   <BlogBanner />
+  <LatestArticle />
 
   <section class="blog-section">
     <div class="mx-auto w-full max-w-[1440px] px-4">
@@ -50,6 +52,7 @@ import BlogBanner from '../../components/blog/BlogBanner.astro';
 
 <script>
   import { fetchBlogPosts, type BlogPost } from '../../scripts/blog-fetch';
+  import { selectLatestPost } from '../../scripts/blog-latest';
   import { escapeHtml } from '../../lib/escape-html';
 
   function renderPost(post: BlogPost): string {
@@ -118,12 +121,22 @@ import BlogBanner from '../../components/blog/BlogBanner.astro';
 
         grid.querySelectorAll('.skeleton-card').forEach(el => el.remove());
 
+        // La sección destacada consume los mismos posts; el artículo más
+        // reciente se excluye del grid para no duplicarlo.
+        document.dispatchEvent(
+          new CustomEvent<BlogPost[]>('blog:posts-loaded', { detail: posts }),
+        );
+
         if (!posts || posts.length === 0) {
           status.innerHTML = '<p class="blog-empty-message">No hay artículos publicados aún</p>';
           return;
         }
 
-        grid.innerHTML = posts.map(renderPost).join('');
+        const latest = selectLatestPost(posts);
+        const gridPosts = latest
+          ? posts.filter(post => post.slug !== latest.slug)
+          : posts;
+        grid.innerHTML = gridPosts.map(renderPost).join('');
 
         // Aplicar categoría desde URL si existe
         const params = new URLSearchParams(window.location.search);
@@ -146,6 +159,7 @@ import BlogBanner from '../../components/blog/BlogBanner.astro';
         if (!isCurrent()) return;
 
         grid.querySelectorAll('.skeleton-card').forEach(el => el.remove());
+        document.dispatchEvent(new CustomEvent('blog:posts-failed'));
         status.innerHTML = `
           <div class="blog-error-message">
             <span class="material-symbols-outlined text-5xl text-primary mb-2">cloud_off</span>

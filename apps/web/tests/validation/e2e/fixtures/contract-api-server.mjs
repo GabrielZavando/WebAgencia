@@ -33,24 +33,22 @@ const DIST_DIR = new URL('../../../../dist/', import.meta.url).pathname;
 // Contract fixtures (mirror docs/api-spec.yml)
 // ---------------------------------------------------------------------------
 
-const iso = (daysAgo) => new Date(Date.now() - daysAgo * 86400000).toISOString();
-
 const FIXTURE_CATEGORIES = [
   {
     id: 'cat-marketing',
     name: 'Marketing',
     slug: 'marketing',
     description: 'Artículos sobre marketing digital',
-    created_at: iso(30),
-    updated_at: iso(30),
+    created_at: '2026-11-20T10:00:00.000Z',
+    updated_at: '2026-11-20T10:00:00.000Z',
   },
   {
     id: 'cat-tecnologia',
     name: 'Tecnología',
     slug: 'tecnologia',
     description: null,
-    created_at: iso(30),
-    updated_at: iso(30),
+    created_at: '2026-11-20T10:00:00.000Z',
+    updated_at: '2026-11-20T10:00:00.000Z',
   },
 ];
 
@@ -122,8 +120,8 @@ const FIXTURE_ARTICLES = [
     tags: ['seo'],
     status: 'published',
     author_id: 'user-admin',
-    created_at: iso(10),
-    updated_at: iso(5),
+    created_at: '2026-12-05T10:00:00.000Z',
+    updated_at: '2026-12-10T10:00:00.000Z',
   },
   {
     id: 'art-web',
@@ -143,14 +141,15 @@ const FIXTURE_ARTICLES = [
     cover_media_id: null,
     // Legacy article published before published_at existed: exercises the
     // fallbacks (created_at for the date, default banner for the cover).
+    // Fixed dates keep art-seo deterministically newer than this article.
     published_at: null,
     cover_url: null,
     category_id: 'cat-tecnologia',
     tags: null,
     status: 'published',
     author_id: 'user-admin',
-    created_at: iso(7),
-    updated_at: iso(3),
+    created_at: '2026-12-01T10:00:00.000Z',
+    updated_at: '2026-12-02T10:00:00.000Z',
   },
 ];
 

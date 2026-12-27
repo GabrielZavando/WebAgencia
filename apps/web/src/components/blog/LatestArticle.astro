@@ -1,0 +1,113 @@
+---
+import bannerBlogImg from "../../assets/img/banner-blog.jpg";
+import { classNames } from "../../styles/class-names";
+---
+
+<section
+  id="latest-article"
+  aria-labelledby="latest-article-heading"
+  data-banner-src={bannerBlogImg.src}
+  class={classNames.latestArticleSection}
+>
+  <span id="latest-article-heading" class="sr-only">Último artículo publicado</span>
+  <div
+    id="latestArticleSkeleton"
+    class={classNames.latestArticleSkeleton}
+    aria-hidden="true"
+  >
+    <div class={classNames.latestArticleSkeletonImage}></div>
+    <div class={classNames.latestArticleSkeletonContent}>
+      <div class={classNames.latestArticleSkeletonLineShort}></div>
+      <div class={classNames.latestArticleSkeletonLineTitle}></div>
+      <div class={classNames.latestArticleSkeletonLine}></div>
+      <div class={classNames.latestArticleSkeletonLine}></div>
+    </div>
+  </div>
+  <div id="latestArticleSlot"></div>
+</section>
+
+<script>
+  import type { BlogPost } from '../../scripts/blog-fetch';
+  import { renderLatestArticle, selectLatestPost } from '../../scripts/blog-latest';
+
+  interface FiltersChangedDetail {
+    active: boolean;
+  }
+
+  let latestPost: BlogPost | null = null;
+  let postsLoaded = false;
+  let failed = false;
+  let filtersActive = false;
+
+  function readUrlFiltersActive(): boolean {
+    const params = new URLSearchParams(window.location.search);
+    const query = (params.get('q') ?? '').trim();
+    const category = (params.get('category') ?? '').trim();
+    return query.length > 0 || category.length > 0;
+  }
+
+  function syncVisibility(): void {
+    const section = document.getElementById('latest-article');
+    const skeleton = document.getElementById('latestArticleSkeleton');
+    if (!section || !skeleton) return;
+
+    // El skeleton solo se muestra mientras la carga inicial sigue en curso
+    // y no hay filtros activos.
+    const showSkeleton = !postsLoaded && !failed && !filtersActive;
+    const showContent =
+      postsLoaded && !failed && latestPost !== null && !filtersActive;
+    section.classList.toggle('hidden', !showSkeleton && !showContent);
+    skeleton.classList.toggle('hidden', !showSkeleton);
+  }
+
+  function clearSlot(): void {
+    const slot = document.getElementById('latestArticleSlot');
+    if (slot) slot.innerHTML = '';
+  }
+
+  function resetForNavigation(): void {
+    latestPost = null;
+    postsLoaded = false;
+    failed = false;
+    filtersActive = readUrlFiltersActive();
+    clearSlot();
+    const skeleton = document.getElementById('latestArticleSkeleton');
+    if (skeleton) skeleton.classList.remove('hidden');
+    syncVisibility();
+  }
+
+  document.addEventListener('blog:posts-loaded', (event) => {
+    const detail = (event as CustomEvent<BlogPost[]>).detail;
+    const posts = Array.isArray(detail) ? detail : [];
+    latestPost = selectLatestPost(posts);
+    postsLoaded = true;
+    failed = false;
+    filtersActive = readUrlFiltersActive();
+
+    const section = document.getElementById('latest-article');
+    const slot = document.getElementById('latestArticleSlot');
+    if (slot) {
+      const fallbackCoverSrc = section?.dataset.bannerSrc ?? '';
+      slot.innerHTML = latestPost
+        ? renderLatestArticle(latestPost, fallbackCoverSrc)
+        : '';
+    }
+    syncVisibility();
+  });
+
+  document.addEventListener('blog:posts-failed', () => {
+    failed = true;
+    postsLoaded = false;
+    latestPost = null;
+    clearSlot();
+    syncVisibility();
+  });
+
+  document.addEventListener('blog:filters-changed', (event) => {
+    const detail = (event as CustomEvent<FiltersChangedDetail>).detail;
+    filtersActive = Boolean(detail?.active);
+    syncVisibility();
+  });
+
+  document.addEventListener('astro:page-load', resetForNavigation);
+</script>

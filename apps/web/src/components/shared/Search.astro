@@ -203,6 +203,7 @@ const isPill = variant === "pill";
       });
 
       toggleNoResults(visibleCount);
+      dispatchFiltersChanged(term.length > 0);
     }
 
     function filterByCategory(category: string) {
@@ -223,6 +224,13 @@ const isPill = variant === "pill";
       });
 
       toggleNoResults(visibleCount);
+      dispatchFiltersChanged(term.length > 0);
+    }
+
+    function dispatchFiltersChanged(active: boolean) {
+      document.dispatchEvent(
+        new CustomEvent('blog:filters-changed', { detail: { active } }),
+      );
     }
 
     function toggleNoResults(visibleCount: number) {

@@ -137,19 +137,21 @@ test.describe('Blog - Validación del contract real (/api/v1/articles)', () => {
     await page.goto('/blog');
 
     const cards = page.locator('.post-card');
-    await expect(cards).toHaveCount(2, { timeout: 10000 });
+    await expect(cards).toHaveCount(1, { timeout: 10000 });
 
-    await expect(cards.first()).toContainText('Cómo optimizar tu sitio web para SEO');
+    // El artículo más reciente se muestra en la sección destacada y se
+    // excluye del grid; el grid conserva el resto de publicados.
+    await expect(cards.first()).toContainText('Tendencias de desarrollo web');
     // Categoría resuelta por nombre desde /api/v1/categories
-    await expect(cards.first()).toContainText('Marketing');
-    await expect(cards.nth(1)).toContainText('Tecnología');
+    await expect(cards.first()).toContainText('Tecnología');
     // Byline constante del sitio
     await expect(cards.first().locator('.post-card__meta')).toContainText('Gabriel Zavando');
 
-    // Portada resuelta desde cover_url (art-seo); el artículo legacy sin
-    // cover_url renderiza sin imagen (fallback al banner por defecto).
-    await expect(cards.first().locator('.post-card__image img')).toHaveAttribute('src', SEO_COVER_URL);
-    await expect(cards.nth(1).locator('.post-card__image')).toHaveCount(0);
+    await expect(cards.first().locator('.post-card__image')).toHaveCount(0);
+    const latest = page.locator('#latestArticleCard');
+    await expect(latest).toBeVisible();
+    await expect(latest.locator('h2')).toContainText('Cómo optimizar tu sitio web para SEO');
+    await expect(latest.locator('img')).toHaveAttribute('src', SEO_COVER_URL);
 
     // Contract enforcement: the list hits the real endpoint, never a ghost one.
     expect(contractRequests.some((url) => url.includes(ARTICLES_URL_PATTERN))).toBe(true);
@@ -264,26 +266,31 @@ test.describe('Blog - Validación del contract real (/api/v1/articles)', () => {
   test('5.6 Filtro ?category= por nombre (case-insensitive) oculta cards ajenas', async ({ page }) => {
     await page.goto('/blog?category=Marketing');
 
-    const cards = page.locator('.post-card');
-    await expect(cards.first()).toBeVisible({ timeout: 10000 });
+    // El único artículo Marketing es el destacado, que se oculta al haber
+    // filtro activo y no pertenece al grid: el grid queda sin coincidencias.
+    await expect(page.locator('#noResultsMsg')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.post-card:visible')).toHaveCount(0);
+    await expect(page.locator('#latest-article')).toBeHidden();
 
-    await expect(cards.filter({ hasText: 'Cómo optimizar tu sitio web para SEO' })).toBeVisible();
-    await expect(cards.filter({ hasText: 'Tendencias de desarrollo web' })).toBeHidden();
+    await page.goto('/blog?category=Tecnolog%C3%ADa');
+    await expect(page.locator('.post-card:visible')).toHaveCount(1, { timeout: 10000 });
+    await expect(page.locator('.post-card:visible')).toContainText('Tendencias de desarrollo web');
+    await expect(page.locator('#latest-article')).toBeHidden();
   });
 
   test('5.7 Post cards insertadas dinámicamente alcanzan opacidad computada 1', async ({ page }) => {
     await page.goto('/blog');
 
     const cards = page.locator('.post-card');
-    await expect(cards).toHaveCount(2, { timeout: 10000 });
+    await expect(cards).toHaveCount(1, { timeout: 10000 });
 
     // Los cards se insertan tras el snapshot inicial del reveal: no deben
     // quedarse en la opacidad base de .fade-in (0), invisible para usuarios.
+    // Con la sección destacada el grid queda más abajo, fuera del viewport
+    // inicial; al entrar en viewport debe revelarse.
+    await cards.first().scrollIntoViewIfNeeded();
     await expect(cards.first()).toHaveCSS('opacity', '1');
-
-    // El segundo card arranca fuera del viewport; debe revelarse al entrar.
-    await cards.nth(1).evaluate((el) => el.scrollIntoView({ block: 'center' }));
-    await expect(cards.nth(1)).toHaveCSS('opacity', '1');
+    await expect(page.locator('#latestArticleCard')).toBeVisible();
   });
 
   test('5.8 Reduced motion: el contenido fade-in es legible sin depender de la animación', async ({ page }) => {
@@ -291,7 +298,7 @@ test.describe('Blog - Validación del contract real (/api/v1/articles)', () => {
     await page.goto('/blog');
 
     const cards = page.locator('.post-card');
-    await expect(cards).toHaveCount(2, { timeout: 10000 });
+    await expect(cards).toHaveCount(1, { timeout: 10000 });
 
     await expect(cards.first()).toHaveCSS('opacity', '1');
     await expect(page.locator('.blog-page-title')).toHaveCSS('opacity', '1');
@@ -308,17 +315,19 @@ test.describe('Blog - Navegación suave y aislamiento asíncrono', () => {
     await expectSameDocumentContext(page);
 
     const cards = page.locator('.post-card');
-    await expect(cards).toHaveCount(2, { timeout: 10000 });
-    await expect(cards.first()).toContainText('Cómo optimizar tu sitio web para SEO');
+    await expect(cards).toHaveCount(1, { timeout: 10000 });
+    await expect(cards.first()).toContainText('Tendencias de desarrollo web');
+    await expect(page.locator('#latestArticleCard')).toBeVisible();
     await expect(page.locator('.skeleton-card')).toHaveCount(0);
   });
 
   test('N.2 Detalle por soft navigation renderiza contenido, title y meta description del artículo', async ({ page }) => {
     await page.goto('/blog');
-    await expect(page.locator('.post-card')).toHaveCount(2, { timeout: 10000 });
+    await expect(page.locator('.post-card')).toHaveCount(1, { timeout: 10000 });
+    await expect(page.locator('#latestArticleCard')).toBeVisible({ timeout: 10000 });
     await markDocumentContext(page);
 
-    await page.locator('.post-card__title a').first().click();
+    await page.locator('#latestArticleCard h2 a').click();
     await expect(page).toHaveURL(/\/blog\/como-optimizar-tu-sitio-web-para-seo$/);
     await expectSameDocumentContext(page);
 
@@ -338,14 +347,15 @@ test.describe('Blog - Navegación suave y aislamiento asíncrono', () => {
 
   test('N.3 Volver al listado por soft navigation lo renderiza de nuevo sin duplicados', async ({ page }) => {
     await page.goto('/blog');
-    await expect(page.locator('.post-card')).toHaveCount(2, { timeout: 10000 });
+    await expect(page.locator('.post-card')).toHaveCount(1, { timeout: 10000 });
+    await expect(page.locator('#latestArticleCard')).toBeVisible({ timeout: 10000 });
     await markDocumentContext(page);
 
     await page.locator('.post-card__title a').first().click();
-    await expect(page.locator('#postContent')).toContainText('Optimiza tu SEO', {
+    await expect(page.locator('#postContent')).toContainText('Las tendencias que definirán la web', {
       timeout: 10000,
     });
-    await expect(page).toHaveURL(/\/blog\/como-optimizar-tu-sitio-web-para-seo$/);
+    await expect(page).toHaveURL(/\/blog\/tendencias-de-desarrollo-web$/);
     await expectSameDocumentContext(page);
 
     await page.locator('.back-link').click();
@@ -353,10 +363,10 @@ test.describe('Blog - Navegación suave y aislamiento asíncrono', () => {
     await expectSameDocumentContext(page);
 
     const cards = page.locator('.post-card');
-    await expect(cards).toHaveCount(2, { timeout: 10000 });
+    await expect(cards).toHaveCount(1, { timeout: 10000 });
+    await expect(page.locator('#latestArticleCard')).toHaveCount(1);
     await expect(page.locator('.skeleton-card')).toHaveCount(0);
-    await expect(cards.first()).toContainText('Cómo optimizar tu sitio web para SEO');
-    await expect(cards.nth(1)).toContainText('Tendencias de desarrollo web');
+    await expect(cards.first()).toContainText('Tendencias de desarrollo web');
   });
 
   test('N.4 Respuesta tardía del listado tras salir no altera la página actual', async ({ page }) => {
@@ -466,13 +476,14 @@ test.describe('Blog - Navegación suave y aislamiento asíncrono', () => {
     await secondRequest;
 
     const cards = page.locator('.post-card');
-    await expect(cards).toHaveCount(2, { timeout: 10000 });
+    await expect(cards).toHaveCount(1, { timeout: 10000 });
 
     await staleResponseSent;
     await page.waitForTimeout(250);
 
     await expectSameDocumentContext(page);
-    await expect(cards).toHaveCount(2);
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first()).toContainText('Tendencias de desarrollo web');
     await expect(page.locator('.post-card', { hasText: 'Artículo obsoleto de prueba' })).toHaveCount(0);
     await expect(page.locator('.blog-error-message')).toHaveCount(0);
   });
@@ -489,14 +500,15 @@ test.describe('Blog - Navegación suave y aislamiento asíncrono', () => {
     });
 
     await page.goto('/blog');
-    await expect(page.locator('.post-card')).toHaveCount(2, { timeout: 10000 });
+    await expect(page.locator('.post-card')).toHaveCount(1, { timeout: 10000 });
+    await expect(page.locator('#latestArticleCard')).toBeVisible({ timeout: 10000 });
     await markDocumentContext(page);
 
     const detailRequest = page.waitForRequest(
       (request) => new URL(request.url()).pathname.startsWith('/api/v1/articles/slug/'),
       { timeout: 5000 },
     );
-    await page.locator('.post-card__title a').first().click();
+    await page.locator('#latestArticleCard h2 a').click();
     await expect(page).toHaveURL(/\/blog\/como-optimizar-tu-sitio-web-para-seo$/);
     await detailRequest;
 
@@ -555,7 +567,8 @@ test.describe('Blog - Navegación suave y aislamiento asíncrono', () => {
 
     failListRequests = false;
     await page.locator('#retryBtn').click();
-    await expect(page.locator('.post-card')).toHaveCount(2, { timeout: 10000 });
+    await expect(page.locator('.post-card')).toHaveCount(1, { timeout: 10000 });
+    await expect(page.locator('#latestArticleCard')).toBeVisible({ timeout: 10000 });
     await page.waitForTimeout(300);
     expect(listRequests).toHaveLength(2);
     await expect(errorState).toHaveCount(0);
@@ -568,7 +581,7 @@ test.describe('Blog - Presentación, grid responsive y estados legibles', () => 
     await page.goto('/blog');
 
     const cards = page.locator('.post-card');
-    await expect(cards).toHaveCount(2, { timeout: 10000 });
+    await expect(cards).toHaveCount(1, { timeout: 10000 });
 
     const grid = page.locator('.posts-grid');
     await expect(grid).toHaveCSS('display', 'grid');
@@ -576,14 +589,9 @@ test.describe('Blog - Presentación, grid responsive y estados legibles', () => 
     expect(columns.trim().split(/\s+/)).toHaveLength(1);
 
     const firstBox = await cards.nth(0).boundingBox();
-    const secondBox = await cards.nth(1).boundingBox();
     expect(firstBox).not.toBeNull();
-    expect(secondBox).not.toBeNull();
-    if (!firstBox || !secondBox) throw new Error('Cards sin layout');
-
-    expect(Math.abs(secondBox.x - firstBox.x)).toBeLessThan(2);
-    expect(secondBox.y).toBeGreaterThan(firstBox.y);
-    expect(secondBox.width).toBeLessThanOrEqual(375);
+    if (!firstBox) throw new Error('Cards sin layout');
+    expect(firstBox.width).toBeLessThanOrEqual(375);
 
     const horizontalOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
@@ -596,19 +604,15 @@ test.describe('Blog - Presentación, grid responsive y estados legibles', () => 
     await page.goto('/blog');
 
     const cards = page.locator('.post-card');
-    await expect(cards).toHaveCount(2, { timeout: 10000 });
+    await expect(cards).toHaveCount(1, { timeout: 10000 });
 
     const grid = page.locator('.posts-grid');
     await expect(grid).toHaveCSS('display', 'grid');
 
-    const firstBox = await cards.nth(0).boundingBox();
-    const secondBox = await cards.nth(1).boundingBox();
-    expect(firstBox).not.toBeNull();
-    expect(secondBox).not.toBeNull();
-    if (!firstBox || !secondBox) throw new Error('Cards sin layout');
-
-    expect(Math.abs(firstBox.y - secondBox.y)).toBeLessThan(2);
-    expect(secondBox.x).toBeGreaterThan(firstBox.x + 50);
+    // Con el artículo destacado fuera del grid solo queda una card; el
+    // layout multicolumna se verifica por las pistas computadas del grid.
+    const columns = await grid.evaluate((el) => getComputedStyle(el).gridTemplateColumns);
+    expect(columns.trim().split(/\s+/).length).toBeGreaterThan(1);
   });
 
   test('P.3 Card expone affordance en hover y focus sin desplazar el layout', async ({ page }) => {
@@ -616,7 +620,7 @@ test.describe('Blog - Presentación, grid responsive y estados legibles', () => 
     await page.goto('/blog');
 
     const card = page.locator('.post-card').first();
-    await expect(page.locator('.post-card')).toHaveCount(2, { timeout: 10000 });
+    await expect(page.locator('.post-card')).toHaveCount(1, { timeout: 10000 });
     await card.scrollIntoViewIfNeeded();
 
     const getAffordanceStyle = (target: typeof card): Promise<string> =>
@@ -699,7 +703,7 @@ test.describe('Blog - Presentación, grid responsive y estados legibles', () => 
 
   test('P.6 Estado sin resultados legible en ambos temas sin superponerse al listado', async ({ page }) => {
     await page.goto('/blog');
-    await expect(page.locator('.post-card')).toHaveCount(2, { timeout: 10000 });
+    await expect(page.locator('.post-card')).toHaveCount(1, { timeout: 10000 });
 
     const noResults = page.locator('#noResultsMsg');
     // El filtrado de Search está fuera de este fix; se activa el estado
