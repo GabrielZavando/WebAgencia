@@ -241,6 +241,36 @@
 
 ---
 
+### `LatestArticle.astro`
+
+**Propósito**: Sección destacada que muestra el artículo publicado más reciente debajo de `BlogBanner` en `/blog`, según `reference/blog-section.png`.
+
+**Props**: Ninguna. El componente se hidrata desde los eventos del listado (`blog:posts-loaded`, `blog:posts-failed`, `blog:filters-changed`) y el atributo `data-banner-src` con la portada fallback (`banner-blog.jpg`). `publishedAt` se ordena descendente mediante `selectLatestPost` (`src/scripts/blog-latest.ts`); el artículo seleccionado se excluye del grid principal.
+
+**Estructura**:
+- `<section id="latest-article">` con título accesible `sr-only` y skeleton `#latestArticleSkeleton`.
+- Tarjeta `#latestArticleCard`: imagen de portada (o `banner-blog.jpg` como fallback), badge de categoría (omitido si no hay categoría), fecha corta (`20 dic 2026`), título `<h2>` enlazado, excerpt y CTA pill `Leer artículo`.
+- `#latest-article` usa tokens existentes: `bg-search-bg`, borde `border-home-royal-violet`, texto `text-white`/`text-white/75`, badge `text-home-aquamarine` y CTA `bg-cta`.
+
+**Estados**:
+- Cargando: skeleton visible dentro de la sección.
+- Con datos: tarjeta reemplaza al skeleton; apilada en móvil y en dos columnas (`lg:grid-cols-2`) en escritorio.
+- Filtros activos (`q` o `category`): sección oculta; al limpiar filtros se restaura.
+- Vacío/error: sección oculta; el listado mantiene sus estados existentes.
+
+**Casos de uso**:
+- ✅ Únicamente `src/pages/blog/index.astro`, debajo de `BlogBanner`.
+
+**No usar para**:
+- ❌ Detalle de artículo (`/blog/[slug]`), que mantiene su banner y contenido propios.
+
+**A11y**:
+- Título de la tarjeta en `<h2>`; se conserva un único `<h1>` de contenido en la página.
+- Enlaces enfocables con foco visible y contraste WCAG AA; imagen con `alt` del título y sin `loading="lazy"` por estar sobre el pliegue.
+- `prefers-reduced-motion` respetado por el comportamiento compartido de revelado.
+
+---
+
 ## Componentes de landing (`src/components/landing/`)
 
 ### `Banner.astro`

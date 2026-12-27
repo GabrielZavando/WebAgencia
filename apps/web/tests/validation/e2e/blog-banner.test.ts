@@ -65,12 +65,21 @@ test.describe('Blog index banner redesign', () => {
   test('preserves search filtering, q URL sync, category filtering, and no-results state', async ({ page }) => {
     await page.goto('/blog');
     const cards = page.locator('.post-card');
-    await expect(cards).toHaveCount(2, { timeout: 10000 });
+    await expect(cards).toHaveCount(1, { timeout: 10000 });
 
     const input = blogBanner(page).locator('input.global-search-input');
-    await input.fill('SEO');
+    await input.fill('Tendencias');
     await expect(page.locator('.post-card:visible')).toHaveCount(1);
-    await expect(page.locator('.post-card:visible')).toContainText('Cómo optimizar tu sitio web para SEO');
+    await expect(page.locator('.post-card:visible')).toContainText('Tendencias de desarrollo web');
+    await expect(page.locator('#latest-article')).toBeHidden();
+    expect(new URL(page.url()).searchParams.get('q')).toBe('Tendencias');
+
+    // Query matching only the featured article: the featured section is
+    // hidden under active search filters and the grid has no matches.
+    await input.fill('SEO');
+    await expect(page.locator('.post-card:visible')).toHaveCount(0);
+    await expect(page.locator('#noResultsMsg')).toBeVisible();
+    await expect(page.locator('#latest-article')).toBeHidden();
     expect(new URL(page.url()).searchParams.get('q')).toBe('SEO');
 
     await input.fill('zzzz');
@@ -78,10 +87,20 @@ test.describe('Blog index banner redesign', () => {
     await expect(page.locator('#noResultsMsg')).toBeVisible();
     expect(new URL(page.url()).searchParams.get('q')).toBe('zzzz');
 
+    // Category filter: the only Marketing article is the featured one, so
+    // with the featured section hidden the grid shows the no-results state.
     await page.goto('/blog?category=Marketing');
-    await expect(cards).toHaveCount(2, { timeout: 10000 });
-    await expect(cards.filter({ hasText: 'Cómo optimizar tu sitio web para SEO' })).toBeVisible();
-    await expect(cards.filter({ hasText: 'Tendencias de desarrollo web' })).toBeHidden();
+    await expect(cards).toHaveCount(1, { timeout: 10000 });
+    await expect(page.locator('.post-card:visible')).toHaveCount(0);
+    await expect(page.locator('#latest-article')).toBeHidden();
+    await expect(page.locator('#noResultsMsg')).toBeVisible();
+
+    // Category matching the remaining grid post keeps that card visible.
+    await page.goto('/blog?category=Tecnolog%C3%ADa');
+    await expect(cards).toHaveCount(1, { timeout: 10000 });
+    await expect(cards.first()).toBeVisible();
+    await expect(cards.first()).toContainText('Tendencias de desarrollo web');
+    await expect(page.locator('#latest-article')).toBeHidden();
   });
 
   test('keeps article-detail banner unchanged', async ({ page }) => {
