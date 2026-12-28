@@ -3,7 +3,7 @@
 ## 1. Tiptap-derived metadata and safe heading structure
 
 - [x] 1.1 Add failing Vitest cases for reading time (round up, minimum, empty body), article-body `h1` normalization, and default empty alt text for images without alt; verify `pnpm --filter @webastro/web test -- src/scripts/blog-fetch.test.ts src/lib/tiptap-html.test.ts` fails for the new cases.
-- [ ] 1.2 Implement the local reading-time view-model value and article-body heading/image-alt behavior; verify the focused Vitest command from 1.1 passes and existing renderer/sanitizer tests remain green.
+- [x] 1.2 Implement the local reading-time view-model value and article-body heading/image-alt behavior; verify the focused Vitest command from 1.1 passes and existing renderer/sanitizer tests remain green.
 
 ## 2. Article detail shell and metadata
 
