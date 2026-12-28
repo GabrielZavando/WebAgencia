@@ -288,14 +288,14 @@ Blog loading, empty, error, retry, and no-results states SHALL be visibly styled
 - **THEN** exactly one recovery attempt starts and its result replaces the error state
 
 ### Requirement: Blog index banner uses compact dark redesign
-The Blog index `/blog` SHALL render a compact, flat `#24053D` banner with no photo background and no `70vh` hero height. Its single content heading SHALL be `Bitácora para negocios que nunca cierran.` with `nunca cierran.` in `#FF0181`, and it MUST NOT render a separate subtitle. The article-detail banner and listing behavior remain unchanged.
+The Blog index `/blog` SHALL render a compact, flat `#24053D` banner with no photo background and no `70vh` hero height. Its single heading SHALL be `Bitácora para negocios que nunca cierran.` with `nunca cierran.` in `#FF0181`, and it MUST NOT render a separate subtitle. The article-detail banner and listing behavior remain unchanged.
 
 #### Scenario: Blog index heading and accent match the reference
 - **WHEN** a visitor loads `/blog`
 - **THEN** the banner exposes the heading `Bitácora para negocios que nunca cierran.`
 - **AND** the text `nunca cierran.` uses the `#FF0181` accent color
 - **AND** the banner renders no separate subtitle element
-- **AND** the page contains exactly one content `<h1>` outside the shared Header logo
+- **AND** the document contains exactly one `<h1>`, which is the Blog banner title
 
 #### Scenario: Blog index banner is compact and flat
 - **WHEN** the `/blog` banner renders
@@ -398,7 +398,7 @@ The featured section SHALL present a loading skeleton while blog posts load, MUS
 - **THEN** the featured section shows one latest article without duplicating its markup
 
 ### Requirement: Featured section is responsive and accessible
-The featured section SHALL use a two-column image/content layout on desktop and a single stacked column on mobile, MUST NOT cause horizontal overflow at 320px and 375px viewports, and MUST meet WCAG AA contrast with visible keyboard focus. It MUST NOT introduce a second `<h1>` on `/blog`.
+The featured section SHALL use a two-column image/content layout on desktop and a single stacked column on mobile, MUST NOT cause horizontal overflow at 320px and 375px viewports, and MUST meet WCAG AA contrast with visible keyboard focus. The `/blog` document MUST contain exactly one `<h1>`.
 
 #### Scenario: Desktop and mobile layouts
 - **GIVEN** the featured section renders on a desktop viewport
@@ -408,7 +408,7 @@ The featured section SHALL use a two-column image/content layout on desktop and 
 
 #### Scenario: Heading structure and keyboard access
 - **WHEN** a visitor navigates `/blog` with a keyboard
-- **THEN** the page still exposes exactly one content `<h1>` and the featured title uses a lower heading level
+- **THEN** the document contains exactly one `<h1>` and the featured title uses a lower heading level
 - **AND** the featured links are focusable with a visible focus indicator
 - **AND** text and the call to action meet WCAG AA contrast
 
@@ -432,7 +432,7 @@ The `/blog` listing and its closing CTA SHALL render on a fixed `--color-dark` s
 
 #### Scenario: Single page h1 is preserved
 - **WHEN** `/blog` renders with posts
-- **THEN** the only content `<h1>` remains the Blog banner title and the listing/CTA headings are `<h2>` or `<h3>`
+- **THEN** the document contains exactly one `<h1>`, which is the Blog banner title, and the listing/CTA headings are `<h2>` or `<h3>`
 
 ### Requirement: Blog cards display category, author, and publication date
 Each grid card SHALL present a category badge (omitted when the post has no category), the author byline, and the short publication date in its meta row, plus a white bold title, a muted excerpt, and a full-width pill `Leer artículo →` CTA linking to `/blog/<slug>`.
