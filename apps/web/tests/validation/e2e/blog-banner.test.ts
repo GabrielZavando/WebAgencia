@@ -103,11 +103,11 @@ test.describe('Blog index banner redesign', () => {
     await expect(page.locator('#latest-article')).toBeHidden();
   });
 
-  test('keeps article-detail banner unchanged', async ({ page }) => {
+  test('preserves the article-detail cover source in the redesigned figure', async ({ page }) => {
     await page.goto('/blog/como-optimizar-tu-sitio-web-para-seo');
 
-    await expect(page.locator('#postBanner')).toBeVisible();
-    await expect(page.locator('#postBanner img')).toHaveAttribute('src', SEO_COVER_URL);
+    await expect(page.locator('#postCover')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#postCover img')).toHaveAttribute('src', SEO_COVER_URL);
   });
 
   test('pill search is usable without horizontal overflow at 320px and 375px', async ({ page }) => {

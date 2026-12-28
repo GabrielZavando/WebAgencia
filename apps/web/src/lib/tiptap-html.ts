@@ -27,11 +27,14 @@ function stringAttr(node: TiptapNode, key: string): string | null {
   return typeof value === 'string' ? value : null;
 }
 
-/** Reads the heading level, clamped to the 1-6 range with a safe default. */
+/**
+ * Reads the heading level, clamped to 2-6 with a safe default.
+ * The article title owns the page's only h1, so body headings start at h2.
+ */
 function headingLevel(node: TiptapNode): number {
   const level = node.attrs?.level;
   if (typeof level !== 'number' || !Number.isInteger(level)) return 2;
-  return Math.min(6, Math.max(1, level));
+  return Math.min(6, Math.max(2, level));
 }
 
 const OPEN_TAGS: Record<string, string> = {
@@ -50,10 +53,9 @@ function renderImage(node: TiptapNode): string {
   const src = stringAttr(node, 'src');
   if (!src) return '';
 
-  const alt = stringAttr(node, 'alt');
+  const alt = stringAttr(node, 'alt') ?? '';
   const title = stringAttr(node, 'title');
-  const attrs = [`src="${escapeHtml(src)}"`];
-  if (alt !== null) attrs.push(`alt="${escapeHtml(alt)}"`);
+  const attrs = [`src="${escapeHtml(src)}"`, `alt="${escapeHtml(alt)}"`];
   if (title !== null) attrs.push(`title="${escapeHtml(title)}"`);
 
   return `<img ${attrs.join(' ')}>`;

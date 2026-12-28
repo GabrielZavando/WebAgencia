@@ -1,13 +1,15 @@
-import { fetchBlogPostBySlug } from './blog-fetch';
+import { fetchBlogPostBySlug, fetchBlogPosts, type BlogPost } from './blog-fetch';
+import { renderRelatedPost, selectRelatedPosts } from './blog-related';
 import { sanitizeBlogHtml } from '../lib/blog-sanitize';
 import { escapeHtml } from '../lib/escape-html';
+import { classNames } from '../styles/class-names';
 
 /**
  * Runtime logic for the blog post detail page (/blog/<slug>).
  *
  * Loaded as a bundled module by src/pages/blog/[...slug].astro; the default
- * cover fallback image is passed via the `data-banner-src` attribute instead
- * of `define:vars` (which forces `is:inline` and breaks module imports).
+ * cover fallback and author avatar are passed via data attributes instead of
+ * `define:vars` (which forces `is:inline` and breaks module imports).
  */
 
 function formatDate(dateStr: string): string {
@@ -18,36 +20,96 @@ function formatDate(dateStr: string): string {
   });
 }
 
-function renderBanner(
-  bannerContainer: HTMLElement,
-  opts: {
-    coverSrc: string;
-    title: string;
-    author: string;
-    category: string;
-    publishedAt: string;
-    formattedDate: string;
-  },
+function renderHeader(
+  header: HTMLElement,
+  post: BlogPost,
+  opts: { avatarSrc: string; formattedDate: string },
 ): void {
-  bannerContainer.innerHTML = `
-    <div class="relative w-full h-full aspect-[2/1] overflow-hidden">
-      <img src="${opts.coverSrc}" alt="${opts.title}" class="absolute inset-0 w-full h-full object-cover" />
-      <div class="absolute inset-0 bg-black/40"></div>
-      <div class="relative z-10 flex flex-col items-center justify-center h-full p-8">
-        <a href="/blog" class="back-link">
-          <span class="material-symbols-outlined">arrow_back</span> Volver al blog
+  const title = escapeHtml(post.title);
+  const category = post.category
+    ? `<a href="/blog?category=${encodeURIComponent(post.category)}" class="${classNames.articleCategory}">${escapeHtml(post.category)}</a>`
+    : '';
+  const readingTime =
+    post.readingTimeMinutes !== null
+      ? `<span id="postReadingTime" class="${classNames.articleReadingTime}">· ${post.readingTimeMinutes} min de lectura</span>`
+      : '';
+
+  header.innerHTML = `
+    <header class="${classNames.articleHeader}">
+      <div class="${classNames.articleTopRow}">
+        <a href="/blog" class="${classNames.articleBackLink}">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_back</span>
+          Volver al Blog
         </a>
-        <header class="post-header-content text-center">
-          <time datetime="${escapeHtml(opts.publishedAt)}" class="post-date">${opts.formattedDate}</time>
-          <h1 class="post-title">${opts.title}</h1>
-          <div class="post-meta">
-            <span class="post-author">Por ${opts.author}</span>
-            ${opts.category ? `<a href="/blog?category=${encodeURIComponent(opts.category)}" class="post-category"><span class="material-symbols-outlined align-middle text-[1.1rem] mr-1">label</span> ${opts.category}</a>` : ''}
-          </div>
-        </header>
+        <div class="${classNames.articleMeta}">
+          ${category}
+          <time datetime="${escapeHtml(post.publishedAt)}" class="${classNames.articleDate}">${opts.formattedDate}</time>
+          ${readingTime}
+        </div>
       </div>
-    </div>
+      <h1 id="postTitle" class="${classNames.articleTitle}">${title}</h1>
+      <p id="postSummary" class="${classNames.articleSummary}">${escapeHtml(post.excerpt)}</p>
+      <div class="${classNames.articleAuthorRow}">
+        <div class="${classNames.articleAuthor}">
+          <img
+            src="${escapeHtml(opts.avatarSrc)}"
+            alt="Gabriel Zavando"
+            width="48"
+            height="48"
+            class="${classNames.articleAvatar}"
+          />
+          <div class="${classNames.articleAuthorText}">
+            <span class="${classNames.articleAuthorName}">Gabriel Zavando</span>
+            <span class="${classNames.articleAuthorRole}">Desde Valparaíso · Recepcionista IA 24/7</span>
+          </div>
+        </div>
+        <button type="button" id="copyLinkBtn" class="${classNames.articleCopyButton}">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">link</span>
+          <span id="copyLinkLabel">Copiar enlace</span>
+        </button>
+        <span id="copyStatus" class="sr-only" role="status" aria-live="polite"></span>
+      </div>
+    </header>
   `;
+}
+
+function renderCover(cover: HTMLElement, coverSrc: string, title: string): void {
+  cover.innerHTML = `
+    <img
+      src="${coverSrc}"
+      alt="${escapeHtml(title)}"
+      width="1200"
+      height="675"
+      decoding="async"
+      class="${classNames.articleCoverImage}"
+    />
+  `;
+  cover.hidden = false;
+}
+
+function attachCopyLinkHandler(header: HTMLElement): void {
+  const button = header.querySelector<HTMLButtonElement>('#copyLinkBtn');
+  const label = header.querySelector<HTMLElement>('#copyLinkLabel');
+  const status = header.querySelector<HTMLElement>('#copyStatus');
+  if (!button) return;
+
+  button.addEventListener('click', () => {
+    void (async () => {
+      try {
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+          throw new Error('Clipboard API unavailable');
+        }
+        await navigator.clipboard.writeText(window.location.href);
+        if (!status?.isConnected) return;
+        status.textContent = 'Enlace copiado';
+        if (label) label.textContent = 'Enlace copiado';
+      } catch {
+        if (!status?.isConnected) return;
+        status.textContent = 'No se pudo copiar el enlace';
+        if (label) label.textContent = 'No se pudo copiar';
+      }
+    })();
+  });
 }
 
 const MIN_LOAD_DELAY_MS = 800;
@@ -55,21 +117,79 @@ const MIN_ERROR_DELAY_MS = 1200;
 
 let detailGeneration = 0;
 
+async function loadRelatedArticles(
+  slug: string,
+  isCurrent: () => boolean,
+  relatedSection: HTMLElement,
+  relatedList: HTMLElement,
+  fallbackCoverSrc: string,
+): Promise<void> {
+  try {
+    const posts = await fetchBlogPosts();
+    if (!isCurrent()) return;
+    const related = selectRelatedPosts(posts, slug);
+    if (related.length === 0) {
+      relatedList.innerHTML = '';
+      relatedSection.hidden = true;
+      return;
+    }
+    relatedList.innerHTML = related
+      .map((post) => renderRelatedPost(post, fallbackCoverSrc))
+      .join('');
+    relatedSection.hidden = false;
+  } catch {
+    if (!isCurrent()) return;
+    relatedList.innerHTML = '';
+    relatedSection.hidden = true;
+  }
+}
+
 async function loadBlogDetail(generation: number): Promise<void> {
   const slug = window.location.pathname.replace('/blog/', '');
-  const skeletonBanner = document.getElementById('skeletonBanner');
+  const articlePage = document.getElementById('articlePage');
+  const header = document.getElementById('postHeader');
+  const cover = document.getElementById('postCover');
   const postContent = document.getElementById('postContent');
-  const bannerContainer = document.getElementById('postBanner');
+  const cta = document.getElementById('postCta');
+  const relatedSection = document.getElementById('relatedArticles');
+  const relatedList = document.getElementById('relatedList');
 
-  if (!slug || !postContent || !bannerContainer) return;
+  if (
+    !slug ||
+    !articlePage ||
+    !header ||
+    !cover ||
+    !postContent ||
+    !cta ||
+    !relatedSection ||
+    !relatedList
+  ) {
+    return;
+  }
 
-  const defaultCoverSrc =
-    (bannerContainer as HTMLElement).dataset.bannerSrc || '';
+  const defaultCoverSrc = articlePage.dataset.bannerSrc || '';
+  const avatarSrc = articlePage.dataset.authorAvatarSrc || '';
   const startTime = Date.now();
   const isCurrent = (): boolean =>
     generation === detailGeneration &&
+    articlePage.isConnected &&
+    header.isConnected &&
+    cover.isConnected &&
     postContent.isConnected &&
-    bannerContainer.isConnected;
+    cta.isConnected &&
+    relatedSection.isConnected &&
+    relatedList.isConnected;
+
+  const resetContentState = (): void => {
+    header.innerHTML = '';
+    cover.hidden = true;
+    cover.innerHTML = '';
+    cta.hidden = true;
+    relatedSection.hidden = true;
+    relatedList.innerHTML = '';
+  };
+
+  resetContentState();
 
   try {
     const post = await fetchBlogPostBySlug(slug);
@@ -82,7 +202,7 @@ async function loadBlogDetail(generation: number): Promise<void> {
     if (!isCurrent()) return;
 
     if (!post) {
-      if (skeletonBanner?.isConnected) skeletonBanner.remove();
+      resetContentState();
       postContent.innerHTML =
         '<p class="blog-empty-message">Artículo no encontrado</p>';
       return;
@@ -96,23 +216,16 @@ async function loadBlogDetail(generation: number): Promise<void> {
     // whitelist-based renderer; sanitizeBlogHtml is defense in depth.
     const htmlContent = sanitizeBlogHtml(post.content);
     const formattedDate = formatDate(post.publishedAt);
-
-    if (skeletonBanner?.isConnected) skeletonBanner.remove();
-
     const coverSrc = post.coverImage
       ? escapeHtml(post.coverImage)
       : defaultCoverSrc;
 
-    renderBanner(bannerContainer, {
-      coverSrc,
-      title: escapeHtml(post.title),
-      author: escapeHtml(post.author),
-      category: post.category ? escapeHtml(post.category) : '',
-      publishedAt: post.publishedAt,
-      formattedDate,
-    });
-
+    renderHeader(header, post, { avatarSrc, formattedDate });
+    attachCopyLinkHandler(header);
+    renderCover(cover, coverSrc, post.title);
     postContent.innerHTML = htmlContent;
+    cta.hidden = false;
+    void loadRelatedArticles(slug, isCurrent, relatedSection, relatedList, defaultCoverSrc);
   } catch {
     const elapsed = Date.now() - startTime;
     if (elapsed < MIN_ERROR_DELAY_MS) {
@@ -120,7 +233,7 @@ async function loadBlogDetail(generation: number): Promise<void> {
     }
     if (!isCurrent()) return;
 
-    if (skeletonBanner?.isConnected) skeletonBanner.remove();
+    resetContentState();
     postContent.innerHTML = `
       <div class="blog-error-message">
         <span class="material-symbols-outlined text-5xl text-primary mb-2">cloud_off</span>

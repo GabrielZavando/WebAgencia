@@ -3,9 +3,13 @@ import Header from "../components/shared/Header.astro";
 import Footer from "../components/shared/Footer.astro";
 import Head from "../components/shared/Head.astro";
 import Schema from "../components/shared/Schema.astro";
+import FloatingWhatsApp from "../components/landing/FloatingWhatsApp.astro";
 import { getSystemConfig } from "../utils/config";
 
 const config = await getSystemConfig();
+// Home renders its own instance directly; every other public page gets the
+// shared floating action from the layout without duplicating it on Home.
+const showLayoutFloatingWhatsApp = Astro.url.pathname !== '/';
 
 interface Props {
   title?: string;
@@ -57,6 +61,7 @@ const {
     {!hideHeader && <Header alwaysScrolled={alwaysScrolledNav} config={config} />}
     <slot />
     {!hideFooter && <Footer config={config} />}
+    {!hideFooter && showLayoutFloatingWhatsApp && <FloatingWhatsApp />}
     {!hideFooter && (
       <button id="scroll-top" class="btn-up" aria-label="Volver arriba">
         <span class="material-symbols-outlined">north</span>

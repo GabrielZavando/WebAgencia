@@ -232,10 +232,16 @@ test.describe('Blog - Validación del contract real (/api/v1/articles)', () => {
     // Metadata del detalle
     await expect(page.locator('.post-author')).toContainText('Gabriel Zavando');
     await expect(page.locator('.post-category')).toContainText('Marketing');
+    await expect(page.locator('.post-avatar')).toHaveAttribute('alt', 'Gabriel Zavando');
+    await expect(page.locator('#postSummary')).toContainText('Optimiza tu SEO');
+    await expect(page.locator('#copyLinkBtn')).toBeVisible();
+    await expect(page.locator('#postReadingTime')).toContainText('min de lectura');
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('.global-search-form')).toHaveCount(0);
 
     // Portada y fecha desde el read model enriquecido (cover_url +
     // published_at); la fecha se formatea en el navegador con es-CL.
-    await expect(page.locator('#postBanner img')).toHaveAttribute('src', SEO_COVER_URL);
+    await expect(page.locator('#postCover img')).toHaveAttribute('src', SEO_COVER_URL);
     const expectedDate = new Date(SEO_PUBLISHED_AT).toLocaleDateString('es-CL', {
       year: 'numeric',
       month: 'long',
@@ -339,7 +345,7 @@ test.describe('Blog - Navegación suave y aislamiento asíncrono', () => {
     await expect(postContent.locator('h2')).toHaveText('Optimiza tu SEO');
     await expect(postContent).toContainText('Aprende a optimizar');
     await expect(page.locator('#skeletonBanner')).toHaveCount(0);
-    await expect(page.locator('#postBanner img')).toHaveAttribute('src', SEO_COVER_URL);
+    await expect(page.locator('#postCover img')).toHaveAttribute('src', SEO_COVER_URL);
 
     await expect(page).toHaveTitle('Cómo optimizar tu sitio web para SEO | Agencia Digital');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -523,7 +529,7 @@ test.describe('Blog - Navegación suave y aislamiento asíncrono', () => {
     await page.waitForTimeout(1500);
     await expectSameDocumentContext(page);
     await expect(page.locator('#postContent')).toHaveCount(0);
-    await expect(page.locator('#postBanner')).toHaveCount(0);
+    await expect(page.locator('#postCover')).toHaveCount(0);
     await expect(page.locator('.post-title')).toHaveCount(0);
   });
 

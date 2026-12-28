@@ -78,6 +78,17 @@ test.describe('SEO Técnico - Auditoría', () => {
     expect(h1Count).toBe(1);
   });
 
+  test('10.4 Un solo h1 en artículo del blog', async ({ page }) => {
+    await page.goto('/blog/como-optimizar-tu-sitio-web-para-seo');
+    await expect(page.locator('#postContent')).toContainText('Aprende a optimizar', {
+      timeout: 10000,
+    });
+
+    const h1Count = await page.locator('h1').count();
+    expect(h1Count).toBe(1);
+    await expect(page.locator('h1')).toHaveText('Cómo optimizar tu sitio web para SEO');
+  });
+
   test('10.5 Imágenes con lazy loading', async ({ page }) => {
     await page.goto('/');
 
