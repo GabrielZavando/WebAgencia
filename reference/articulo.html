@@ -1,0 +1,426 @@
+<!DOCTYPE html><html lang="es" class="dark scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cómo una clínica en Viña recuperó 14 consultas nocturnas — Blog · Gabriel Zavando</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-bg': '#1D0033',
+        'brand-text': '#FEFFFE',
+        'brand-magenta': '#FF0181',
+        'brand-cyan': '#01FFE1',
+        'brand-violet': '#7C09D8',
+        'primary': '#7C09D8',
+        'on-primary': '#FEFFFE',
+        'primary-container': '#480082',
+        'on-primary-container': '#EFDBFF',
+        'secondary': '#C40062',
+        'on-secondary': '#FEFFFE',
+        'secondary-container': '#65002F',
+        'on-secondary-container': '#FFD9E1',
+        'tertiary': '#01FFE1',
+        'on-tertiary': '#00201B',
+        'tertiary-container': '#003730',
+        'on-tertiary-container': '#B5FFEF',
+        'surface': '#1D0033',
+        'on-surface': '#FEFFFE',
+        'surface-container-low': '#24053D',
+        'surface-container': '#2D0A4A',
+        'surface-container-high': '#381259',
+        'surface-container-highest': '#451B6B',
+        'on-surface-variant': '#CDC3D2',
+        'outline': '#655B6D',
+        'outline-variant': '#3D2454',
+        'success': '#01FFE1',
+        'on-success': '#00201B',
+        'error': '#FF5449',
+        'on-error': '#1D0033',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-brand-magenta selection:text-on-surface">
+  <div class="min-h-[1024px] relative overflow-x-clip bg-surface pb-24" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Burbujas decorativas sutiles -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden opacity-20">
+      <div class="absolute top-28 left-12 w-24 h-12 rounded-xl border border-outline-variant"></div>
+      <div class="absolute top-64 right-16 w-32 h-14 rounded-xl border border-outline-variant"></div>
+    </div>
+
+    <!-- Navegación fija (paridad exacta con ConceptoABlogV1) -->
+    <header class="fixed top-0 left-0 right-0 z-40 bg-surface-container-low/95 border-b border-outline-variant">
+      <div class="max-w-6xl mx-auto px-gutter-md md:px-gutter-xl h-20 flex items-center justify-between gap-gutter-md">
+        <a href="../concepto-a-desktop/ConceptoADesktop.html#inicio" aria-label="Volver al inicio" class="flex items-center gap-gutter-md min-w-0">
+          <span class="w-10 h-10 shrink-0 rounded-full bg-primary flex items-center justify-center font-headline text-title-lg text-on-primary shadow-[0_0_18px_rgba(124,9,216,0.5)]">GZ</span>
+        </a>
+        <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="../concepto-a-desktop/ConceptoADesktop.html#reporte" class="font-label text-label-md text-on-surface-variant hover:text-brand-cyan transition-colors duration-state-change">Mientras duermes</a>
+          <a href="../concepto-a-desktop/ConceptoADesktop.html#metodo" class="font-label text-label-md text-on-surface-variant hover:text-brand-cyan transition-colors duration-state-change">Método</a>
+          <a href="../concepto-a-desktop/ConceptoADesktop.html#planes" class="font-label text-label-md text-on-surface-variant hover:text-brand-cyan transition-colors duration-state-change">Planes</a>
+          <a href="../concepto-a-desktop/ConceptoADesktop.html#soberania" class="font-label text-label-md text-on-surface-variant hover:text-brand-cyan transition-colors duration-state-change">Soberanía</a>
+          <a href="../concepto-a-desktop/ConceptoADesktop.html#faq" class="font-label text-label-md text-on-surface-variant hover:text-brand-cyan transition-colors duration-state-change">FAQ</a>
+          <a href="../concepto-a-blog-v1/ConceptoABlogV1.html" aria-current="page" class="font-label text-label-md text-brand-cyan transition-colors duration-state-change">Blog</a>
+        </nav>
+        <a href="#cierre" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm px-4 sm:px-gutter-lg py-2.5 rounded-full bg-secondary text-on-secondary font-label text-label-md border border-brand-magenta shadow-[0_0_20px_rgba(255,1,129,0.35)] hover:bg-brand-magenta hover:text-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Sesión de Diagnóstico</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="pt-20 relative z-10">
+
+      <!-- 1. CABECERA DEL ARTÍCULO -->
+      <article>
+        <header class="max-w-4xl mx-auto px-gutter-md md:px-gutter-xl pt-section-sm pb-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <a href="../concepto-a-blog-v1/ConceptoABlogV1.html" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-brand-cyan hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+              <span>Volver al Blog</span>
+            </a>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span class="px-3 py-1 rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm" data-design-text-token="label-sm">Casos Reales</span>
+              <time datetime="2026-12-20" class="font-label text-label-sm text-on-surface-variant tabular-nums">20 de diciembre, 2026</time>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">· 4 min de lectura</span>
+            </div>
+          </div>
+
+          <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+            Cómo una clínica en Viña recuperó <span class="text-brand-magenta">14 consultas nocturnas</span> en su primera semana
+          </h1>
+
+          <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
+            Antes respondían recién a las nueve de la mañana y la mitad de los pacientes ya había agendado en otro centro. Así ordenaron sus horarios y precios en WhatsApp sin perder cercanía.
+          </p>
+
+          <!-- Barra de autor -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-md border-t border-outline-variant">
+            <div class="flex items-center gap-gutter-md">
+              <img src="images/image_1.png" alt="Gabriel Zavando" class="w-12 h-12 rounded-full object-cover border border-brand-cyan shrink-0">
+              <div class="flex flex-col">
+                <span class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Gabriel Zavando</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Desde Valparaíso · Recepcionista IA 24/7</span>
+              </div>
+            </div>
+
+            <button type="button" id="copy-link-btn" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-surface-container text-on-surface-variant border border-outline-variant hover:border-brand-cyan hover:text-brand-cyan font-label text-label-sm transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">link</span>
+              <span id="copy-link-label">Copiar enlace</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- 2. IMAGEN PRINCIPAL -->
+        <figure class="max-w-5xl mx-auto px-gutter-md md:px-gutter-xl pb-gutter-xl">
+          <img src="images/image_2.png" alt="Recepción de clínica dental iluminada de noche" class="w-full aspect-video object-cover rounded-xl border border-outline-variant shadow-[0_0_36px_rgba(124,9,216,0.22)]">
+          <figcaption class="font-body text-body-sm text-on-surface-variant pt-gutter-sm text-center">
+            La mayoría de las consultas por evaluación dental llegan entre las 21:00 y las 23:45 hrs, cuando el paciente ya terminó su jornada laboral.
+          </figcaption>
+        </figure>
+
+        <!-- 3. CUERPO COMPLETO DEL ARTÍCULO -->
+        <div class="max-w-3xl mx-auto px-gutter-md md:px-gutter-xl pb-section-sm flex flex-col gap-gutter-xl">
+
+          <section class="flex flex-col gap-gutter-md">
+            <p class="font-body text-body-lg text-on-surface text-pretty" data-design-text-token="body-lg">
+              En octubre, la directora de una clínica odontológica de Viña del Mar nos mostró su WhatsApp de trabajo. No faltaban pacientes interesados: cada noche llegaban mensajes preguntando por evaluaciones, limpiezas y valores aproximados. El problema ocurría a las nueve de la mañana siguiente.
+            </p>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Cuando la recepcionista abría el teléfono a primera hora, se encontraba con doce o quince conversaciones acumuladas desde la noche anterior. Al responderlas cerca de las diez, muchos pacientes ya no contestaban: habían escrito a tres clínicas a la vez y se quedaron con la primera que les dio una hora clara.
+            </p>
+          </section>
+
+          <!-- Bloque de cifras reales -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+            <div class="p-gutter-lg rounded-lg bg-surface-container border border-outline-variant flex flex-col gap-gutter-xs">
+              <span class="font-headline text-headline-md text-brand-cyan tabular-nums" data-design-text-token="headline-md">14</span>
+              <span class="font-body text-body-sm text-on-surface-variant">consultas nocturnas resueltas en la primera semana</span>
+            </div>
+            <div class="p-gutter-lg rounded-lg bg-surface-container border border-outline-variant flex flex-col gap-gutter-xs">
+              <span class="font-headline text-headline-md text-brand-magenta tabular-nums" data-design-text-token="headline-md">&lt; 60 s</span>
+              <span class="font-body text-body-sm text-on-surface-variant">tiempo promedio de respuesta después de las 21:00</span>
+            </div>
+            <div class="p-gutter-lg rounded-lg bg-surface-container border border-outline-variant flex flex-col gap-gutter-xs">
+              <span class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">9</span>
+              <span class="font-body text-body-sm text-on-surface-variant">evaluaciones confirmadas antes del desayuno</span>
+            </div>
+          </div>
+
+          <section class="flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-sm text-on-surface text-balance" data-design-text-token="headline-sm">
+              El mito de que el paciente espera hasta las 9 de la mañana
+            </h2>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Quien busca una hora médica o dental a las diez y media de la noche lo hace porque recién tiene un minuto tranquilo en el sillón. En ese instante tiene la intención intacta. Si recibe silencio, sigue buscando en Google hasta encontrar una respuesta inmediata.
+            </p>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Lo primero que hicimos en el Diagnóstico fue revisar 80 conversaciones reales de los últimos meses. Descubrimos que el 70% de las preguntas nocturnas giraban en torno a lo mismo: disponibilidad para el día siguiente, valor de la evaluación inicial y si atendían por previsión o reembolso.
+            </p>
+          </section>
+
+          <!-- Pieza visual firma: Conversación real nocturna -->
+          <aside aria-label="Ejemplo de conversación real nocturna" class="rounded-xl bg-surface-container-low border border-brand-cyan p-gutter-xl shadow-[0_0_32px_rgba(1,255,225,0.12)] flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between pb-gutter-sm border-b border-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-brand-cyan text-title-lg" aria-hidden="true">support_agent</span>
+                <span class="font-title text-body-md text-on-surface font-semibold">Conversación real · 23:15 hrs</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm">Agendado</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="self-start max-w-[85%] rounded-lg rounded-tl-sm bg-surface-container-high p-gutter-md border border-outline-variant">
+                <p class="font-body text-body-sm text-on-surface">Buenas noches, disculpen la hora. ¿Tienen hora para evaluación dental mañana temprano y cuánto sale?</p>
+                <span class="block text-right font-label text-label-sm text-on-surface-variant tabular-nums mt-1">23:15</span>
+              </div>
+
+              <div class="self-end max-w-[90%] rounded-lg rounded-tr-sm bg-primary-container p-gutter-md border border-brand-magenta">
+                <p class="font-body text-body-sm text-on-primary-container">¡Hola! No te preocupes, seguimos atendiendo. La evaluación completa tiene un valor de $15.000 e incluye diagnóstico con la Dra. Morales. Mañana tenemos bloque a las 09:30 o a las 11:00. ¿Cuál prefieres para dejarte confirmada?</p>
+                <span class="block text-right font-label text-label-sm text-brand-cyan tabular-nums mt-1">23:15 ✓✓</span>
+              </div>
+
+              <div class="self-start max-w-[80%] rounded-lg rounded-tl-sm bg-surface-container-high p-gutter-md border border-outline-variant">
+                <p class="font-body text-body-sm text-on-surface">A las 09:30 por favor, muchas gracias por responder tan rápido.</p>
+                <span class="block text-right font-label text-label-sm text-on-surface-variant tabular-nums mt-1">23:16</span>
+              </div>
+            </div>
+          </aside>
+
+          <section class="flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-sm text-on-surface text-balance" data-design-text-token="headline-sm">
+              Tres reglas simples para responder sin sonar a robot
+            </h2>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              La directora tenía un temor muy válido: no quería que sus pacientes sintieran que hablaban con un menú numérico frío. Para evitarlo, construimos la recepcionista sobre tres acuerdos claros:
+            </p>
+            <ul class="flex flex-col gap-gutter-sm font-body text-body-md text-on-surface bg-surface-container p-gutter-lg rounded-lg border border-outline-variant">
+              <li class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-brand-cyan text-title-lg shrink-0" aria-hidden="true">check_circle</span>
+                <span><strong>Mismo tono cercano del equipo:</strong> saludar por la hora, responder en chileno natural y nunca obligar a marcar &#34;1 o 2&#34;.</span>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-brand-cyan text-title-lg shrink-0" aria-hidden="true">check_circle</span>
+                <span><strong>Valores y bloques reales:</strong> entregar el precio de la evaluación inicial y ofrecer dos horarios concretos para cerrar la reserva en el acto.</span>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-brand-cyan text-title-lg shrink-0" aria-hidden="true">check_circle</span>
+                <span><strong>Derivación amable en urgencias:</strong> si alguien describe un dolor agudo o un caso complejo, toma sus datos y lo deja marcado para llamada prioritaria a las 08:30.</span>
+              </li>
+            </ul>
+          </section>
+
+          <blockquote class="p-gutter-xl rounded-xl bg-surface-container-high border border-brand-magenta flex flex-col gap-gutter-sm">
+            <p class="font-headline text-title-lg text-on-surface text-pretty">
+              &#34;Antes llegábamos a las nueve a apagar incendios en WhatsApp. Ahora parto el día leyendo el resumen de la mañana con dos o tres evaluaciones ya confirmadas.&#34;
+            </p>
+            <footer class="font-label text-label-sm text-brand-cyan">
+              — Dirección Clínica Dental · Viña del Mar
+            </footer>
+          </blockquote>
+
+          <section class="flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-sm text-on-surface text-balance" data-design-text-token="headline-sm">
+              El Reporte de la Mañana: control total en dos minutos
+            </h2>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Cada mañana a las 07:30 hrs, la directora recibe un único mensaje en su WhatsApp personal con el detalle exacto de lo que ocurrió durante la noche: cuántas personas preguntaron, qué horas quedaron agendadas y qué casos requieren seguimiento humano. Todo operando en el número propio de la clínica y bajo su control total.
+            </p>
+          </section>
+
+        </div>
+      </article>
+
+      <!-- 4. CIERRE CON GABRIEL -->
+      <section id="cierre" class="max-w-5xl mx-auto px-gutter-md md:px-gutter-xl py-section-sm border-t border-outline-variant">
+        <div class="rounded-xl bg-surface-container-low border border-outline-variant p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-5">
+            <img src="images/image_1.png" alt="Gabriel Zavando en Valparaíso" class="w-full aspect-[4/3] object-cover rounded-lg border border-outline-variant">
+          </div>
+          <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-brand-cyan uppercase" data-design-text-token="label-sm">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">location_on</span>
+              Desde Valparaíso para todo Chile
+            </span>
+            <h2 class="font-headline text-headline-md text-on-surface text-balance" data-design-text-token="headline-md">
+              ¿Quieres ver cómo respondería tu WhatsApp esta misma noche?
+            </h2>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              En 20 minutos revisamos tus mensajes nocturnos y vemos si tiene sentido implementar tu propia recepcionista este mes. Sin presiones ni letra chica.
+            </p>
+            <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+              <a href="../concepto-a-desktop/ConceptoADesktop.html#cierre" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-3.5 rounded-full bg-secondary text-on-secondary font-label text-label-lg border border-brand-magenta shadow-[0_0_24px_rgba(255,1,129,0.4)] hover:bg-brand-magenta hover:text-surface transition-colors duration-state-change">
+                <span>Agendar Sesión de Diagnóstico</span>
+              </a>
+              <a href="../concepto-a-desktop/ConceptoADesktop.html#inicio" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-3.5 rounded-full bg-surface-container text-on-surface font-label text-label-lg border border-outline-variant hover:border-brand-cyan transition-colors duration-state-change">
+                <span>Escríbele por WhatsApp</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. ARTÍCULOS RELACIONADOS (Paridad con cards de ConceptoABlogV1) -->
+      <section aria-labelledby="relacionados-title" class="max-w-6xl mx-auto px-gutter-md md:px-gutter-xl py-section-sm border-t border-outline-variant flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <h2 id="relacionados-title" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Sigue leyendo</h2>
+          <a href="../concepto-a-blog-v1/ConceptoABlogV1.html" class="font-label text-label-md text-brand-cyan hover:text-on-surface transition-colors duration-state-change">Ver todos los artículos →</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+
+          <article class="h-full flex flex-col justify-between rounded-lg bg-surface-container border border-outline-variant overflow-hidden hover:border-brand-cyan transition-colors duration-state-change">
+            <div>
+              <img src="images/image_3.png" alt="Escritorio al amanecer con café y teléfono" class="w-full aspect-video object-cover border-b border-outline-variant">
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="px-2.5 py-1 rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm">Atención Nocturna</span>
+                  <time datetime="2026-12-18" class="font-label text-label-sm text-on-surface-variant tabular-nums">18 dic 2026</time>
+                </div>
+                <h3 class="font-headline text-title-lg text-on-surface text-balance" data-design-text-token="title-lg">Por qué quien escribe a las 22:30 decide antes del desayuno</h3>
+                <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">Qué ocurre en esas diez horas de silencio entre el cierre y el primer café.</p>
+              </div>
+            </div>
+            <div class="px-gutter-lg pb-gutter-lg">
+              <a href="#cierre" class="w-full inline-flex items-center justify-center gap-gutter-xs py-2.5 px-gutter-md rounded-full bg-secondary text-on-secondary font-label text-label-md border border-brand-magenta hover:bg-brand-magenta hover:text-surface transition-colors duration-state-change">
+                <span>Leer artículo</span>
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="h-full flex flex-col justify-between rounded-lg bg-surface-container border border-outline-variant overflow-hidden hover:border-brand-cyan transition-colors duration-state-change">
+            <div>
+              <img src="images/image_4.png" alt="Llave metálica oscura simbolizando propiedad digital" class="w-full aspect-video object-cover border-b border-outline-variant">
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Soberanía Digital</span>
+                  <time datetime="2026-12-14" class="font-label text-label-sm text-on-surface-variant tabular-nums">14 dic 2026</time>
+                </div>
+                <h3 class="font-headline text-title-lg text-on-surface text-balance" data-design-text-token="title-lg">Arrendar un sistema ajeno vs. tener tu propia recepcionista</h3>
+                <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">La diferencia al cabo de un año cuando tus datos te pertenecen desde el día uno.</p>
+              </div>
+            </div>
+            <div class="px-gutter-lg pb-gutter-lg">
+              <a href="#cierre" class="w-full inline-flex items-center justify-center gap-gutter-xs py-2.5 px-gutter-md rounded-full bg-secondary text-on-secondary font-label text-label-md border border-brand-magenta hover:bg-brand-magenta hover:text-surface transition-colors duration-state-change">
+                <span>Leer artículo</span>
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="h-full flex flex-col justify-between rounded-lg bg-surface-container border border-outline-variant overflow-hidden hover:border-brand-cyan transition-colors duration-state-change">
+            <div>
+              <img src="images/image_5.png" alt="Planos de arquitectura y tablet al anochecer" class="w-full aspect-video object-cover border-b border-outline-variant">
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="px-2.5 py-1 rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm">Casos Reales</span>
+                  <time datetime="2026-12-05" class="font-label text-label-sm text-on-surface-variant tabular-nums">05 dic 2026</time>
+                </div>
+                <h3 class="font-headline text-title-lg text-on-surface text-balance" data-design-text-token="title-lg">Constructora en Concón: visitas agendadas cada lunes</h3>
+                <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">Un equipo pequeño dejó de responder mensajes en terreno y empezó la semana con agenda lista.</p>
+              </div>
+            </div>
+            <div class="px-gutter-lg pb-gutter-lg">
+              <a href="#cierre" class="w-full inline-flex items-center justify-center gap-gutter-xs py-2.5 px-gutter-md rounded-full bg-secondary text-on-secondary font-label text-label-md border border-brand-magenta hover:bg-brand-magenta hover:text-surface transition-colors duration-state-change">
+                <span>Leer artículo</span>
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Burbuja flotante de WhatsApp -->
+    <a href="../concepto-a-desktop/ConceptoADesktop.html#inicio" aria-label="Escribir por WhatsApp a la Recepcionista IA" class="fixed bottom-6 right-6 z-50 inline-flex items-center gap-gutter-sm px-gutter-lg py-3.5 rounded-full bg-secondary text-on-secondary font-label text-label-md border border-brand-magenta shadow-[0_0_28px_rgba(255,1,129,0.5)] hover:bg-brand-magenta hover:text-surface transition-colors duration-state-change">
+      <span class="w-2.5 h-2.5 rounded-full bg-brand-cyan" aria-hidden="true"></span>
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chat</span>
+      <span>Escríbele — está despierta</span>
+    </a>
+
+  </div>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('copy-link-btn');
+      const label = document.getElementById('copy-link-label');
+      if (btn && label) {
+        btn.addEventListener('click', function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(window.location.href).catch(function () {});
+          }
+          label.textContent = 'Enlace copiado';
+          setTimeout(function () { label.textContent = 'Copiar enlace'; }, 2000);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

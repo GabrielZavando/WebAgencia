@@ -289,7 +289,7 @@ test.describe('Blog listing redesign', () => {
       await page.goto('/blog');
       await expect(cards(page)).toHaveCount(1, { timeout: 10000 });
 
-      await expect(page.locator('h1:not(.header__logo)')).toHaveCount(1);
+      await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('h2')).toHaveCount(3);
       await expectNoHorizontalOverflow(page);
 

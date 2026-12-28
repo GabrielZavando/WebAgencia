@@ -9,10 +9,15 @@ test.describe('Auditoría de rendimiento', () => {
       { path: '/blog', label: 'Blog' },
     ];
 
+    // Third-party fonts, Turnstile, and analytics are not required for static document readiness.
+    await page.route(
+      /https:\/\/(?:fonts\.googleapis\.com|fonts\.gstatic\.com|challenges\.cloudflare\.com|www\.googletagmanager\.com)\//,
+      (route) => route.abort(),
+    );
+
     for (const route of routes) {
       const start = Date.now();
-      await page.goto(route.path, { waitUntil: 'domcontentloaded' });
-      // Third-party fonts and Turnstile requests are not required for static document readiness.
+      await page.goto(route.path, { waitUntil: 'domcontentloaded', timeout: 15_000 });
       await expect(page.locator('body')).toBeVisible();
       const loadTime = Date.now() - start;
 
@@ -22,9 +27,8 @@ test.describe('Auditoría de rendimiento', () => {
         const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
         if (!nav) return null;
         return {
-          domContentLoaded: nav.domContentLoadedEnd - nav.domContentLoadedStart,
+          domContentLoaded: nav.domContentLoadedEventEnd - nav.domContentLoadedEventStart,
           domInteractive: nav.domInteractive,
-          lcp: nav.domContentLoadedEnd,
         };
       });
 

@@ -17,7 +17,6 @@ interface Props {
   ogTitle?: string;
   ogDescription?: string;
   ogImage?: string;
-  includeOgUrl?: boolean;
 }
 const {
   title = config.name,
@@ -29,7 +28,6 @@ const {
   ogTitle,
   ogDescription,
   ogImage,
-  includeOgUrl = false,
 } = Astro.props;
 ---
 
@@ -44,7 +42,6 @@ const {
       ogTitle={ogTitle}
       ogDescription={ogDescription}
       ogImage={ogImage}
-      includeOgUrl={includeOgUrl}
     />
     <Schema config={config} />
     {/* Cloudflare Turnstile - Centralizado */}

@@ -16,7 +16,7 @@ const { config } = Astro.props;
 
 <header class:list={["header fade-in-down", classNames.siteHeader]} transition:persist="header">
     <div class:list={["header__container", classNames.siteHeaderContainer]}>
-        <h1 class="header__logo" transition:name="site-logo">
+        <div class="header__logo" transition:name="site-logo">
             <a href="/">
                 <img
                     src={config.logoUrl}
@@ -27,7 +27,7 @@ const { config } = Astro.props;
                     loading="lazy"
                 />
             </a>
-        </h1>
+        </div>
 
         <button
             type="button"

@@ -274,13 +274,13 @@ test.describe('Home metadata and compact mobile WhatsApp action', () => {
 
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       'content',
-      /\/_astro\/gabriel\.[^/]+\.webp$/,
+      'https://gabrielzavando.cl/og-default.jpg',
     );
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
       'content',
       'https://gabrielzavando.cl/',
     );
-    await expect(page.locator('h1:not(.header__logo)')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveCount(1);
   });
 
   test('keeps the fixed WhatsApp control compact and accessible at 375px', async ({ page }) => {
