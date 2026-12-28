@@ -205,6 +205,12 @@ y el banner de Blog mediante `--color-home-neon-pink` y
 | `--text-4xl` | `3rem` (48px) | `3rem` | `4.5rem` | `5rem` |
 | `--text-5xl` | `4rem` (64px) | `4rem` | `5.5rem` | `6.5rem` |
 
+### Tamaño específico del título de artículo del blog
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--text-article-title` | `3.5rem` (56px), line-height `3.875rem` (62px) | Título `h1` del detalle de artículo desde el breakpoint `md`; en móvil se reutiliza `--text-2xl` (32px) con Montserrat |
+
 ### Mapeo a headings
 
 | Heading | Token |

@@ -335,6 +335,35 @@ describe('fetchBlogPosts - Article to BlogPost mapping', () => {
     expect(posts[0]?.content).toBe('<h2>Sección</h2><p>Cuerpo</p>');
   });
 
+  it('derives reading time from Tiptap text at ~200 words/min and drops it for empty bodies', async () => {
+    mockGet.mockImplementation(async (endpoint: string) => {
+      if (endpoint === '/api/v1/categories') return buildCategoriesResponse([]);
+      return buildArticlesResponse([
+        buildArticle({
+          id: 'a1',
+          slug: 's1',
+          content: tiptapDoc('palabra '.repeat(401).trim()),
+        }),
+        buildArticle({
+          id: 'a2',
+          slug: 's2',
+          content: tiptapDoc('cuatro palabras solamente'),
+        }),
+        buildArticle({
+          id: 'a3',
+          slug: 's3',
+          content: { type: 'doc', content: [{ type: 'horizontalRule' }] },
+        }),
+      ]);
+    });
+
+    const posts = await fetchBlogPosts();
+
+    expect(posts[0]?.readingTimeMinutes).toBe(3);
+    expect(posts[1]?.readingTimeMinutes).toBe(1);
+    expect(posts[2]?.readingTimeMinutes).toBeNull();
+  });
+
   it('caches the already-mapped posts (no re-mapping on cache hits)', async () => {
     mockGet.mockImplementation(async (endpoint: string) => {
       if (endpoint === '/api/v1/categories') {

@@ -15,6 +15,7 @@ const buildPost = (overrides: Partial<BlogPost> = {}): BlogPost => ({
   category: 'Marketing',
   author: 'Gabriel Zavando',
   publishedAt: '2026-12-10T10:00:00.000Z',
+  readingTimeMinutes: 1,
   published: true,
   ...overrides,
 });

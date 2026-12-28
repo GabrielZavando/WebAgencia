@@ -18,6 +18,7 @@ export interface BlogPost {
   category: string | null;
   author: string;
   publishedAt: string;
+  readingTimeMinutes: number | null;
   published: boolean;
 }
 
@@ -28,6 +29,7 @@ const CATEGORIES_ENDPOINT = '/api/v1/categories';
 const AUTHOR_BYLINE = 'Gabriel Zavando';
 
 const EXCERPT_MAX_LENGTH = 150;
+const WORDS_PER_MINUTE = 200;
 const STORAGE_KEY = 'blog_posts_cache';
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -103,8 +105,19 @@ function articleToBlogPost(article: Article, categoryName: string | null): BlogP
     author: AUTHOR_BYLINE,
     publishedAt:
       article.published_at || article.created_at || article.updated_at,
+    readingTimeMinutes: estimateReadingTimeMinutes(article.content),
     published: article.status === 'published',
   };
+}
+
+/**
+ * Estimates reading time from the plain text of a Tiptap document.
+ * Returns null when the document has no readable words.
+ */
+export function estimateReadingTimeMinutes(content: Article['content']): number | null {
+  const words = extractTiptapText(content).split(/\s+/).filter(Boolean).length;
+  if (words === 0) return null;
+  return Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
 }
 
 /** Derives a short excerpt from the plain text of a Tiptap document. */

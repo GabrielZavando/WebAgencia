@@ -7,6 +7,7 @@ test.describe('Auditoría de rendimiento', () => {
     const routes = [
       { path: '/', label: 'Home' },
       { path: '/blog', label: 'Blog' },
+      { path: '/blog/como-optimizar-tu-sitio-web-para-seo', label: 'Blog article' },
     ];
 
     // Third-party fonts, Turnstile, and analytics are not required for static document readiness.

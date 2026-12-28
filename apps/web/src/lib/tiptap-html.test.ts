@@ -22,6 +22,17 @@ describe('renderTiptapToHtml', () => {
     expect(html).toBe('<h2>Título de sección</h2><p>Párrafo simple</p>');
   });
 
+  it('normalizes body-level h1 headings to h2 so the page keeps a single h1', () => {
+    const html = renderTiptapToHtml(
+      doc([
+        { type: 'heading', attrs: { level: 1 }, content: [text('Título del cuerpo')] },
+        { type: 'heading', attrs: { level: 2 }, content: [text('Sección')] },
+      ]),
+    );
+
+    expect(html).toBe('<h2>Título del cuerpo</h2><h2>Sección</h2>');
+  });
+
   it('clamps heading levels to 1-6 and defaults invalid levels', () => {
     const html = renderTiptapToHtml(
       doc([
@@ -104,6 +115,14 @@ describe('renderTiptapToHtml', () => {
     );
 
     expect(html).toBe('<img src="https://example.com/a.jpg?x=1&amp;y=2" alt="&quot;onclick=&quot;steal()">');
+  });
+
+  it('renders an empty alt attribute when an image omits alt', () => {
+    const html = renderTiptapToHtml(
+      doc([{ type: 'image', attrs: { src: 'https://example.com/no-alt.jpg' } }]),
+    );
+
+    expect(html).toBe('<img src="https://example.com/no-alt.jpg" alt="">');
   });
 
   it('skips image nodes without a valid string src', () => {

@@ -81,6 +81,9 @@
   --text-3xl: 2.5rem;
   --text-4xl: 3rem;
   --text-5xl: 4rem;
+  /* Blog article title (desktop); mobile reuses --text-2xl (32px). */
+  --text-article-title: 3.5rem;
+  --text-article-title--line-height: 3.875rem;
 
   /* === Spacing === */
   --space-xs: 0.25rem;
@@ -1098,6 +1101,155 @@ select {
   font-size: var(--text-base);
   line-height: 1.5;
   margin-bottom: var(--space-md);
+}
+
+/* Blog article detail — rich text injected through innerHTML. These rules
+   live in global.css so they reach runtime-inserted Tiptap descendants. */
+
+.article-body {
+  min-width: 0;
+  font-family: var(--font-primary);
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--color-white);
+  overflow-wrap: anywhere;
+}
+
+.article-body > h2,
+.article-body > h3,
+.article-body > h4,
+.article-body > h5,
+.article-body > h6 {
+  font-family: var(--font-headings);
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+.article-body > h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.article-body > h3 {
+  margin: 1.75rem 0 0.625rem;
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.article-body > h4,
+.article-body > h5,
+.article-body > h6 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.article-body > p {
+  margin: 0 0 1rem;
+}
+
+.article-body > p:first-of-type {
+  font-size: 18px;
+  line-height: 28px;
+}
+
+.article-body > ul,
+.article-body > ol {
+  margin: 0 0 1.25rem;
+  padding-left: 1.5rem;
+}
+
+.article-body > ul {
+  list-style: disc;
+}
+
+.article-body > ol {
+  list-style: decimal;
+}
+
+.article-body > ul > li,
+.article-body > ol > li {
+  margin-bottom: 0.5rem;
+}
+
+.article-body > ul > li > p,
+.article-body > ol > li > p {
+  margin: 0;
+}
+
+.article-body blockquote {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 2rem 0;
+  padding: 2rem;
+  background: var(--color-search-bg);
+  border: 1px solid var(--color-home-neon-pink);
+  border-radius: var(--radius-xl);
+}
+
+.article-body blockquote p {
+  margin: 0;
+  font-family: var(--font-headings);
+  font-size: 18px;
+  line-height: 24px;
+  color: var(--color-white);
+}
+
+.article-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 2rem 0;
+  border: 1px solid var(--color-search-border);
+  border-radius: var(--radius);
+}
+
+.article-body a {
+  color: var(--color-home-aquamarine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.article-body a:hover {
+  color: var(--color-white);
+}
+
+.article-body a:focus-visible {
+  outline: 2px solid var(--color-home-aquamarine);
+  outline-offset: 2px;
+}
+
+.article-body strong,
+.article-body b {
+  color: var(--color-white);
+  font-weight: 700;
+}
+
+.article-body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875em;
+}
+
+.article-body pre {
+  max-width: 100%;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  overflow-x: auto;
+  background: var(--color-banner-bg);
+  border: 1px solid var(--color-search-border);
+  border-radius: var(--radius);
+}
+
+.article-body pre code {
+  color: var(--color-white);
+}
+
+.article-body hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid var(--color-search-border);
 }
 
 .blog-status:empty {
