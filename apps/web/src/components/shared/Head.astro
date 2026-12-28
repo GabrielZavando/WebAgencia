@@ -10,8 +10,11 @@ interface Props {
   ogTitle?: string
   ogDescription?: string
   ogImage?: string
-  includeOgUrl?: boolean
 }
+
+const siteBase = Astro.site || 'https://gabrielzavando.cl';
+const canonicalURL = new URL(Astro.url.pathname, siteBase);
+const defaultOgImage = new URL('/og-default.jpg', siteBase).toString();
 
 const {
   title,
@@ -22,11 +25,12 @@ const {
   forcedTheme,
   ogTitle,
   ogDescription,
-  ogImage,
-  includeOgUrl = false
+  ogImage = defaultOgImage,
 } = Astro.props
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://gabrielzavando.cl');
+const socialTitle = ogTitle || title;
+const socialDescription = ogDescription || description;
+const ogImageAlt = "Agencia Digital Gabriel Zavando";
 const gtmId = import.meta.env.PUBLIC_GTM_ID
 ---
 
@@ -39,10 +43,20 @@ const gtmId = import.meta.env.PUBLIC_GTM_ID
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
-<meta property="og:title" content={ogTitle || title} />
-<meta property="og:description" content={ogDescription || description} />
-{ogImage && <meta property="og:image" content={ogImage} />}
-{includeOgUrl && <meta property="og:url" content={canonicalURL} />}
+<meta property="og:title" content={socialTitle} />
+<meta property="og:description" content={socialDescription} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:alt" content={ogImageAlt} />
+<meta property="og:url" content={canonicalURL} />
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={socialTitle} />
+<meta name="twitter:description" content={socialDescription} />
+<meta name="twitter:image" content={ogImage} />
 
 <link
   rel="stylesheet"

@@ -1,29 +1,59 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+const DEFAULT_OG_IMAGE_URL = 'https://gabrielzavando.cl/og-default.jpg';
+
+async function expectSocialMetadata(page: Page): Promise<void> {
+  const ogTitle = page.locator('meta[property="og:title"]');
+  const ogDesc = page.locator('meta[property="og:description"]');
+  const ogImage = page.locator('meta[property="og:image"]');
+  const ogImageWidth = page.locator('meta[property="og:image:width"]');
+  const ogImageHeight = page.locator('meta[property="og:image:height"]');
+  const ogImageType = page.locator('meta[property="og:image:type"]');
+  const ogImageAlt = page.locator('meta[property="og:image:alt"]');
+  const ogUrl = page.locator('meta[property="og:url"]');
+  const canonical = page.locator('link[rel="canonical"]');
+  const twitterCard = page.locator('meta[name="twitter:card"]');
+  const twitterTitle = page.locator('meta[name="twitter:title"]');
+  const twitterDescription = page.locator('meta[name="twitter:description"]');
+  const twitterImage = page.locator('meta[name="twitter:image"]');
+
+  await expect(ogTitle).toHaveAttribute('content', /.+/);
+  await expect(ogDesc).toHaveAttribute('content', /.+/);
+  await expect(ogImage).toHaveAttribute('content', DEFAULT_OG_IMAGE_URL);
+  await expect(ogImageWidth).toHaveAttribute('content', '1200');
+  await expect(ogImageHeight).toHaveAttribute('content', '630');
+  await expect(ogImageType).toHaveAttribute('content', 'image/jpeg');
+  await expect(ogImageAlt).toHaveAttribute('content', /.+/);
+  await expect(ogUrl).toHaveAttribute('content', /.+/);
+  await expect(canonical).toHaveAttribute('href', /.+/);
+
+  const canonicalHref = await canonical.getAttribute('href');
+  await expect(ogUrl).toHaveAttribute('content', canonicalHref ?? '');
+
+  await expect(twitterCard).toHaveAttribute('content', 'summary_large_image');
+  await expect(twitterTitle).toHaveAttribute('content', /.+/);
+  await expect(twitterDescription).toHaveAttribute('content', /.+/);
+  await expect(twitterImage).toHaveAttribute('content', DEFAULT_OG_IMAGE_URL);
+}
 
 test.describe('SEO Técnico - Auditoría', () => {
 
-  test('10.2 Meta tags Open Graph en home', async ({ page }) => {
+  test('10.2 Meta tags Open Graph y Twitter en home', async ({ page }) => {
     await page.goto('/');
 
-    const ogTitle = page.locator('meta[property="og:title"]');
-    const ogDesc = page.locator('meta[property="og:description"]');
-    const ogImage = page.locator('meta[property="og:image"]');
-    const ogUrl = page.locator('meta[property="og:url"]');
-
-    await expect(ogTitle).toHaveAttribute('content', /.+/);
-    await expect(ogDesc).toHaveAttribute('content', /.+/);
-    await expect(ogImage).toHaveAttribute('content', /.+/);
-    await expect(ogUrl).toHaveAttribute('content', /.+/);
+    await expectSocialMetadata(page);
   });
 
-  test('10.2 Meta tags Open Graph en blog', async ({ page }) => {
+  test('10.2 Meta tags Open Graph y Twitter en blog', async ({ page }) => {
     await page.goto('/blog');
 
-    const ogTitle = page.locator('meta[property="og:title"]');
-    const ogDesc = page.locator('meta[property="og:description"]');
+    await expectSocialMetadata(page);
+  });
 
-    await expect(ogTitle).toHaveAttribute('content', /.+/);
-    await expect(ogDesc).toHaveAttribute('content', /.+/);
+  test('10.2 Default social image en páginas sin imagen explícita', async ({ page }) => {
+    await page.goto('/contacto');
+
+    await expectSocialMetadata(page);
   });
 
   test('10.3 Meta description en home y blog', async ({ page }) => {
@@ -38,13 +68,13 @@ test.describe('SEO Técnico - Auditoría', () => {
 
   test('10.4 Un solo h1 en home', async ({ page }) => {
     await page.goto('/');
-    const h1Count = await page.locator('h1:not(.header__logo)').count();
+    const h1Count = await page.locator('h1').count();
     expect(h1Count).toBe(1);
   });
 
   test('10.4 Un solo h1 en blog', async ({ page }) => {
     await page.goto('/blog');
-    const h1Count = await page.locator('h1:not(.header__logo)').count();
+    const h1Count = await page.locator('h1').count();
     expect(h1Count).toBe(1);
   });
 

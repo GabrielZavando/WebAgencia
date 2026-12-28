@@ -22,7 +22,7 @@ test.describe('Blog index banner redesign', () => {
 
     await expect(page.locator('.blog-page-subtitle')).toHaveCount(0);
     await expect(banner).not.toContainText('Noticias, consejos y estrategias digitales.');
-    await expect(page.locator('h1:not(.header__logo)')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveCount(1);
     await expect(title).toHaveCSS('opacity', '1');
 
     await expect(banner).toHaveCSS('background-color', 'rgb(36, 5, 61)');

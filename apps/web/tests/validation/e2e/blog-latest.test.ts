@@ -160,7 +160,7 @@ test.describe('Blog - Featured latest published article', () => {
     await expect(grid).not.toContainText(SEO_TITLE);
 
     // Heading structure: single content h1 and featured title is h2.
-    await expect(page.locator('h1:not(.header__logo)')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveCount(1);
     await expect(latestSection(page).locator('h2')).toHaveCount(1);
   });
 
